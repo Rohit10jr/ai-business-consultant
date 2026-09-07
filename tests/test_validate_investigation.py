@@ -346,12 +346,32 @@ class ValidateInvestigationTests(unittest.TestCase):
         d["investigations"]["meta"] = second
         errors = v.validate_investigation(d)
         self.assertTrue(any("no entry for" in e and "return-rate-doubled / meta" in e for e in errors), errors)
-        d["overlaps"] = [{"a": "return-rate-doubled", "b": "meta", "shared_rows": 0,
+        d["overlaps"] = [{"a": "return-rate-doubled", "b": "meta", "shared_rows": 11, "shared_recoverable": 0,
+                          "basis": "returns recover contribution on returned lines; meta recovers ad spend - different money",
                           "query": "scratch/acme/investigate/overlap.py", "query_text": "import csv\n...",
-                          "rows_in": 5475, "rows_out": 0}]
+                          "rows_in": 5475, "rows_out": 11}]
         self.assertEqual(v.validate_investigation(d), [])
         d["overlaps"][0]["shared_rows"] = "none"
         self.assertTrue(any("shared_rows must be an integer" in e for e in v.validate_investigation(d)))
+
+    def test_overlap_is_measured_in_rupees_not_rows(self):
+        # Phase 7, Findings 21/29: shared_rows counts orders touched, the wrong test for
+        # whether two rupee figures overlap; the gate figure is shared_recoverable.
+        d = good()
+        d["investigations"]["meta"] = dict(one(d), finding="meta", title="Meta")
+        d["overlaps"] = [{"a": "return-rate-doubled", "b": "meta", "shared_rows": 11,
+                          "basis": "different money",
+                          "query": "scratch/acme/investigate/overlap.py", "query_text": "import csv\n...",
+                          "rows_in": 5475, "rows_out": 11}]
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("shared_recoverable must be the rupees" in e and "re-run /investigate" in e
+                            for e in errors), errors)
+        d["overlaps"][0]["shared_recoverable"] = 46014.76
+        d["overlaps"][0]["basis"] = ""
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("basis is empty" in e for e in errors), errors)
+        d["overlaps"][0]["basis"] = "both causes claim the contribution on the same 52 returned lines"
+        self.assertEqual(v.validate_investigation(d), [])
 
     def test_movement_may_be_not_derivable_with_a_reason(self):
         d = good()

@@ -173,10 +173,12 @@ class DiscoverTests(unittest.TestCase):
         for leaked in ("Supplier B", "124,540.03", "631,425.85", "46,121.67", "58,370",
                        "170,661.70", "689,795.85", "24.74", "19.72", "5.02", "7.30"):
             self.assertNotIn(leaked, text, f"Acme's answer ({leaked}) is back in investigate.md")
-        # The query's printed output is part of the record, and overlap is measured.
+        # The query's printed output is part of the record, and overlap is measured in
+        # rupees, not rows (phase 7, Findings 21/29: orders touched is the wrong proxy).
         self.assertIn("`query_output`", text)
-        self.assertIn("**When two or more causes are investigated in one run, measure their overlap.**", text)
-        self.assertIn("`shared_rows: 0`", text)
+        self.assertRegex(text, r"\*\*When two or more causes are investigated in one run, measure their overlap — in rupees,\s+not rows\.\*\*")
+        self.assertIn("`shared_recoverable: 0`", text)
+        self.assertIn("`shared_recoverable` is 0 even where `shared_rows` is not", text)
 
     def test_subagent_prompts_carry_the_whitelist(self):
         self.assertIn("do-not-read list from Step 0 verbatim", self.text)
@@ -379,7 +381,13 @@ class SynthesizeTests(unittest.TestCase):
         self.assertIn("**recomputed jointly, never added**", self.text)
         self.assertIn("`to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`", self.text)
         self.assertIn("Two movement figures are never added", self.text)
-        self.assertIn("**Two causes may be\n  combined only if their pair is recorded with `shared_rows: 0`.**", self.text)
+        # Phase 7, Findings 21/28/29: the combine gate is shared rupees, not shared rows;
+        # a single-cause sizing quotes one cause's ceiling and movement together; and an
+        # inverted ladder must explain itself.
+        self.assertRegex(self.text, r"\*\*Two causes may be\s+combined only if their pair is recorded with `shared_recoverable: 0`\.\*\*")
+        self.assertRegex(self.text, r"Shared rows\s+alone do not forbid it")
+        self.assertRegex(self.text, r"quoting that same cause's ceiling and movement together")
+        self.assertIn("**The ladder must explain itself.**", self.text)
         self.assertIn("2b. **Movements are recomputed, never added.**", self.text)
         self.assertIn("- Movement: <from>% → <to>% (<delta> pts)", self.text)
         self.assertIn("rupees, never points", self.text)

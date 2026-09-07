@@ -97,15 +97,22 @@ Two or three options. Each option is a **set of causes to act on**, not a slogan
   `numerator_delta`, over the baseline's denominator plus every cause's
   `denominator_delta` — and write it out as one division in the Arithmetic section:
   `to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`, then `delta = to − from`. That is a
-  joint recomputation only when the causes act on different rows — and that is not your
+  joint recomputation only when no rupee is counted twice — and that is not your
   judgement to make: the investigation's top-level `overlaps` list carries, for every
-  pair of causes, the count of rows both fixes touch, by a query. **Two causes may be
-  combined only if their pair is recorded with `shared_rows: 0`.** A pair with shared
-  rows, or a pair with no entry, is not combined: the option is sized on the larger cause
-  alone, in rupees and movement, with the overlap (or the missing entry) named. If any
-  cause's movement is `not derivable`, the option states its rupee total and says its
-  movement is not derivable. Two movement figures are never added — the checker refuses
-  the sum
+  pair of causes, the rows both fixes touch (`shared_rows`) and the rupees both causes
+  claim from the same money (`shared_recoverable`), by a query. **Two causes may be
+  combined only if their pair is recorded with `shared_recoverable: 0`.** Shared rows
+  alone do not forbid it — two fixes can touch the same order and recover disjoint
+  money. A pair claiming shared rupees, or a pair with no entry, is not combined: the
+  option is sized on **one cause alone — the one with the larger movement delta,
+  quoting that same cause's ceiling and movement together** — never one cause's rupees
+  beside another's movement, with the overlap (or the missing entry) named; if a
+  different cause in the option has the larger rupee ceiling, the option's prose says
+  so. Two causes recorded with identical figures are two views of one lever: take the
+  figure once, name both slugs, and cite the entry whose `known_to_client` is false.
+  If any cause's movement is `not derivable`, the option states its rupee total and
+  says its movement is not derivable. Two movement figures are never added — the
+  checker refuses the sum
 - **`requires`** — what the client would have to do, in the corpus's own terms: a
   threshold, a supplier, a code rule, a channel budget. No rupee cost is stated unless a
   figure for it exists in the investigation; effort is stated in words and in the finding's
@@ -120,6 +127,13 @@ size, one supplier against a platform change. Three options that are the same op
 three sizes are one option. And one of them must be the **do-less** option — the smallest
 set of established causes with the highest certainty — so the founder can see what caution
 costs.
+
+**The ladder must explain itself.** After sizing, compare the options: wherever one
+option's causes contain another's and its stated movement is smaller, that inversion came
+from the overlap rule forbidding a combination, and the bigger option's own lines must say
+so — which pair, and which cause it is sized on instead. A founder who reads "do more,
+move less" with no sentence explaining it will rightly distrust every other number in the
+document.
 
 Then the **recommendation**: which option, in one sentence, and why in three. The why
 refers to the trade the option makes, not to its ceiling alone.

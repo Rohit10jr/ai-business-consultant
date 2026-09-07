@@ -580,7 +580,8 @@ def validate_investigation(data: dict) -> list[str]:
     overlaps = data.get("overlaps", [])
     if len(slugs) >= 2:
         if not isinstance(overlaps, list):
-            errors.append("top level: overlaps must be a list of {a, b, shared_rows, query, query_text, rows_in, rows_out}")
+            errors.append("top level: overlaps must be a list of {a, b, shared_rows, shared_recoverable, basis, "
+                          "query, query_text, rows_in, rows_out}")
         else:
             for i, o in enumerate(overlaps):
                 ow = f"overlaps[{i}]"
@@ -589,10 +590,24 @@ def validate_investigation(data: dict) -> list[str]:
                     continue
                 if not isinstance(o.get("shared_rows"), int):
                     errors.append(f"{ow}: shared_rows must be an integer row count")
+                # Orders touched is the wrong test for whether two rupee figures overlap
+                # (phase 7, Findings 21/29): the combine gate is the rupees both causes
+                # claim from the same money.
+                shared = o.get("shared_recoverable")
+                if isinstance(shared, bool) or not isinstance(shared, (int, float)):
+                    errors.append(f"{ow}: shared_recoverable must be the rupees both causes claim from the same "
+                                  "money, from the pair's query - re-run /investigate for one of its slugs to "
+                                  "regenerate the pair")
+                elif shared < 0:
+                    errors.append(f"{ow}: shared_recoverable is negative")
+                if not str(o.get("basis", "")).strip():
+                    errors.append(f"{ow}: basis is empty - say which money each cause recovers and why the "
+                                  "shared figure is what it is")
                 errors += _figure_errors(ow, o)
             for pair in _pairs_covered(overlaps, slugs):
-                errors.append(f"overlaps: no entry for {pair} - the rows the two fixes touch must be compared by a query "
-                              "before /synthesize may combine them")
+                errors.append(f"overlaps: no entry for {pair} - the rows the two fixes touch and the rupees both "
+                              "claim from the same money must be compared by a query before /synthesize may "
+                              "combine them")
     return errors
 
 

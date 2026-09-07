@@ -277,15 +277,19 @@ rather than printed by the query fails. Where an allocation is involved, the pai
 forecast and not a recommendation: it says what a perfect fix of this one cause could
 return, and nothing about whether to attempt one.
 
-**When two or more causes are investigated in one run, measure their overlap.** For each
-pair, one query that counts the rows both fixes would touch — the returned lines the first
-would prevent against the orders the second would change — recorded under `overlaps` with
-the count and the query. `/synthesize` may combine two causes into one option only when
-their pair is recorded with `shared_rows: 0`; two causes that touch the same rows would
-have the same rupees recovered twice, and the joint movement rebuilt from their deltas
-would be wrong in the same direction the frozen denominator was. Two views of one cause
-(a rate seen wider and the same rate on one segment) always overlap, and the record says
-so rather than leaving it to `/synthesize` to notice.
+**When two or more causes are investigated in one run, measure their overlap — in rupees,
+not rows.** For each pair, one query that both counts the rows the two fixes would touch,
+recorded as `shared_rows`, and computes the rupees of recovery the two causes claim **from
+the same money** on those rows, recorded as `shared_recoverable`. The rupee figure is the
+test. Two fixes can touch the same order and still recover disjoint money — a discount
+rule and a carrier rate on one order draw on different lines, so their
+`shared_recoverable` is 0 even where `shared_rows` is not — while two views of one cause
+(a rate seen wider and the same rate on one segment) claim the same money, and their
+`shared_recoverable` is the smaller claim itself. `basis` says in one sentence which money
+each cause recovers and why the shared figure is what it is. `/synthesize` may combine two
+causes into one option only when their pair is recorded with `shared_recoverable: 0`; a
+rupee both causes claim would be recovered twice, and the joint movement rebuilt from
+their deltas would be wrong in the same direction the frozen denominator was.
 
 **Worked, by hand, on an invented client** — deliberately not this engagement's numbers.
 These figures exist in no corpus, so your own result cannot be checked against them and
@@ -390,7 +394,8 @@ shape:
     }
   },
   "overlaps": [
-    {"a": "<slug>", "b": "<slug>", "shared_rows": 0,
+    {"a": "<slug>", "b": "<slug>", "shared_rows": 0, "shared_recoverable": 0,
+     "basis": "<the money each cause recovers, and why the shared figure is what it is>",
      "query": "scratch/<client>/investigate/overlap_<a>_<b>.py", "query_text": "<verbatim>",
      "rows_in": 0, "rows_out": 0}
   ]
@@ -398,12 +403,12 @@ shape:
 ```
 
 `overlaps` is required whenever two or more causes are investigated: one entry per pair,
-with the count of rows both fixes would touch, by a query over the corpus (the returned
-lines one cause would prevent and the orders the other would change, for instance). It
-is what lets `/synthesize` combine two causes' movements — only a pair with
-`shared_rows: 0` may be combined; the same returns counted under two causes would be
-recovered twice. An entry already present for a pair from an earlier run is replaced
-only if one of its slugs is re-investigated this run.
+with the rows both fixes would touch and the rupees both causes claim from the same money,
+by a query over the corpus. It is what lets `/synthesize` combine two causes' movements —
+only a pair with `shared_recoverable: 0` may be combined; the same returns counted under
+two causes would be recovered twice, however few orders the pair shares. An entry already
+present for a pair from an earlier run is replaced only if one of its slugs is
+re-investigated this run.
 
 `decompositions` may instead be the string `"n/a — <why the finding is not a rate>"`, and
 then the baseline-effect denominator is decomposed under `evidence` as Step 3 says. Only a
