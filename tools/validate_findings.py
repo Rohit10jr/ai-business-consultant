@@ -166,6 +166,16 @@ def validate(data: dict) -> list[str]:
                 errors.append(f"{where}: has rank_* keys but status is {f['status']!r}")
             if not ranked and f["status"] in ("ranked", "vetoed"):
                 errors.append(f"{where}: status {f['status']!r} but no rank_* keys")
+            # A ranked finding without the calibration record carries a raw score under
+            # the same key as everyone's calibrated one, and the two sort against each
+            # other (phase 7, Finding 18).
+            if f["status"] == "ranked":
+                missing_rank = {"rank_score", "rank_verdict", "rank_finding_type",
+                                "rank_score_uncalibrated", "rank_calibration"} - set(f)
+                if missing_rank:
+                    errors.append(f"{where}: ranked but missing {sorted(missing_rank)} - scored before the "
+                                  "calibration record existed, so its rank_score is not the same quantity "
+                                  "as a calibrated one; re-run /rank <client> --all")
     return errors
 
 

@@ -77,6 +77,25 @@ Then show the row exactly as it will be written and ask:
 **If the user says no, the row is not written**; ask what to change and show it again. Never
 batch "write all"; every row is confirmed on its own.
 
+Then, once, after the last option's row:
+
+5. > "Beyond the options above: did the engagement conclude that the wrong thing was
+   > investigated — a cause outside the recommendation that should have been in it?
+   > `/review`'s verdict or the client's own reaction may have named one. Give the finding
+   > slug from `findings.json`, or blank."
+
+   A named slug must exist in `findings.json`; one that does not is refused with the
+   nearest slugs shown. If a slug is given: propose its finding type from the taxonomy and
+   confirm it as in question 2, ask what named it ("in whose words — `/review`'s kill, the
+   client's reaction?") for `notes`, and confirm one row with `option` = `none` and
+   `outcome` = `missed` like any other row. Its `claim_strength` is the entry's strength
+   from `investigation.json`, or `none` when the cause was never investigated — that
+   absence being precisely the point. **This question is the only way a triage error
+   reaches the tracker.** Every other row records the fate of what was recommended; an
+   engagement whose answer never reached the recommendation would otherwise close with
+   every command succeeding and the practice learning nothing from its largest error
+   (phase 7, Finding 30).
+
 ## Step 3: Write `practice/tracker.csv` — append only
 
 Header, written once when the file is created, exactly:
@@ -91,7 +110,10 @@ recorded_on,client,sector,size_band,engagement_type,option,finding_slug,finding_
   the client name is not.
 - `client` is the engagement slug. **It stays in this file and goes no further** —
   `tracker.csv` is gitignored because of this column.
-- `outcome` is one of `accepted`, `modified`, `rejected`.
+- `outcome` is one of `accepted`, `modified`, `rejected`, `missed` — and `missed` only on
+  a row whose `option` is `none`, from Step 2's closing question; it records a cause the
+  engagement concluded should have been investigated and was not, never the fate of a
+  recommended option.
 - `pushback` and `notes` are the human's words, quoted; no figure is added that the human
   did not say.
 - Rows are **appended**. Existing rows are never rewritten, reordered or removed; a wrong row

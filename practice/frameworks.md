@@ -41,7 +41,11 @@ by a later correction row — one whose `notes` begins `supersedes <recorded_on>
 adjustment = round(25 × (accepted − rejected) / (rows + 2)), capped at +10
 ```
 
-`modified` counts as neither. Rounding is half away from zero. The `+ 2` is shrinkage: two
+`modified` counts as neither. `missed` counts as neither and stays out of `rows` too: it
+records a triage error — a cause that never reached a recommendation — not the fate of
+one, and this formula's terms are outcomes of recommendations. `/setup` shows missed
+counts beside the table so the signal stays visible while the practice decides what
+weight, if any, it should carry. Rounding is half away from zero. The `+ 2` is shrinkage: two
 phantom rows of no evidence sit under every real one, so a single outcome moves a finding
 type by a third of the full weight and the weight arrives as rows accumulate. The full ±25
 is the limit, reached only with dozens of one-sided rows. The cap at +10 is asymmetric on purpose: an

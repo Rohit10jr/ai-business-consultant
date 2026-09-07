@@ -82,10 +82,23 @@ class ValidateTests(unittest.TestCase):
 
     def test_rank_keys_require_ranked_status(self):
         d = good()
-        d["findings"]["apparel-returns"]["rank_score"] = 80
+        f = d["findings"]["apparel-returns"]
+        f["rank_score"] = 80
         self.assertTrue(any("rank_*" in e for e in v.validate(d)))
-        d["findings"]["apparel-returns"]["status"] = "ranked"
+        f.update(status="ranked", rank_verdict="pursue", rank_finding_type="returns-quality",
+                 rank_score_uncalibrated=80, rank_calibration=0)
         self.assertEqual(v.validate(d), [])
+
+    def test_a_ranked_finding_carries_the_calibration_record(self):
+        # Phase 7, Finding 18: a finding ranked before the calibration keys existed kept
+        # a raw score under rank_score, sorting against calibrated scores as if they were
+        # the same quantity.
+        d = good()
+        f = d["findings"]["apparel-returns"]
+        f.update(status="ranked", rank_score=80, rank_verdict="pursue")
+        errors = v.validate(d)
+        self.assertTrue(any("not the same quantity" in e and "/rank <client> --all" in e
+                            for e in errors), errors)
 
     def test_no_figures_fails(self):
         d = good()

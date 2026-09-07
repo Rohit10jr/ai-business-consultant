@@ -249,6 +249,22 @@ class RankTests(unittest.TestCase):
         self.assertIn("score_uncalibrated = impact × w_impact + confidence × w_confidence + fixability × w_fixability", self.text)
         self.assertIn('"finding_type": "<one entry from the Finding types list, verbatim>"', self.text)
 
+    def test_ties_are_stated_and_never_cross_the_cut_in_silence(self):
+        # Phase 7, Finding 27: a three-way tie resolved through display order alone
+        # dropped the cause the engagement turned out to be about.
+        self.assertIn("**Ties break in a stated order, never silently**", self.text)
+        self.assertRegex(self.text, r"higher confidence, then higher impact, then slug alphabetically")
+        self.assertIn("**If a tie in `rank_score` spans the cut the answer implies**", self.text)
+        self.assertRegex(self.text, r"ask them to choose between the\s+tied ones by name")
+        # Finding 19: the rounding rule is named, not left to the runner.
+        self.assertRegex(self.text, r"Round to an integer, \*\*half\s+away from zero\*\*")
+
+    def test_all_rescores_investigated_findings_too(self):
+        # Phase 7, Findings 17/18: no invocation could reach a status:ranked finding
+        # with an investigation entry, so stale raw scores sat under the same key as
+        # calibrated ones forever.
+        self.assertRegex(self.text, r"\*\*every finding that is not\s+vetoed — including those already investigated\*\*")
+
 
 class OutcomeTests(unittest.TestCase):
     def setUp(self):
@@ -277,6 +293,15 @@ class OutcomeTests(unittest.TestCase):
 
     def test_correction_rows_carry_the_supersedes_marker(self):
         self.assertIn("`supersedes <recorded_on> <finding_slug>`", self.text)
+
+    def test_a_triage_error_can_reach_the_tracker(self):
+        # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
+        # recommendation, so the loop completed without recording that the wrong thing
+        # was investigated.
+        self.assertRegex(self.text, r"did the engagement conclude that the wrong thing was\s+> investigated")
+        self.assertIn("`option` = `none` and\n   `outcome` = `missed`", self.text)
+        self.assertIn("**This question is the only way a triage error\n   reaches the tracker.**", self.text)
+        self.assertRegex(self.text, r"`missed` only on\s+a row whose `option` is `none`")
 
 
 class InvestigateTests(unittest.TestCase):
