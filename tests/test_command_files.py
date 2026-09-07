@@ -163,11 +163,16 @@ class DiscoverTests(unittest.TestCase):
         self.assertRegex(text, r"a query \*\*whose printed output shows\s+both the numerator and the denominator before and after\*\*")
         self.assertIn("`denominator_unchanged_because`", text)
         self.assertIn("**Rupees are rupees; points are a recomputed ratio.**", text)
-        # The worked example reaches the figure /review derived independently.
-        self.assertIn("**Worked, by hand, on Acme's Supplier B cause**", text)
-        self.assertIn("₹170,661.70 | ₹689,795.85 | **24.74%**", text)
-        self.assertIn("**+5.02 pts**", text)
-        self.assertIn("**7.30 pts** — divided the numerator's gain by a denominator that the same fix raises", text)
+        # The worked example teaches the two-term recomputation on an invented client.
+        # Phase 7, Finding 2: it used to work Acme's own Supplier B cause by name, so
+        # every run of that slug was handed its expected result in required reading.
+        self.assertIn("**Worked, by hand, on an invented client**", text)
+        self.assertIn("₹105,450.00 | ₹442,500.00 | **23.83%**", text)
+        self.assertIn("**+3.43 pts**", text)
+        self.assertIn("**5.16 pts** — divides the", text)
+        for leaked in ("Supplier B", "124,540.03", "631,425.85", "46,121.67", "58,370",
+                       "170,661.70", "689,795.85", "24.74", "19.72", "5.02", "7.30"):
+            self.assertNotIn(leaked, text, f"Acme's answer ({leaked}) is back in investigate.md")
         # The query's printed output is part of the record, and overlap is measured.
         self.assertIn("`query_output`", text)
         self.assertIn("**When two or more causes are investigated in one run, measure their overlap.**", text)

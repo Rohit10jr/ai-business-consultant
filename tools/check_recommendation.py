@@ -146,7 +146,7 @@ def _is_recomputed_ratio(expression: str, r: Recorded) -> bool:
     """A movement-grade ratio is rebuilt from the baseline's own terms: a numerator that
     starts from a recorded numerator_from plus at least one numerator_delta, over a
     denominator that starts from a recorded denominator_from plus at least one
-    denominator_delta. `100 × 46,121.67 / 631,425.85` - a delta over the frozen
+    denominator_delta. `100 × 21,300.00 / 412,500.00` - a delta over the frozen
     denominator - has no numerator_from and no denominator_delta, and is refused."""
     text = expression.replace("÷", "/")
     depth, split = 0, -1

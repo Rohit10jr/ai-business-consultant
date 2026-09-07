@@ -7,11 +7,11 @@ same numbers and showing the query that rules each alternative out. The output i
 evidence, the alternatives considered, and the claim worded to exactly the strength the
 evidence supports.
 
-You do not recommend. "Replace Supplier B" is `/synthesize`'s sentence, not yours. Yours is
-"Supplier B's own return-rate rise accounts for 9.9 of the 14.8 points; Supplier A's rise
-accounts for 3.0 and nothing specific to Supplier B explains it." A cause without its
-rejected alternatives is a guess that happened to be written down; a cause with a number
-attached and a remainder named is a case.
+You do not recommend. "Replace the supplier" is `/synthesize`'s sentence, not yours. Yours
+is "Supplier X's own return-rate rise accounts for 6.2 of the 9.7 points; Supplier Y's
+rise accounts for 2.1, and mix explains the remainder" — invented figures; yours come from
+your queries. A cause without its rejected alternatives is a guess that happened to be
+written down; a cause with a number attached and a remainder named is a case.
 
 Follow these steps **in order**. Do not run `/synthesize` or any other command from here.
 
@@ -287,20 +287,23 @@ would be wrong in the same direction the frozen denominator was. Two views of on
 (a rate seen wider and the same rate on one segment) always overlap, and the record says
 so rather than leaving it to `/synthesize` to notice.
 
-**Worked, by hand, on Acme's Supplier B cause** — the numbers `/review` derived on the
-first engagement, which the rule must reproduce or the rule is wrong:
+**Worked, by hand, on an invented client** — deliberately not this engagement's numbers.
+These figures exist in no corpus, so your own result cannot be checked against them and
+theirs cannot leak into yours; what transfers is the shape of the calculation, not a
+single digit of it. A returns cause, on a client whose baseline is contribution ÷ net
+revenue:
 
 | | contribution (numerator) | net revenue (denominator) | margin |
 |---|---|---|---|
-| Q1 FY26 as recorded (`scope.md`) | ₹124,540.03 | ₹631,425.85 | 19.72% |
-| fix applied: Supplier B's excess returns stop | +₹46,121.67 (their contribution comes back, net of the goods now sold) | +₹58,370 (their line values are re-earned as revenue) | |
-| Q1 FY26 with the fix | ₹170,661.70 | ₹689,795.85 | **24.74%** |
+| the quarter as recorded (`scope.md`) | ₹84,150.00 | ₹412,500.00 | 20.40% |
+| fix applied: the excess returns stop | +₹21,300.00 (contribution comes back, net of the goods now sold) | +₹30,000.00 (line values re-earned as revenue) | |
+| the quarter with the fix | ₹105,450.00 | ₹442,500.00 | **23.83%** |
 
-`recoverable_at_most` = ₹46,121.67. `baseline_movement_at_most` = 19.72% → 24.74%,
-**+5.02 pts**. The figure the first engagement stated — 46,121.67 ÷ 631,425.85 =
-**7.30 pts** — divided the numerator's gain by a denominator that the same fix raises by
-₹58,370, and overstated the movement by roughly a third. Every ceiling in that
-recommendation carried the same error, in the same direction. The numerator and the
+`recoverable_at_most` = ₹21,300.00. `baseline_movement_at_most` = 20.40% → 23.83%,
+**+3.43 pts**. The tempting shortcut — 21,300.00 ÷ 412,500.00 = **5.16 pts** — divides the
+numerator's gain by a denominator that the same fix raises by ₹30,000.00, and overstates
+the movement by half. That shortcut is the frozen-denominator error an entire early
+recommendation carried in every ceiling, in the same direction. The numerator and the
 denominator move by different amounts because re-earned revenue carries its cost of goods;
 that difference is exactly what the two-term query exists to show.
 

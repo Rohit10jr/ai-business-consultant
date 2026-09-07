@@ -360,12 +360,22 @@ class ValidateInvestigationTests(unittest.TestCase):
         one(d)["baseline_movement_at_most"] = "not derivable - the corpus has no line values for the returned orders"
         self.assertEqual(v.validate_investigation(d), [])
 
-    def test_hand_worked_supplier_b_example_passes(self):
+    def test_hand_worked_example_passes(self):
         # The command file's worked example must satisfy the validator it describes.
-        self.assertEqual(v.validate_investigation(good()), [])
-        m = movement()
-        self.assertAlmostEqual(100 * m["numerator_to"] / m["denominator_to"], 24.74, places=2)
-        self.assertAlmostEqual(100 * m["numerator_from"] / m["denominator_from"], 19.72, places=2)
+        # Since phase 8 the example is an invented client (Finding 2: the original
+        # worked Acme's own Supplier B answer in the runner's required reading).
+        d = good()
+        m = movement(numerator_from=84150.00, numerator_to=105450.00, numerator_delta=21300.00,
+                     denominator_from=412500.00, denominator_to=442500.00, denominator_delta=30000.00,
+                     to=23.83, delta=3.43,
+                     query_output=("contribution 84,150.00 -> 105,450.00 (+21,300.00); "
+                                   "net revenue 412,500.00 -> 442,500.00 (+30,000.00); "
+                                   "20.40% -> 23.83% (+3.43 pts)"))
+        m["from"] = 20.40
+        one(d)["baseline_movement_at_most"] = m
+        self.assertEqual(v.validate_investigation(d), [])
+        self.assertAlmostEqual(100 * m["numerator_to"] / m["denominator_to"], 23.83, places=2)
+        self.assertAlmostEqual(100 * m["numerator_from"] / m["denominator_from"], 20.40, places=2)
 
     def test_cli_detects_the_record_kind(self):
         self.assertIn("investigations", v.main.__code__.co_consts)
