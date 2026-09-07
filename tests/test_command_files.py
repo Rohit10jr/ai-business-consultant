@@ -269,6 +269,11 @@ class RankTests(unittest.TestCase):
         # actually writes on most findings.
         self.assertRegex(self.text, r"`second_derivation: partial` with the agreeing part named")
 
+    def test_scoring_agents_never_see_prior_scores(self):
+        # Surfaced by this phase's own gate run: "verbatim" shipped last run's rank_*
+        # keys into a "fresh" scorer's prompt, anchoring it to its own history.
+        self.assertRegex(self.text, r"\*\*strip every `rank_\*` key a prior run left\*\*")
+
     def test_all_rescores_investigated_findings_too(self):
         # Phase 7, Findings 17/18: no invocation could reach a status:ranked finding
         # with an investigation entry, so stale raw scores sat under the same key as
