@@ -313,6 +313,16 @@ class InvestigateTests(unittest.TestCase):
         self.assertRegex(self.text, r"never `fixtures/\*/EXPECTED\.md`")
         self.assertIn("**Never read `fixtures/`**", self.text)
 
+    def test_preregistration_is_independent_and_thresholds_are_derived(self):
+        # Phase 7, Findings 4 and 26: the runner read the prior entry's thresholds and
+        # outcomes before pre-registering its own, and nothing pinned how a threshold was
+        # derived, so verdicts followed the runner's choices.
+        self.assertIn("**Thresholds are derived, not chosen.**", self.text)
+        self.assertIn("`threshold_from`", self.text)
+        self.assertRegex(self.text, r"the rest of the\s+prior entry stays unread until your own pre-registration is written")
+        self.assertIn("**On a re-investigation, reconcile after pre-registering — never before.**", self.text)
+        self.assertIn('`"carried_from_prior": true`', self.text)
+
     def test_counter_hypotheses_are_mandatory_and_cover_the_classes(self):
         for cls in ("`mix`", "`common-cause`", "`measurement`", "`named`"):
             self.assertIn(cls, self.text)

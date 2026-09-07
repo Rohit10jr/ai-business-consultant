@@ -28,6 +28,7 @@ def fig(label="x", value=1.0, query=Q, **kw):
 def hyp(cls, status="ruled_out", **kw):
     h = {"hypothesis": f"{cls} alternative", "class": cls, "stated_by": "you",
          "would_be_true_if": "x > 5 points", "killed_if": "x < 1 point",
+         "threshold_from": "one tenth of the 9.93-point rate effect the cause claims (9.93 ÷ 10)",
          "query": "scratch/acme/investigate/s/q02.py", "query_text": "import csv\n...",
          "rows_in": 5475, "rows_out": 42, "result": "x = 0.3 points", "status": status}
     if cls in ("mix", "common-cause"):
@@ -145,6 +146,14 @@ class ValidateInvestigationTests(unittest.TestCase):
         d = good()
         one(d)["counter_hypotheses"][0]["killed_if"] = "if the mix did not change much"
         self.assertTrue(any("killed_if has no figure" in e for e in v.validate_investigation(d)))
+
+    def test_thresholds_are_derived_not_chosen(self):
+        # Phase 7, Finding 4: two runs pre-registered cuts at 6,000 and 8,000 on the same
+        # corpus and returned different verdicts; nothing pinned the threshold.
+        d = good()
+        del one(d)["counter_hypotheses"][0]["threshold_from"]
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("no threshold_from" in e for e in errors), errors)
 
     def test_preregistration_path_required(self):
         d = good()

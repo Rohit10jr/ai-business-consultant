@@ -397,6 +397,12 @@ def validate_investigation(data: dict) -> list[str]:
                     errors.append(f"{hw}: {k} is empty - the kill criterion is stated before the query is run")
             if not re.search(r"\d", str(h.get("killed_if", ""))):
                 errors.append(f"{hw}: killed_if has no figure in it - a threshold without a number is room to decide later")
+            # A threshold is derived, not chosen: two honest runs once returned different
+            # verdicts on one cause because each invented its own cut (phase 7, Finding 4).
+            if not str(h.get("threshold_from", "")).strip():
+                errors.append(f"{hw}: no threshold_from - say which recorded figure or corpus quantity the "
+                              "killed_if threshold is computed from, with the arithmetic; a chosen threshold "
+                              "decides the verdict")
             if cls in FIELD_CLASSES:
                 field = str(h.get("field", "")).strip()
                 if not field:

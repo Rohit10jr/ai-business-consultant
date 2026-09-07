@@ -43,7 +43,11 @@ Follow these steps **in order**. Do not run `/synthesize` or any other command f
 - If `engagements/<client>/investigation.json` exists, load it. An entry already present
   for a selected slug is shown (its `investigated_on` and `claim`) and you ask: "Re-investigate
   `<slug>`? The existing entry will be replaced." **If the user says no, skip that slug.** Other
-  entries are never touched.
+  entries are never touched. **Show only `investigated_on` and `claim` — the rest of the
+  prior entry stays unread until your own pre-registration is written.** Its hypotheses,
+  thresholds and outcomes are opened in Step 2's reconciliation, after
+  `hypotheses.json` is on disk and printed; a pre-registration whose author has just seen
+  which threshold failed last time is not a pre-registration (phase 7, Findings 4 and 26).
 
 **What you may read.** Only these:
 
@@ -119,12 +123,33 @@ For each candidate:
 Interview claims are candidates too, tagged with who said them; the CFO's theory is tested
 the same way as yours.
 
+**Thresholds are derived, not chosen.** Every `killed_if` figure carries a
+`threshold_from`: the recorded figure or corpus quantity it is computed from, with the
+arithmetic — "≤ the 2024 monthly maximum for the channel (<value>, from
+`pnl_monthly.csv`)", "< half the rate effect the cause claims (<value> ÷ 2)". Two runs on
+the same corpus must derive the same threshold. A threshold with no derivation is a
+choice, the choice decides the verdict, and two honest runs once returned `established`
+and `partial` on the same cause because each invented its own cut (phase 7, Finding 4).
+The validator refuses a tested candidate without one.
+
 **Pre-register the list before any query runs.** Write it to
 `scratch/<client>/investigate/<slug>/hypotheses.json` — the candidates with their classes,
-fields, `would_be_true_if` and `killed_if` — and print it in the report **before** any Step 3
+fields, `would_be_true_if`, `killed_if` and `threshold_from` — and print it in the report
+**before** any Step 3
 or Step 4 output. The final record carries `preregistered_in` pointing at that file, and its
-`would_be_true_if` / `killed_if` strings are copied from it verbatim. A criterion written
+`would_be_true_if` / `killed_if` / `threshold_from` strings are copied from it verbatim. A
+criterion written
 after the result is known is not a criterion; `/review` will compare the two.
+
+**On a re-investigation, reconcile after pre-registering — never before.** Only once
+`hypotheses.json` is written and printed may the prior entry's hypotheses be opened. Then
+take the union: any candidate the prior run pre-registered that this run's list lacks is
+added, tagged `"carried_from_prior": true`, and tested like the rest; the report names
+every difference between the two lists, and where this run's verdict on the cause differs
+from the prior entry's, says which threshold or candidate accounts for it. Three runs of
+this command once produced three alternative sets and two verdicts on one cause
+(phase 7, Finding 26); the union and the derivation rule together make claim strength a
+property of the record, not of the run.
 
 ## Step 3: Decompose every rate that moved
 
@@ -360,6 +385,7 @@ shape:
          "field": "<for mix and common-cause: the field the alternative lives on>",
          "stated_by": "<you | interviews/<file>>",
          "would_be_true_if": "<number or pattern>", "killed_if": "<threshold with a figure in it>",
+         "threshold_from": "<the recorded figure or corpus quantity the threshold is computed from, with the arithmetic>",
          "query": "scratch/<client>/investigate/<slug>/qNN_<name>.py",
          "query_text": "<verbatim>", "rows_in": 0, "rows_out": 0,
          "result": "<the number, with unit and period>",
@@ -435,7 +461,9 @@ passes.**
 Print, per finding:
 
 1. **Re-derivation** — each figure: recorded, re-derived, match.
-2. **The pre-registered candidates** — the Step 2 list, as written before any query.
+2. **The pre-registered candidates** — the Step 2 list, as written before any query; on a
+   re-investigation, with the differences from the prior run's list and any
+   `carried_from_prior` candidates marked.
 3. **The decomposition table(s)** — every term, the sum, the total, one per field.
 4. **Counter-hypotheses** — each with its status, result and query.
 5. **Allocation** — the dependence statement; each pair's two numbers, the rule, whether
