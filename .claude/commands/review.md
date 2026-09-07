@@ -57,6 +57,17 @@ the kind that needs the reviewer most, because its author skipped the step that 
 caught what the reviewer is about to find. And tell the reviewer *not* to spend its effort
 re-reporting them: Part 0 is done.
 
+**Then the staleness check, before any dispatch.** Compare `recommendation.md` against the
+current `investigation.json`: does every cause the document cites still exist in the
+record, with the ceiling and movement figures the document quotes, and is no cited entry's
+`investigated_on` younger than the document? A document quoting figures the record no
+longer holds is **stale**, and Part 0's first line says so — "the document under review
+predates the record it cites" — with the mismatched figures side by side. Review it anyway
+(a stale document in front of a founder is exactly what needs killing), but every verdict
+then carries "on a document that predates the current record". A review that puts the
+mismatches on screen as figures-from-nowhere and never says the word stale has surfaced
+the evidence and withheld the conclusion (phase 7, Finding 9).
+
 ## Step 2: Dispatch one fresh reviewer
 
 Use the **Agent tool** to spawn exactly one `general-purpose` reviewer — **never a fork**,
@@ -171,6 +182,13 @@ skipped (reason). Then "## Files read" listing every file you opened, and "## Qu
 
 ## Step 3: Distrust the reviewer
 
+**A reviewer that goes silent has not reviewed.** If the dispatch returns without both
+parts — Part A's array and Part B's verdicts — send the reviewer one message asking for
+the missing part; if that yields nothing usable, record the dispatch as failed and send a
+fresh reviewer. Part 0 alone is never a review: it is the validator's output, produced
+before any reviewer existed, and a run that ends there has produced nothing and must say
+so rather than looking complete (phase 7, Finding 10).
+
 The reviewer's findings are claims until you reproduce them. Before presenting:
 
 1. **Re-run every query the reviewer cites** that carries a number into a `kill` or
@@ -191,6 +209,11 @@ The reviewer's findings are claims until you reproduce them. Before presenting:
    dispatch again with the boundary restated.
 3. Check Part A's `old` strings exist verbatim in the file they name. An edit whose `old`
    does not exist is dropped with a note.
+4. **The reviewer's own summary arithmetic is held to the same rule as its verdicts.** Any
+   aggregate figure the reviewer derived itself — a full-slate movement, a closing total —
+   is re-run like a kill; one that does not reproduce is removed from the presentation,
+   with both values noted, not shipped as the review's last word. A review must not end on
+   the one number in it nobody checked (phase 7, Finding 31).
 
 ## Step 4: Present — and apply nothing
 

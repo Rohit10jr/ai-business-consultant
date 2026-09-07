@@ -111,8 +111,12 @@ take their wording. Never apply a change the user has not seen. Never batch "app
 unless the user has typed exactly that after seeing the full list.
 
 Ranking weights in `frameworks.md` are a special case: propose a change only if a source
-document argues for one, and show the arithmetic of what the new weights would do to the
-worked example in `docs/WORKED_EXAMPLE.md` (finding #7 must still outrank finding #2).
+document argues for one, and show in the proposal itself what the change reorders — two
+stylised findings (their impact, confidence and fixability stated inline) that the old
+weights order one way and the new weights the other, with both scores computed. The human
+must see the effect, not just the numbers. This check needs no file beyond the proposal:
+the old form pointed at `docs/WORKED_EXAMPLE.md`, which a run's whitelist excludes, and a
+check that needs a forbidden file is a check that never runs (phase 7, Finding 15).
 Otherwise leave the defaults alone. The Calibration table is proposed only from the
 tracker (Step 2b), never from a document and never from your own judgement of what a
 finding type deserves; the "Finding types" list itself changes only if a source document

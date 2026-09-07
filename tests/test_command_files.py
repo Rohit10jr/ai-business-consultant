@@ -259,6 +259,15 @@ class RankTests(unittest.TestCase):
         # Finding 19: the rounding rule is named, not left to the runner.
         self.assertRegex(self.text, r"Round to an integer, \*\*half\s+away from zero\*\*")
 
+    def test_band_crossings_against_the_stored_run_are_reported(self):
+        # Phase 7, Finding 16: the within-run line was correct and silent about the
+        # crossing the calibration-table change itself caused.
+        self.assertIn("**And one line against the stored run**", self.text)
+        self.assertRegex(self.text, r"Against the stored run:")
+        # Finding 20: the rubric has a row for the second_derivation value /discover
+        # actually writes on most findings.
+        self.assertRegex(self.text, r"`second_derivation: partial` with the agreeing part named")
+
     def test_all_rescores_investigated_findings_too(self):
         # Phase 7, Findings 17/18: no invocation could reach a status:ranked finding
         # with an investigation entry, so stale raw scores sat under the same key as
@@ -312,6 +321,24 @@ class InvestigateTests(unittest.TestCase):
         self.assertIn("EXPECTED.md", self.text)
         self.assertRegex(self.text, r"never `fixtures/\*/EXPECTED\.md`")
         self.assertIn("**Never read `fixtures/`**", self.text)
+
+    def test_transitional_state_has_a_way_through(self):
+        # Phase 7, Finding 1: copy-through-byte-identical and do-not-report-until-it-
+        # passes deadlocked whenever a sibling entry was stale.
+        self.assertRegex(self.text, r"if every remaining problem lives in an\s+entry this run did not investigate")
+        self.assertIn("validate a scratch copy holding only this run's entries", self.text)
+        self.assertRegex(self.text, r"do not withhold the report")
+
+    def test_sign_flipping_supported_alternative_forces_partial(self):
+        # Phase 7, Finding 3: a supported alternative that flipped the segment's sign
+        # was neither not_ruled_out nor an allocation pair, so established stood.
+        self.assertRegex(self.text, r"any `supported` alternative reverses the sign of the headline claim")
+        self.assertRegex(self.text, r"one that makes the claim's sign or subject\s+conditional does not")
+
+    def test_decomposition_base_is_the_findings_own(self):
+        # Phase 7, Finding 5: two runs decomposed the same metric over different
+        # aggregates and reported magnitudes 1.7x apart.
+        self.assertIn("**The decomposition names its base, and the base is the finding's own.**", self.text)
 
     def test_preregistration_is_independent_and_thresholds_are_derived(self):
         # Phase 7, Findings 4 and 26: the runner read the prior entry's thresholds and
@@ -393,6 +420,14 @@ class SynthesizeTests(unittest.TestCase):
     def setUp(self):
         self.text = read("synthesize.md")
 
+    def test_stale_document_is_flagged_and_verbatim_means_verbatim(self):
+        # Phase 7, Findings 8 and 11: a refusal left a failing recommendation.md in
+        # place with no word said, and a "Claim, verbatim:" passage dropped a recorded
+        # remainder and asserted its opposite.
+        self.assertRegex(self.text, r"\*\*And if `recommendation.md` already exists at that moment, flag it in\s+the same breath\*\*")
+        self.assertIn("**Verbatim means character-for-character.**", self.text)
+        self.assertRegex(self.text, r"diff every\s+labelled passage against its source")
+
     def test_no_new_figures_and_the_checker_is_run(self):
         self.assertIn("**No new figures.**", self.text)
         self.assertIn("You run no queries", self.text)
@@ -448,6 +483,16 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("**inline in the prompt**", self.text)
         self.assertIn("Do not open engagements/<client>/investigation.json or recommendation.md", self.text)
         self.assertIn("**Fresh context, content inline, whitelist stated.**", self.text)
+
+    def test_staleness_liveness_and_summary_arithmetic(self):
+        # Phase 7, Findings 9, 10 and 31: the review never asked whether the document
+        # matched the record, had no branch for a silent reviewer, and shipped its
+        # reviewer's unchecked closing figure.
+        self.assertIn("**Then the staleness check, before any dispatch.**", self.text)
+        self.assertIn("the document under review\npredates the record it cites", self.text)
+        self.assertIn("**A reviewer that goes silent has not reviewed.**", self.text)
+        self.assertIn("Part 0 alone is never a review", self.text)
+        self.assertIn("**The reviewer's own summary arithmetic is held to the same rule as its verdicts.**", self.text)
 
     def test_two_part_output_contract_with_verdicts(self):
         self.assertIn("### Part A — structured edits", self.text)

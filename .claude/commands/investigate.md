@@ -194,6 +194,15 @@ say so under `decompositions` with the reason, and decompose the *denominator of
 baseline effect* instead where one exists (which orders, which segment, which months carry
 the cost).
 
+**The decomposition names its base, and the base is the finding's own.** A metric without
+a corpus-defined denominator — a blended CAC, a cost per order — can be decomposed over
+more than one aggregate (paid channels only; all customers), and the choice moves the
+reported magnitudes without changing the verdict. Decompose over the aggregate the
+finding's own figures were computed on, say in `metric` which base that is, and where a
+defensible alternative base exists, name it and what it would change, in one line. Two
+runs on the same corpus once reported the same effect at sizes 1.7× apart because each
+chose its own base (phase 7, Finding 5).
+
 ## Step 4: Run the kill queries
 
 Every figure comes from a script written to `scratch/<client>/investigate/<slug>/qNN_<name>.py`
@@ -241,8 +250,15 @@ Assign `claim_strength`, in this order, taking the first that applies:
 | Strength | When |
 |---|---|
 | `unsupported` | the `named` candidate's own kill query came out on the `killed_if` side |
-| `partial` | any candidate is `not_ruled_out`, or any allocation pair has `conclusion_changes: true` |
+| `partial` | any candidate is `not_ruled_out`; or any allocation pair has `conclusion_changes: true`; or any `supported` alternative reverses the sign of the headline claim or makes it conditional on an unverified convention |
 | `established` | every candidate is `ruled_out` or `supported` with its size named, every allocation pair agrees, and the decomposition reconciles |
+
+A `supported` alternative that merely shares the total — a second cause with its size
+named — leaves `established` reachable; one that makes the claim's sign or subject
+conditional does not. A segment that is negative under one booking convention and positive
+under another is a `partial` claim with the convention named in the claim sentence,
+whatever the candidate's status says (phase 7, Finding 3: a `supported` sign-flip passed
+the old rule because it was neither `not_ruled_out` nor an allocation pair).
 
 Then write the claim as **one sentence** that contains: the cause, the points (or rupees) its
 own component's rate effect accounts for, the total it is part of, and **the named remainder**
@@ -455,6 +471,16 @@ total, the allocation statement consistent with the pairs, every number in the c
 mechanism matching a recorded figure, no `established` claim with an open alternative.
 **If it reports problems, fix the record or weaken the claim; do not report until it
 passes.**
+
+One exception, for the transitional state a schema change leaves behind (phase 7,
+Finding 1, where these two rules deadlocked): **if every remaining problem lives in an
+entry this run did not investigate, you cannot fix it — those entries are forbidden to
+touch.** Then validate a scratch copy holding only this run's entries and show it passing,
+report with the full validator output included, and name for each untouched failing entry
+the exact re-run that clears it — `/investigate <client> <slug>`. Do not edit the other
+entries, and do not withhold the report: a run that regenerated its own entries cleanly
+has done its job, and saying which siblings still fail is the work order the next run
+needs.
 
 ## Step 8: Report and hand off
 

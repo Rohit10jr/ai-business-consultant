@@ -26,7 +26,12 @@ Follow these steps **in order**. Do not run `/review` or any other command from 
 - Run `python tools/validate_findings.py engagements/<client>/investigation.json`. **If it
   reports problems, stop** and show them: an investigation the contract has not admitted is
   not a basis for a recommendation. Say "re-run `/investigate <client> <slug>` for the
-  entries it names".
+  entries it names". **And if `recommendation.md` already exists at that moment, flag it in
+  the same breath**: it was built on an older record and is unverified against this one —
+  name its mtime and the record's, and say it must not be presented until this command has
+  rewritten it. Do not edit or delete it (this command rewrites it whole or not at all);
+  a failing document left in place with no word said is how a superseded recommendation
+  reaches a founder (phase 7, Finding 8).
 - Take `question`, `baseline` (all its lines), `done_when` and `out_of_scope` from `scope.md`.
 - Load `engagements/<client>/findings.json` if present — for `known_to_client`,
   `rank_fixability_band` and `rank_verdict` only. Its figures are not used here; the
@@ -203,6 +208,14 @@ section.
 
 Rules the document is held to:
 
+0. **Verbatim means character-for-character.** Every passage this document labels verbatim
+   — the question, the baseline, each cause's claim sentence — is copied exactly from its
+   source, remainder and caveats included. A claim whose record names an unexplained
+   remainder keeps that remainder; a caveat dropped under a label that promises fidelity
+   is fabrication, and it has happened — a document once wrote "Remainder: nothing
+   unexplained" under a "Claim, verbatim:" label where the record named a five-figure
+   unexplained remainder (phase 7, Finding 11). Before the checker runs, diff every
+   labelled passage against its source and fix any that differ.
 1. **Every number traces.** Before writing, run
    `python tools/check_recommendation.py engagements/<client>/recommendation.md engagements/<client>/investigation.json engagements/<client>/scope.md`
    on the draft. It lists every figure that matches nothing in the investigation, the

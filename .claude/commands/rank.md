@@ -136,6 +136,7 @@ How far the finding's own evidence trail supports the number as stated.
 | Evidence | Score |
 |---|---|
 | `derivation_kind: joined` or `single-file`, all checks true, `second_derivation: agrees` | 85–100 |
+| derived, all checks true, `second_derivation: partial` with the agreeing part named after the `;` | 60–80, weighted by how much of the figure the agreeing part covers |
 | derived, all checks true, second derivation "not possible" with a stated reason | 65–84 |
 | derived, `reconciles` states a named, explained gap | 45–64 |
 | `derivation_kind: stated` — the figure exists only in a record document (a contract, invoice, rate card, price list), quoted by a script | 20–40 |
@@ -223,6 +224,17 @@ crossed from `consider` to `pursue` is on that line; a line that reports only po
 would let a band change pass in silence. This is how a reader — or a phase gate — tells a
 learned adjustment from the run-to-run noise of fresh scoring agents, which is why the
 uncalibrated score is recorded on every finding.
+
+**And one line against the stored run**, whenever `--all` re-scores findings that already
+carried `rank_*` keys: name every finding whose verdict band differs from its stored
+`rank_verdict`, with the stored and new calibration beside it — "Against the stored run:
+`<slug>` verdict p → q (calibration x → y), …" or "Against the stored run: no band
+changed." The within-one-run line above isolates the calibration's effect; this one
+catches what it structurally cannot — a band crossing caused by the table itself changing
+between runs, which once went unreported precisely because each line looked only where it
+was told (phase 7, Finding 16). Fresh scoring agents move raw scores by a few points on
+their own, so name the calibration change only as the cause when the calibration actually
+changed; otherwise say the movement is re-scoring noise.
 
 Sanity check before presenting — say the result of each, in one line:
 
