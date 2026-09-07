@@ -318,8 +318,11 @@ rather than printed by the query fails. Where an allocation is involved, the pai
 forecast and not a recommendation: it says what a perfect fix of this one cause could
 return, and nothing about whether to attempt one.
 
-**When two or more causes are investigated in one run, measure their overlap — in rupees,
-not rows.** For each pair, one query that both counts the rows the two fixes would touch,
+**When two or more causes are investigated — this run, or this run's on top of earlier
+ones — measure their overlap, in rupees, not rows.** Every pair involving a slug
+investigated this run is measured this run: a single-slug run on a record that already
+holds investigated entries measures its slug against each of them, or the validator's
+pair coverage fails. For each pair, one query that both counts the rows the two fixes would touch,
 recorded as `shared_rows`, and computes the rupees of recovery the two causes claim **from
 the same money** on those rows, recorded as `shared_recoverable`. The rupee figure is the
 test. Two fixes can touch the same order and still recover disjoint money — a discount

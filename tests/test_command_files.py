@@ -176,7 +176,8 @@ class DiscoverTests(unittest.TestCase):
         # The query's printed output is part of the record, and overlap is measured in
         # rupees, not rows (phase 7, Findings 21/29: orders touched is the wrong proxy).
         self.assertIn("`query_output`", text)
-        self.assertRegex(text, r"\*\*When two or more causes are investigated in one run, measure their overlap — in rupees,\s+not rows\.\*\*")
+        self.assertRegex(text, r"measure their overlap, in rupees, not rows\.\*\*")
+        self.assertRegex(text, r"a single-slug run on a record that already\s+holds investigated entries measures its slug against each of them")
         self.assertIn("`shared_recoverable: 0`", text)
         self.assertIn("`shared_recoverable` is 0 even where `shared_rows` is not", text)
 
