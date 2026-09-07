@@ -57,7 +57,13 @@ BASELINE_POINTS = re.compile(
     r"contribution\s+margin|margin|the\s+baseline\s+metric)\b"
     r"|(?<![\w.])([+−-]?\d[\d,]*(?:\.\d+)?)\s*%\s+of\s+(?:net\s+)?(?:revenue|the\s+baseline|contribution\s+margin)\b", re.I)
 BARE_POINTS = re.compile(r"(?<![\w.])([+−-]?\d[\d,]*(?:\.\d+)?)\s*(?:pts?|points?)\b", re.I)
-NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+# The lookbehind stops a token starting mid-word ("FY26") or mid-number ("46,014.76"
+# yielding "014.76" - phase 7, Finding 25).
+NUMBER = re.compile(r"(?<![\w.,])-?\d[\d,]*(?:\.\d+)?")
+# A token carrying its own points/percent unit. The movement-line rule used to treat
+# every digit on a line containing "pts" as a movement figure, sweeping in period
+# labels - "Q1 FY26" read as 1 and 26 (phase 7, Findings 24/25 section).
+UNIT_TOKEN = re.compile(r"(-?\d[\d,]*(?:\.\d+)?)\s*(?:pts?\b|points?\b|%)", re.I)
 ALLOWED_NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Add, ast.Sub,
                  ast.Mult, ast.Div, ast.USub)
 
@@ -84,6 +90,15 @@ def _evaluate(expression: str):
 
 def _decimals(token: str) -> int:
     return len(token.split(".")[1]) if "." in token else 0
+
+
+def _matches_magnitude(token: str, recorded: list[float]) -> bool:
+    """Sign-insensitive match against recorded figures: the digits must be recorded;
+    the direction is the prose's job. Stripping the sign from the token alone and
+    matching against signed values rejected every negative recorded figure - a
+    recorded -0.3390 could never ground "-0.3390 pts" (phase 7, Finding 24)."""
+    tok = token.replace("−", "-").lstrip("+-")
+    return _matches_recorded(tok, [abs(v) for v in recorded])
 
 
 class Recorded:
@@ -147,7 +162,7 @@ def _is_recomputed_ratio(expression: str, r: Recorded) -> bool:
         return False
     left = [t.replace(",", "") for t in NUMBER.findall(text[:split])]
     right = [t.replace(",", "") for t in NUMBER.findall(text[split + 1:])]
-    has = lambda toks, bucket: any(_matches_recorded(t, bucket) for t in toks)  # noqa: E731
+    has = lambda toks, bucket: any(_matches_magnitude(t, bucket) for t in toks)  # noqa: E731
     return (has(left, r.num_from) and has(left, r.num_delta)
             and has(right, r.den_from) and has(right, r.den_delta))
 
@@ -188,7 +203,7 @@ def arithmetic_results(text: str, r: Recorded):
         # The one constant a recomputed ratio needs: the percent scaler. Nothing else
         # unrecorded may appear as a term - a bare multiplier would launder a figure.
         bad = [t for t in term_tokens
-               if not (is_ratio and t == "100") and not _matches_recorded(t, recorded + results)]
+               if not (is_ratio and t == "100") and not _matches_magnitude(t, recorded + results)]
         if bad:
             errors.append(f"arithmetic line {line.strip()!r}: term(s) {bad} are not recorded figures")
             continue
@@ -205,7 +220,7 @@ def arithmetic_results(text: str, r: Recorded):
             errors.append(f"arithmetic line {line.strip()!r}: the terms make {value:.4f}, not {lhs_tokens[0]}")
             continue
         results.append(lhs)
-        if all(_matches_recorded(t, ceilings + ceiling_results) for t in term_tokens):
+        if all(_matches_magnitude(t, ceilings + ceiling_results) for t in term_tokens):
             ceiling_results.append(lhs)
         # Movement-grade: a ratio rebuilt from the baseline's own terms, or arithmetic whose
         # every term is already a movement figure (a delta as `to − from`). A sum of deltas
@@ -213,7 +228,7 @@ def arithmetic_results(text: str, r: Recorded):
         # is not rebuilt from both terms - the frozen-denominator bug - is plain arithmetic:
         # its result may appear as a figure, never as a movement.
         if (is_ratio and _is_recomputed_ratio(lm.group(2), r)) or \
-                (not is_ratio and all(_matches_recorded(t, movements + ratio_results) for t in term_tokens)):
+                (not is_ratio and all(_matches_magnitude(t, movements + ratio_results) for t in term_tokens)):
             ratio_results.append(lhs)
     return results, ceiling_results, ratio_results, errors
 
@@ -234,7 +249,7 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
         if tok in seen:
             continue
         seen.add(tok)
-        if not _matches_recorded(tok, allowed):
+        if not _matches_magnitude(tok, allowed):
             errors.append(f"{tok!r} matches no figure in investigation.json, the baseline, or the Arithmetic section")
 
     for cm in CEILING_LINE.finditer(body):
@@ -246,7 +261,7 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
         if POINTS_UNIT.search(cm.group(1)):
             errors.append(f"ceiling line {line!r} is stated in points or percent - a ceiling is rupees; "
                           "the baseline's movement goes on the Movement line, from baseline_movement_at_most")
-        if not _matches_recorded(toks[0], ceilings + ceiling_results):
+        if not _matches_magnitude(toks[0], ceilings + ceiling_results):
             errors.append(f"ceiling {toks[0]!r} is not a recoverable_at_most value or arithmetic over them only - "
                           "a finding's magnitude is recorded, but it is not a ceiling")
 
@@ -256,13 +271,13 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     # baseline / of contribution margin" are claims about the baseline.
     movement_grade = movements + ratio_results
     for pm in BASELINE_POINTS.finditer(body):
-        tok = (pm.group(1) or pm.group(2)).replace(",", "").lstrip("+−-")
-        if not _matches_recorded(tok, movement_grade):
+        tok = (pm.group(1) or pm.group(2)).replace(",", "")
+        if not _matches_magnitude(tok, movement_grade):
             errors.append(f"{tok!r} is stated as points of the baseline ({pm.group(0).strip()!r}) but is not a "
                           "baseline_movement_at_most figure or a ratio rebuilt from both terms")
     for pm in BARE_POINTS.finditer(body):
-        tok = pm.group(1).replace(",", "").lstrip("+−-")
-        if not _matches_recorded(tok, recorded + movement_grade):
+        tok = pm.group(1).replace(",", "")
+        if not _matches_magnitude(tok, recorded + movement_grade):
             errors.append(f"{tok!r} pts ({pm.group(0).strip()!r}) is neither a recorded figure nor a movement - "
                           "a points figure that exists only through the Arithmetic section")
 
@@ -270,15 +285,19 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     for mm in MOVEMENT_LINE.finditer(body):
         line = mm.group(0).strip()
         toks = [t.replace(",", "") for t in NUMBER.findall(mm.group(1))]
-        figures = [t for t in toks if "." in t or POINTS_UNIT.search(mm.group(1))]
+        # A figure is a token written like one - a decimal point, or its own pts/%
+        # unit. Treating every digit on a "pts" line as a movement swept in period
+        # labels (phase 7: "Q1 FY26" read as the movements 1 and 26).
+        unit_toks = {u.replace(",", "") for u in (m.group(1) for m in UNIT_TOKEN.finditer(mm.group(1)))}
+        figures = [t for t in toks if "." in t or t in unit_toks]
         if not figures:
             errors.append(f"movement line {line!r} carries no figure")
             continue
         for t in figures:
-            if _matches_recorded(t, delta_sums):
+            if _matches_magnitude(t, delta_sums):
                 errors.append(f"movement {t!r} in {line!r} equals the sum of two or more causes' movement deltas - "
                               "movements are ratios and do not add; recompute the option jointly from numerator and denominator")
-            elif not _matches_recorded(t, movements + ratio_results):
+            elif not _matches_magnitude(t, movements + ratio_results):
                 errors.append(f"movement {t!r} in {line!r} is not a baseline_movement_at_most figure or a ratio "
                               "recomputed in the Arithmetic section")
     return errors

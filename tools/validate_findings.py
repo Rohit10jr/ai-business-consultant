@@ -75,44 +75,50 @@ def validate(data: dict) -> list[str]:
         miss = REQUIRED_FINDING - set(f)
         if miss:
             errors.append(f"{where}: missing keys {sorted(miss)}")
-            continue
-        if not f["figures"]:
-            errors.append(f"{where}: no figures - a finding without a figure is a remark")
-        for i, fig in enumerate(f["figures"]):
-            fw = f"{where} figure[{i}]"
-            miss = REQUIRED_FIGURE - set(fig)
-            if miss:
-                errors.append(f"{fw}: missing keys {sorted(miss)}")
-                continue
-            if not str(fig["query_text"]).strip():
-                errors.append(f"{fw}: empty query_text - the figure has no shown query")
-            if not str(fig["query"]).replace("\\", "/").startswith("scratch/"):
-                errors.append(f"{fw}: query path must be under scratch/, got {fig['query']!r}")
-            for k in ("rows_in", "rows_out"):
-                if not isinstance(fig[k], int):
-                    errors.append(f"{fw}: {k} must be an integer, got {fig[k]!r}")
-        checks = f["checks"]
-        for k in BOOL_CHECKS:
-            if checks.get(k) is not True:
-                errors.append(f"{where}: checks.{k} is not true - the finding should not have been recorded")
-        for k in TEXT_CHECKS:
-            v = str(checks.get(k, "")).strip()
-            if not v:
-                errors.append(f"{where}: checks.{k} is empty")
-            elif any(h in v.lower() for h in HEDGES):
-                errors.append(f"{where}: checks.{k} hedges ({v!r}) - a check passes or the finding is removed")
-        second = str(checks.get("second_derivation", "")).strip()
-        if second and not second.lower().startswith(SECOND_DERIVATION_START):
-            errors.append(
-                f"{where}: checks.second_derivation must begin with "
-                f"{' / '.join(SECOND_DERIVATION_START)} - got {second!r}"
-            )
-        if second.lower().startswith("partial") and ";" not in second:
-            errors.append(
-                f"{where}: checks.second_derivation is 'partial' without a ';' - name which part "
-                "agrees and what the rest depends on. A bare 'partial' is the same escape hatch "
-                "'not possible' would be without its files named"
-            )
+            # Missing keys no longer end the entry's audit (phase 7, Finding 7):
+            # every check whose keys are present still runs, so one refusal is the
+            # whole work order. Each block below guards on the keys it reads.
+        if "figures" in f:
+            if not f["figures"]:
+                errors.append(f"{where}: no figures - a finding without a figure is a remark")
+            for i, fig in enumerate(f["figures"]):
+                fw = f"{where} figure[{i}]"
+                if not isinstance(fig, dict):
+                    errors.append(f"{fw}: must be an object with a query, query_text and row counts")
+                    continue
+                miss = REQUIRED_FIGURE - set(fig)
+                if miss:
+                    errors.append(f"{fw}: missing keys {sorted(miss)}")
+                if "query_text" in fig and not str(fig["query_text"]).strip():
+                    errors.append(f"{fw}: empty query_text - the figure has no shown query")
+                if "query" in fig and not str(fig["query"]).replace("\\", "/").startswith("scratch/"):
+                    errors.append(f"{fw}: query path must be under scratch/, got {fig['query']!r}")
+                for k in ("rows_in", "rows_out"):
+                    if k in fig and not isinstance(fig[k], int):
+                        errors.append(f"{fw}: {k} must be an integer, got {fig[k]!r}")
+        checks = f.get("checks", {})
+        if "checks" in f:
+            for k in BOOL_CHECKS:
+                if checks.get(k) is not True:
+                    errors.append(f"{where}: checks.{k} is not true - the finding should not have been recorded")
+            for k in TEXT_CHECKS:
+                v = str(checks.get(k, "")).strip()
+                if not v:
+                    errors.append(f"{where}: checks.{k} is empty")
+                elif any(h in v.lower() for h in HEDGES):
+                    errors.append(f"{where}: checks.{k} hedges ({v!r}) - a check passes or the finding is removed")
+            second = str(checks.get("second_derivation", "")).strip()
+            if second and not second.lower().startswith(SECOND_DERIVATION_START):
+                errors.append(
+                    f"{where}: checks.second_derivation must begin with "
+                    f"{' / '.join(SECOND_DERIVATION_START)} - got {second!r}"
+                )
+            if second.lower().startswith("partial") and ";" not in second:
+                errors.append(
+                    f"{where}: checks.second_derivation is 'partial' without a ';' - name which part "
+                    "agrees and what the rest depends on. A bare 'partial' is the same escape hatch "
+                    "'not possible' would be without its files named"
+                )
         magnitude = f.get("magnitude")
         if isinstance(magnitude, dict):
             baseline = str(magnitude.get("baseline_metric", "")).strip()
@@ -127,14 +133,15 @@ def validate(data: dict) -> list[str]:
                     f"{where}: magnitude.baseline_metric says 'not derivable' with no reason - say "
                     "why, and what file would be needed"
                 )
-        if f["derivation_kind"] not in ("joined", "single-file", "stated"):
-            errors.append(f"{where}: derivation_kind {f['derivation_kind']!r} not recognised")
-        if f["derivation_kind"] == "stated":
-            if "stated" not in f["title"].lower():
-                errors.append(f"{where}: stated-only finding must say so in its title")
-            if "not possible" not in str(checks.get("second_derivation", "")):
-                errors.append(f"{where}: stated-only finding cannot claim a second derivation")
-        if f["status"] == "vetoed":
+        if "derivation_kind" in f:
+            if f["derivation_kind"] not in ("joined", "single-file", "stated"):
+                errors.append(f"{where}: derivation_kind {f['derivation_kind']!r} not recognised")
+            if f["derivation_kind"] == "stated":
+                if "stated" not in str(f.get("title", "")).lower():
+                    errors.append(f"{where}: stated-only finding must say so in its title")
+                if "not possible" not in str(checks.get("second_derivation", "")):
+                    errors.append(f"{where}: stated-only finding cannot claim a second derivation")
+        if f.get("status") == "vetoed":
             slug = str(f.get("rank_veto", "")).strip()
             if slug not in VETO_SLUGS:
                 errors.append(
@@ -153,11 +160,12 @@ def validate(data: dict) -> list[str]:
                 )
             if f.get("rank_score") is not None:
                 errors.append(f"{where}: vetoed findings are not scored, but rank_score is set")
-        ranked = any(k.startswith("rank_") for k in f)
-        if ranked and f["status"] not in ("ranked", "vetoed"):
-            errors.append(f"{where}: has rank_* keys but status is {f['status']!r}")
-        if not ranked and f["status"] in ("ranked", "vetoed"):
-            errors.append(f"{where}: status {f['status']!r} but no rank_* keys")
+        if "status" in f:
+            ranked = any(k.startswith("rank_") for k in f)
+            if ranked and f["status"] not in ("ranked", "vetoed"):
+                errors.append(f"{where}: has rank_* keys but status is {f['status']!r}")
+            if not ranked and f["status"] in ("ranked", "vetoed"):
+                errors.append(f"{where}: status {f['status']!r} but no rank_* keys")
     return errors
 
 
@@ -221,25 +229,31 @@ FIGURE_KEYS = {"query", "query_text", "rows_in", "rows_out"}
 # mark. Years, quarter labels and round thresholds quoted from the corpus are
 # left alone; the rule is aimed at the "4.1 pts" that arrived from nowhere.
 _CLAIM_NUMBER = re.compile(
-    r"(?<![\w.])(?:₹|Rs\.?\s?)?(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+\.\d+|-?\d+)(?=\s?(?:%|pts?\b|points?\b|rupees\b|₹))"
-    r"|(?<![\w.])(?:₹|Rs\.?\s?)(-?\d[\d,]*(?:\.\d+)?)"
-    r"|(?<![\w.])(-?\d+\.\d+)(?![\w.])"
+    r"(?<![\w.,])(?:₹|Rs\.?\s?)?(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+\.\d+|-?\d+)(?=\s?(?:%|pts?\b|points?\b|rupees\b|₹))"
+    r"|(?<![\w.,])(?:₹|Rs\.?\s?)(-?\d[\d,]*(?:\.\d+)?)"
+    r"|(?<![\w.,])(-?\d{1,3}(?:,\d{3})+\.\d+|-?\d+\.\d+)(?![\w.])"
 )
+# The "," in the lookbehinds and the comma-grouped branch of the bare-decimal
+# alternative are one fix: a grouped figure without a currency mark used to match
+# from mid-number, so "46,014.76" was read as "014.76" and rejected as a figure
+# from nowhere (phase 7, Finding 25).
 
 
 def _figure_errors(fw: str, fig: dict) -> list[str]:
+    # Missing keys do not end the audit: every check whose key is present still runs,
+    # so one refusal is the whole work order (phase 7, Finding 7).
     errors = []
     if not isinstance(fig, dict):
         return [f"{fw}: must be an object with a query, query_text and row counts"]
     miss = FIGURE_KEYS - set(fig)
     if miss:
-        return [f"{fw}: missing keys {sorted(miss)}"]
-    if not str(fig["query_text"]).strip():
+        errors.append(f"{fw}: missing keys {sorted(miss)}")
+    if "query_text" in fig and not str(fig["query_text"]).strip():
         errors.append(f"{fw}: empty query_text - the figure has no shown query")
-    if not str(fig["query"]).replace("\\", "/").startswith("scratch/"):
+    if "query" in fig and not str(fig["query"]).replace("\\", "/").startswith("scratch/"):
         errors.append(f"{fw}: query path must be under scratch/, got {fig['query']!r}")
     for k in ("rows_in", "rows_out"):
-        if not isinstance(fig[k], int):
+        if k in fig and not isinstance(fig[k], int):
             errors.append(f"{fw}: {k} must be an integer, got {fig[k]!r}")
     return errors
 
@@ -315,37 +329,40 @@ def validate_investigation(data: dict) -> list[str]:
         miss = REQUIRED_INVESTIGATION - set(inv)
         if miss:
             errors.append(f"{where}: missing keys {sorted(miss)}")
-            continue
+            # Missing keys no longer end the entry's audit (phase 7, Finding 7): a
+            # human who adds the named keys must not earn a second refusal naming a
+            # defect this message could have carried. Every check whose keys are
+            # present still runs; each block below guards on what it reads.
 
         # Re-derived figures are source-checked whatever the status: a blocked entry
         # exists precisely because a rerun produced a different number, so the rerun
         # must be there to see.
-        for i, r in enumerate(inv["reverified"]):
+        for i, r in enumerate(inv.get("reverified", [])):
             rw = f"{where} reverified[{i}]"
             errors += _figure_errors(rw, r)
             for k in ("recorded", "rederived"):
                 if not isinstance(r.get(k), (int, float)):
                     errors.append(f"{rw}: {k} must be a number")
-        if inv["status"] == "blocked":
-            if not any(r.get("match") is False for r in inv["reverified"]):
+        if inv.get("status") == "blocked":
+            if not any(r.get("match") is False for r in inv.get("reverified", [])):
                 errors.append(f"{where}: blocked, but no re-derived figure is marked match: false - blocked on what?")
             continue
-        if inv["status"] != "investigated":
+        if "status" in inv and inv["status"] != "investigated":
             errors.append(f"{where}: status must be investigated or blocked, got {inv['status']!r}")
-        for i, r in enumerate(inv["reverified"]):
+        for i, r in enumerate(inv.get("reverified", [])):
             if r.get("match") is not True:
                 errors.append(f"{where} reverified[{i}]: figure did not reproduce; an investigation cannot build on it")
 
-        if inv["claim_strength"] not in CLAIM_STRENGTHS:
+        if "claim_strength" in inv and inv["claim_strength"] not in CLAIM_STRENGTHS:
             errors.append(f"{where}: claim_strength must be one of {CLAIM_STRENGTHS}, got {inv['claim_strength']!r}")
-        if not str(inv["preregistered_in"]).replace("\\", "/").startswith("scratch/"):
+        if "preregistered_in" in inv and not str(inv["preregistered_in"]).replace("\\", "/").startswith("scratch/"):
             errors.append(f"{where}: preregistered_in must point at the hypotheses file under scratch/")
 
         # --- counter-hypotheses
-        hyps = inv["counter_hypotheses"]
-        if not hyps:
+        hyps = inv.get("counter_hypotheses", [])
+        if "counter_hypotheses" in inv and not hyps:
             errors.append(f"{where}: counter_hypotheses is empty - an investigation with no alternatives is not one")
-        decs = inv["decompositions"]
+        decs = inv.get("decompositions")
         is_rate = isinstance(decs, list)
         classes_seen = set()
         fields_named = set()
@@ -389,10 +406,11 @@ def validate_investigation(data: dict) -> list[str]:
             note = " ".join(str(h.get(k, "")) for k in ("result", "needs", "hypothesis")).lower()
             if status == "ruled_out" and any(w in note for w in SOFT_STATUS_WORDS):
                 errors.append(f"{hw}: ruled_out with a soft word ({SOFT_STATUS_WORDS}) - ruled out by a number, or not ruled out")
-        for cls in REQUIRED_CLASSES:
-            if cls not in classes_seen:
-                errors.append(f"{where}: no counter-hypothesis of class {cls!r}")
-        if inv["claim_strength"] == "established" and open_alternative:
+        if "counter_hypotheses" in inv:
+            for cls in REQUIRED_CLASSES:
+                if cls not in classes_seen:
+                    errors.append(f"{where}: no counter-hypothesis of class {cls!r}")
+        if inv.get("claim_strength") == "established" and open_alternative:
             errors.append(f"{where}: claim_strength is established but an alternative is not_ruled_out")
 
         # --- decompositions: one per field any candidate lives on
@@ -434,22 +452,23 @@ def validate_investigation(data: dict) -> list[str]:
                     errors.append(f"{dw}: reconciles is not true - not reported until it is")
             for field in sorted(fields_named - fields_done):
                 errors.append(f"{where}: a candidate lives on field {field!r} but there is no decomposition by it - the alternatives choose their lens, not the story")
-        else:
+        elif "decompositions" in inv:
             errors.append(f"{where}: decompositions must be a list or a string")
 
         # --- allocation: an explicit statement, consistent with the pairs
-        dep = str(inv["allocation_dependence"]).strip()
-        pairs = inv["allocation_pairs"]
-        if dep.lower().startswith("none"):
-            if not dep[4:].strip(" -—:"):
-                errors.append(f"{where}: allocation_dependence says 'none' with no evidence - name every cost used and where it is recorded at that grain")
-            if pairs:
-                errors.append(f"{where}: allocation_dependence says none but allocation_pairs is not empty")
-        elif dep.lower().startswith("see allocation_pairs"):
-            if not pairs:
-                errors.append(f"{where}: allocation_dependence points at allocation_pairs, which is empty")
-        else:
-            errors.append(f"{where}: allocation_dependence must be 'see allocation_pairs' or 'none - <where each cost is recorded>', got {dep!r}")
+        dep = str(inv.get("allocation_dependence", "")).strip()
+        pairs = inv.get("allocation_pairs", [])
+        if "allocation_dependence" in inv:
+            if dep.lower().startswith("none"):
+                if not dep[4:].strip(" -—:"):
+                    errors.append(f"{where}: allocation_dependence says 'none' with no evidence - name every cost used and where it is recorded at that grain")
+                if pairs:
+                    errors.append(f"{where}: allocation_dependence says none but allocation_pairs is not empty")
+            elif dep.lower().startswith("see allocation_pairs"):
+                if not pairs:
+                    errors.append(f"{where}: allocation_dependence points at allocation_pairs, which is empty")
+            else:
+                errors.append(f"{where}: allocation_dependence must be 'see allocation_pairs' or 'none - <where each cost is recorded>', got {dep!r}")
         for i, p in enumerate(pairs):
             pw = f"{where} allocation_pairs[{i}]"
             for half in ("allocation_free", "allocated"):
@@ -464,24 +483,26 @@ def validate_investigation(data: dict) -> list[str]:
                 errors.append(f"{where}: claim is established but an allocation pair changes the conclusion")
 
         # --- evidence and the ceiling
-        if not inv["evidence"]:
+        if "evidence" in inv and not inv["evidence"]:
             errors.append(f"{where}: no evidence figures")
-        for i, fig in enumerate(inv["evidence"]):
+        for i, fig in enumerate(inv.get("evidence", [])):
             errors += _figure_errors(f"{where} evidence[{i}]", fig)
-            if not isinstance(fig.get("value"), (int, float)):
+            if not isinstance(fig, dict) or not isinstance(fig.get("value"), (int, float)):
                 errors.append(f"{where} evidence[{i}]: value must be a number")
         # Points of the baseline belong to baseline_movement_at_most alone. Any other
         # figure carrying that unit is rupees over a frozen denominator with a label.
-        labelled = ([(f"evidence[{i}]", f) for i, f in enumerate(inv["evidence"])]
-                    + [(f"reverified[{i}]", f) for i, f in enumerate(inv["reverified"])]
+        labelled = ([(f"evidence[{i}]", f) for i, f in enumerate(inv.get("evidence", []))]
+                    + [(f"reverified[{i}]", f) for i, f in enumerate(inv.get("reverified", []))]
                     + [(f"allocation_pairs[{i}].{half}", (p.get(half) or {}))
-                       for i, p in enumerate(inv["allocation_pairs"]) for half in ("allocation_free", "allocated")])
+                       for i, p in enumerate(inv.get("allocation_pairs", [])) for half in ("allocation_free", "allocated")])
         for label, fig in labelled:
             if isinstance(fig, dict) and BASELINE_POINTS_UNIT.search(str(fig.get("unit", ""))):
                 errors.append(f"{where} {label}: unit {fig.get('unit')!r} claims points of the baseline - only "
                               "baseline_movement_at_most may; a rupee delta over the old denominator is not a movement")
-        rec = inv["recoverable_at_most"]
-        if isinstance(rec, str):
+        rec = inv.get("recoverable_at_most")
+        if "recoverable_at_most" not in inv:
+            pass  # already in the missing-keys error
+        elif isinstance(rec, str):
             if not rec.lower().startswith("not derivable"):
                 errors.append(f"{where}: recoverable_at_most must be a figure object or 'not derivable - <why>', got {rec!r}")
             elif not rec[13:].strip(" -—:"):
@@ -498,9 +519,11 @@ def validate_investigation(data: dict) -> list[str]:
             errors.append(f"{where}: recoverable_at_most must be a figure object or a string")
 
         # --- the movement of the baseline: both terms, before and after
-        mov = inv["baseline_movement_at_most"]
+        mov = inv.get("baseline_movement_at_most")
         mw = f"{where} baseline_movement_at_most"
-        if isinstance(mov, str):
+        if "baseline_movement_at_most" not in inv:
+            pass  # already in the missing-keys error
+        elif isinstance(mov, str):
             if not mov.lower().startswith("not derivable"):
                 errors.append(f"{mw}: must be a movement object or 'not derivable - <why>', got {mov!r}")
             elif not mov[13:].strip(" -—:"):
@@ -546,7 +569,7 @@ def validate_investigation(data: dict) -> list[str]:
         # --- numbers in the claim and mechanism come from the record
         recorded = _recorded_values(inv)
         for label in ("claim", "mechanism"):
-            for tok in _numbers_in(inv[label]):
+            for tok in _numbers_in(inv.get(label, "")):
                 if not _matches_recorded(tok, recorded):
                     errors.append(f"{where}: {label} contains {tok!r}, which matches no recorded figure in this entry - a number from nowhere")
 

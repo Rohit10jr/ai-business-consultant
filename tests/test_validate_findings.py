@@ -42,6 +42,16 @@ class ValidateTests(unittest.TestCase):
     def test_good_record_passes(self):
         self.assertEqual(v.validate(good()), [])
 
+    def test_missing_keys_do_not_suppress_the_other_checks(self):
+        # Phase 7, Finding 7, findings side: the same `continue` construction meant a
+        # finding missing one key hid every other defect it carried.
+        d = good()
+        del d["findings"]["apparel-returns"]["branch"]
+        d["findings"]["apparel-returns"]["figures"][0]["query_text"] = ""
+        errors = v.validate(d)
+        self.assertTrue(any("missing keys ['branch']" in e for e in errors), errors)
+        self.assertTrue(any("empty query_text" in e for e in errors), errors)
+
     def test_missing_query_text_fails(self):
         d = good()
         d["findings"]["apparel-returns"]["figures"][0]["query_text"] = ""

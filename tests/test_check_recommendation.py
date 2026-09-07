@@ -138,6 +138,32 @@ class MovementTests(unittest.TestCase):
         # A recorded decomposition term quoted in points is ordinary evidence.
         self.assertEqual(c.check("Supplier A accounts for 9.93 points of the rise.", INV, SCOPE), [])
 
+    def test_negative_recorded_movement_grounds_its_own_quotation(self):
+        # Phase 7, Finding 24: the sign was stripped from the token and the result
+        # matched against signed values, so a recorded -0.34 could never ground the
+        # verbatim "-0.34 pts" the claim sentence is required to quote.
+        inv = {"investigations": {"cut": cause(1000.00, -2148.00, 0.0, 19.72, 19.38)}}
+        text = "### Option A — x\n- Ceiling: ₹1,000.00\n- Movement: 19.72% → 19.38% (−0.34 pts)\n"
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+        self.assertEqual(c.check("The baseline moves -0.34 pts under Option A.", inv, SCOPE), [])
+
+    def test_a_sign_does_not_invent_a_figure(self):
+        inv = {"investigations": {"cut": cause(1000.00, -2148.00, 0.0, 19.72, 19.38)}}
+        errors = c.check("The baseline moves -0.55 pts under Option A.", inv, SCOPE)
+        self.assertTrue(any("0.55" in e for e in errors), errors)
+
+    def test_comma_grouped_bare_figure_is_read_whole(self):
+        # Phase 7, Finding 25: a grouped figure without a currency mark was read from
+        # mid-number, so "46,121.67" became the figure-from-nowhere "121.67".
+        text = "Supplier B is worth 46,121.67 across the quarter, moving 19.72% to 24.74%."
+        self.assertEqual(c.check(text, INV, SCOPE), [])
+
+    def test_period_labels_on_a_movement_line_are_not_movement_figures(self):
+        # Phase 7, Findings 24/25 section: every digit on a line carrying "pts" was
+        # treated as a movement figure, so "Q1 FY26" was read as the movements 1 and 26.
+        text = "### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: Q1 FY26 19.72% → 24.74% (+5.02 pts)\n"
+        self.assertEqual(c.check(text, INV, SCOPE), [])
+
     def test_movement_from_a_non_ratio_arithmetic_line_fails(self):
         # An Arithmetic line without a division is not a recomputed ratio.
         text = ("### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: +7.30 pts [Arithmetic]\n\n"

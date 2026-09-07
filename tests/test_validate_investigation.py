@@ -371,5 +371,40 @@ class ValidateInvestigationTests(unittest.TestCase):
         self.assertIn("investigations", v.main.__code__.co_consts)
 
 
+class RefusalIsTheWholeWorkOrderTests(unittest.TestCase):
+    """Phase 7, Finding 7: a `continue` after the missing-keys error suppressed every
+    remaining check on the entry, so a human who did exactly what the refusal said
+    earned a second refusal naming a defect the first message could have carried."""
+
+    def test_missing_keys_do_not_suppress_the_other_checks(self):
+        # The cold run's own construction: baseline_movement_at_most absent, and the
+        # ceiling's unit claiming points of the baseline in the same entry.
+        d = good()
+        del one(d)["baseline_movement_at_most"]
+        one(d)["recoverable_at_most"]["unit"] = "pts of Q1 FY26 contribution margin"
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("missing keys ['baseline_movement_at_most']" in e for e in errors), errors)
+        self.assertTrue(any("must be a currency" in e for e in errors), errors)
+
+    def test_missing_keys_report_once_not_in_cascade(self):
+        # The guards must not convert one absent key into a spray of secondary errors.
+        d = good()
+        del one(d)["baseline_movement_at_most"]
+        errors = v.validate_investigation(d)
+        self.assertEqual(len(errors), 1, errors)
+
+    def test_comma_grouped_claim_figure_is_read_whole(self):
+        # Phase 7, Finding 25, on the claim scan: "46,121.67" used to match from
+        # mid-number as "121.67" and be rejected as a number from nowhere.
+        d = good()
+        one(d)["claim"] = ("Supplier B accounts for 9.93 of the 14.75 points; "
+                           "contribution moved 46,121.67 in the quarter.")
+        self.assertEqual(v.validate_investigation(d), [])
+        one(d)["claim"] = ("Supplier B accounts for 9.93 of the 14.75 points; "
+                           "contribution moved 99,999.99 in the quarter.")
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("'99999.99'" in e for e in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
