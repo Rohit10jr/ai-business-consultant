@@ -136,6 +136,11 @@ Print the rows written this run. Then:
 > frameworks` reads the tracker and proposes calibration changes for you to confirm; then
 > `/rank <client> --all` will order differently. Run them when ready."
 
+When every row written this run is `missed`, say instead that the tracker now records the
+signal and the calibration is unchanged until the practice decides its weight — the
+formula keeps `missed` out, and a hand-off that promises reordering it cannot deliver is
+wrong (caught by this phase's own gate run).
+
 Do not run either. Stop here.
 
 ---

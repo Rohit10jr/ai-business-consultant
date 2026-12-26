@@ -309,6 +309,12 @@ class OutcomeTests(unittest.TestCase):
     def test_correction_rows_carry_the_supersedes_marker(self):
         self.assertIn("`supersedes <recorded_on> <finding_slug>`", self.text)
 
+    def test_handoff_does_not_promise_what_missed_rows_cannot_deliver(self):
+        # Caught by this phase's own gate run: the hand-off said /rank "will order
+        # differently" when only missed rows were written, which the formula ignores.
+        self.assertRegex(self.text, r"When every row written this run is `missed`")
+        self.assertRegex(self.text, r"the calibration is unchanged until the practice decides its weight")
+
     def test_a_triage_error_can_reach_the_tracker(self):
         # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
         # recommendation, so the loop completed without recording that the wrong thing
