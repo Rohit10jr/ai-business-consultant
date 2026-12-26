@@ -164,6 +164,23 @@ class MovementTests(unittest.TestCase):
         text = "### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: Q1 FY26 19.72% → 24.74% (+5.02 pts)\n"
         self.assertEqual(c.check(text, INV, SCOPE), [])
 
+    def test_an_unsupported_cause_cannot_be_an_option(self):
+        # Found by this phase's /synthesize gate run: the prose rule had no mechanical
+        # teeth - the checker never read claim_strength, so an option built on an
+        # unsupported cause (with the record's largest ceiling) would have passed.
+        inv = {"investigations": {
+            "supplier-b": dict(cause(46121.67, 46121.67, 58370.00, 19.72, 24.74), claim_strength="established"),
+            "meta": dict(cause(13537.11, 13537.11, 0.0, 19.72, 21.87), claim_strength="unsupported"),
+        }}
+        text = "### Option A — x\n- Acts on: `meta`\n- Ceiling: ₹13,537.11\n"
+        errors = c.check(text, inv, SCOPE)
+        self.assertTrue(any("claim is unsupported" in e for e in errors), errors)
+        text = "### Option A — x\n- Acts on: `supplier-b`\n- Ceiling: ₹46,121.67\n"
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+        text = "### Option A — x\n- Acts on: `ghost-cause`\n- Ceiling: ₹46,121.67\n"
+        errors = c.check(text, inv, SCOPE)
+        self.assertTrue(any("no investigation entry" in e for e in errors), errors)
+
     def test_movement_from_a_non_ratio_arithmetic_line_fails(self):
         # An Arithmetic line without a division is not a recomputed ratio.
         text = ("### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: +7.30 pts [Arithmetic]\n\n"

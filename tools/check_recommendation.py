@@ -45,6 +45,11 @@ ARITHMETIC_HEADING = re.compile(r"^##\s+Arithmetic\s*$", re.M)
 ARITHMETIC_LINE = re.compile(r"^\s*(?:[-*]\s*)?`?(.+?)\s*=\s*(.+?)`?\s*$")
 CEILING_LINE = re.compile(r"^\s*[-*]\s*Ceiling:\s*(.+)$", re.M)
 MOVEMENT_LINE = re.compile(r"^\s*[-*]\s*Movement:\s*(.+)$", re.M)
+# An option's cause list. Checked against claim_strength because the prose rule alone
+# ("an unsupported cause is not an option") had no mechanical teeth - found by this
+# phase's own /synthesize gate run reading this file's source.
+ACTS_ON_LINE = re.compile(r"^\s*[-*]\s*Acts on:\s*(.+)$", re.M)
+SLUG_TOKEN = re.compile(r"[a-z0-9][a-z0-9-]*")
 POINTS_UNIT = re.compile(r"\bpts?\b|\bpoints?\b|%", re.I)
 # Figures written as points of the baseline, wherever they appear in the prose. Two
 # grades: a figure that names the baseline ("of net revenue", "of the baseline", "of
@@ -280,6 +285,16 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
         if not _matches_magnitude(tok, recorded + movement_grade):
             errors.append(f"{tok!r} pts ({pm.group(0).strip()!r}) is neither a recorded figure nor a movement - "
                           "a points figure that exists only through the Arithmetic section")
+
+    investigations = investigation.get("investigations", {})
+    for am in ACTS_ON_LINE.finditer(body):
+        for slug in SLUG_TOKEN.findall(am.group(1)):
+            if slug not in investigations:
+                errors.append(f"option acts on {slug!r}, which has no investigation entry - "
+                              "an option is built on investigated causes only")
+            elif investigations[slug].get("claim_strength") == "unsupported":
+                errors.append(f"option acts on {slug!r}, whose claim is unsupported - "
+                              "an unsupported cause is not an option, whatever its ceiling")
 
     delta_sums = _sums_of_deltas(deltas)
     for mm in MOVEMENT_LINE.finditer(body):
