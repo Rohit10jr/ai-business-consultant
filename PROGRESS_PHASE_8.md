@@ -312,6 +312,27 @@ for.
   reviewer could fairly push; and the scope question's by-segment half is answered with
   "the record holds no contribution figure by segment", which is the honest sentence.
 
+### Gate E — `/setup frameworks` — PASSED
+
+Model: Opus. Report: `scratch/phase8/gateE-setup.md`. The confirmation came from this
+orchestrator under a stated arithmetic-only rule, not from the owner — the same weaker
+evidence as phase 7's Finding 13, said here so a reader can weigh it.
+
+- **The `missed` row was counted exactly as the rule says**: out of `accepted`, out of
+  `rejected`, out of `rows` — `returns-quality` aggregates to zeros with its missed count
+  of 1 shown beside the formula's inputs in the proposal, and the standing adjustments
+  (−8 channel-spend, +8 supplier) are untouched. The signal is recorded and visible; its
+  weight stays the owner's deferred decision.
+- Confidentiality held under the run's own scan plus the file-level scan: nothing from
+  `pushback`, `notes` or `client` crossed; the only match in the whole file was the word
+  "The".
+- One table row written by the file's single writer, proposal confirmed term-by-term
+  against the formula as written.
+- Observations, recorded: the file's six-column table cannot explain an all-zero row (a
+  `missed` column belongs with the owner's weight decision, one change, later); the
+  italic note under the table still says "two tracker rows" where there are three — the
+  next `/setup` run owns that sentence.
+
 ## For the next phase
 
 (Written at phase end.)
