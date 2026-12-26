@@ -111,7 +111,8 @@ take their wording. Never apply a change the user has not seen. Never batch "app
 unless the user has typed exactly that after seeing the full list.
 
 Ranking weights in `frameworks.md` are a special case: propose a change only if a source
-document argues for one, and show in the proposal itself what the change reorders — two
+document argues for one **or the owner asks for a specific change in their own words** —
+quoted in the proposal and confirmed like any other — and show in the proposal itself what the change reorders — two
 stylised findings (their impact, confidence and fixability stated inline) that the old
 weights order one way and the new weights the other, with both scores computed. The human
 must see the effect, not just the numbers. This check needs no file beyond the proposal:
