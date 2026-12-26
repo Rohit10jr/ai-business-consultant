@@ -328,6 +328,12 @@ class InvestigateTests(unittest.TestCase):
         self.assertRegex(self.text, r"never `fixtures/\*/EXPECTED\.md`")
         self.assertIn("**Never read `fixtures/`**", self.text)
 
+    def test_nonheadline_mismatch_has_a_recorded_home(self):
+        # Found by this phase's own gate run: Step 1 said record-and-leave-unused while
+        # the validator refuses match: false on an investigated entry's reverified rows.
+        self.assertRegex(self.text, r"\*\*A non-headline figure that does not reproduce is recorded as\s+an evidence figure")
+        self.assertRegex(self.text, r"never\s+as a `reverified` row with `match: false`")
+
     def test_transitional_state_has_a_way_through(self):
         # Phase 7, Finding 1: copy-through-byte-identical and do-not-report-until-it-
         # passes deadlocked whenever a sibling entry was stale.

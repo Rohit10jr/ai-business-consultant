@@ -86,7 +86,12 @@ every step below.
 3. A figure that does not reproduce is **not used**. If it is the finding's headline
    figure, the investigation for that slug ends here with `status: "blocked"` and the two
    values recorded; the human decides whether `/discover` or the corpus is wrong. Do not
-   pick one and continue.
+   pick one and continue. **A non-headline figure that does not reproduce is recorded as
+   an evidence figure carrying both values in its label, plus an open question** — never
+   as a `reverified` row with `match: false`, which the validator rightly refuses on an
+   investigated entry: an entry may not both build past a mismatch and carry it as if it
+   were foundational. (This run's gate found the two rules colliding; this sentence is
+   the resolution.)
 
 State the finding back in one paragraph: the metric, its start and end values and periods,
 the `mix_at_boundaries` line, the `baseline_metric` line. This is the thing to be explained.
