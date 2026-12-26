@@ -70,6 +70,12 @@ the evidence and withheld the conclusion (phase 7, Finding 9).
 
 ## Step 2: Dispatch one fresh reviewer
 
+Before dispatching, pick this run's scratch folder: `scratch/<client>/review/rNN/`, the
+lowest `NN` not yet on disk, and write it into the prompt where `<run-folder>` appears.
+Two runs writing `qNN` files into one folder collide, and a reviewer must never be able
+to open an earlier review's queries (caught by this phase's own gate run, which found an
+earlier run's q00–q15 already there).
+
 Use the **Agent tool** to spawn exactly one `general-purpose` reviewer — **never a fork**,
 which would inherit the reasoning that built the case and defeat the whole step. It gets a
 fresh
@@ -116,8 +122,10 @@ out_of_scope: <verbatim>
 validator cannot see: the inference.
 
 ## 6. What to do — in this order, every step, with queries
-Write every query to scratch/<client>/review/qNN_<name>.py, standard-library csv, run it,
-paste the output. De-duplicate first and print rows before and after; normalise mixed date
+Write every query to <run-folder>/qNN_<name>.py, standard-library csv, run it,
+paste the output. Run tools/preflight_csv.py on every CSV before its first query and
+include each preflight in ## Queries run. De-duplicate first and print rows before and
+after; normalise mixed date
 formats and say so; print row counts in and out of every join. A finding of yours without a
 query behind it is an opinion, and this review has no room for opinions.
 
@@ -192,7 +200,7 @@ so rather than looking complete (phase 7, Finding 10).
 The reviewer's findings are claims until you reproduce them. Before presenting:
 
 1. **Re-run every query the reviewer cites** that carries a number into a `kill` or
-   `wound` — write it to `scratch/<client>/review/verify_<n>.py`, run it, compare. A
+   `wound` — write it to `<run-folder>/verify_<n>.py`, run it, compare. A
    finding whose number does not reproduce is presented as "not reproduced" with both
    values, not as a finding. **A `kill` or `wound` with no query behind it is not a
    verdict**: it is moved to a "without a query" list at the end of Part B and the cause's

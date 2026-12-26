@@ -502,6 +502,15 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("Do not open engagements/<client>/investigation.json or recommendation.md", self.text)
         self.assertIn("**Fresh context, content inline, whitelist stated.**", self.text)
 
+    def test_each_run_gets_its_own_scratch_folder_and_preflights_every_csv(self):
+        # Caught by this phase's own gate run: a second review's q00-q15 collide with the
+        # first's, and the reviewer preflighted only the orders export.
+        self.assertRegex(self.text, r"scratch/<client>/review/rNN/")
+        self.assertRegex(self.text, r"never be able\s+to open an earlier review's queries")
+        self.assertIn("Run tools/preflight_csv.py on every CSV before its first query", self.text)
+        self.assertIn("<run-folder>/qNN_<name>.py", self.text)
+        self.assertIn("`<run-folder>/verify_<n>.py`", self.text)
+
     def test_staleness_liveness_and_summary_arithmetic(self):
         # Phase 7, Findings 9, 10 and 31: the review never asked whether the document
         # matched the record, had no branch for a silent reviewer, and shipped its
