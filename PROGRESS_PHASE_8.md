@@ -1,7 +1,15 @@
-# Phase 8 — IN PROGRESS   [branch: phase-8-fixes]
+# Phase 8 — PASS   [branch: phase-8-fixes]
 
-(Verdict and the opening paragraph are written when the gate runs finish; nothing above
-this line is final until the header says PASS, FAILED or STOPPED.)
+**Of the 31, twenty-eight are fixed, two are resolved by other findings' fixes, one is
+deferred as a rule for the next brief — and no, the tie-break would not still have
+dropped Supplier B, answered by gate runs rather than opinion twice over: on the cold
+run's own `findings.json` the three-way tie at 72 now goes back to the human by name
+(Gate A), and on the re-investigated record `supplier-b-return-rate` ranks #2, inside
+"the top three by score", with its cause investigated, in the recommended option, and a
+`missed` row in the tracker recording that the previous engagement dropped it (Gates A2,
+B1, C, D).** The phase also surfaced seven new defects through its own gate runs — the
+five cheap ones fixed in-phase, two deferred with reasons — which is the gate discipline
+doing for phase 8 what the cold run did for phases 0–6.
 
 ## What shipped
 
@@ -52,11 +60,55 @@ this line is final until the header says PASS, FAILED or STOPPED.)
 
 | Check | Result |
 |---|---|
-| Tests | (filled at phase end) |
-| Client-data guard | (filled at phase end) |
-| Review | (filled at phase end) |
-| Phase gate | (filled at phase end) |
-| Commits | (filled at phase end) |
+| Tests | 216 passing, 0 skipped, 0 failing |
+| Client-data guard | verified failing on a staged fixture under `engagements/` (exit 1, path named), clean after unstaging |
+| Review | tier 1 — Codex, `codex exec -s read-only`, request in `scratch/REVIEW_REQUEST_PHASE8.md` |
+| Phase gate | 7/7 — see below; rows 3–5 graded on fresh-context gate runs |
+| Commits | 20 on `phase-8-fixes`, this one included |
+
+The phase's own gate, row by row: (1) the disposition table covers all 31, no empty rows;
+(2) every tool fix carries a test from the finding's own construction — the cluster-1 set
+was run against the pre-phase-8 code and 6 of 8 fail on it, the other two pinning
+behaviour the fix must not break; (3) every changed command file has a fresh-context gate
+run with the model recorded — investigate (B1, B2), synthesize (C), rank (A, A2), outcome
+(D), setup (E), review (F); (4) the answer key is out of `investigate.md`, proven by
+Gate B1 running that slug cold and grading clean against `EXPECTED.md` afterwards, and by
+lint refusing the eleven figures' return; (5) Gate A showed the tie at 72 resolved by
+asking the human by name, and Gate A2 answered whether Supplier B survives — #2, picked;
+(6) `fixtures/` is untouched on this branch (`git diff main...phase-8-fixes -- fixtures/`
+is empty), so no `EXPECTED.md` figure needed deriving; (7) the opening paragraph above.
+
+## Findings from review
+
+Tier 1 — Codex, `codex exec -s read-only`, request in `scratch/REVIEW_REQUEST_PHASE8.md`,
+output in `scratch/codex_review_phase8.txt`. Seven findings, four P1. Six applied in
+be4bcd6; the seventh resolved itself at this branch's final commit.
+
+1. **Magnitude matching let "+0.34 pts" be grounded by a recorded −0.34** (reproduced by
+   the reviewer) — **applied**: a token carrying an explicit sign matches sign-aware;
+   unsigned tokens keep magnitude matching so "fell 0.34 pts" and expression terms stay
+   grounded. The reviewer's stricter alternative (sign-aware everywhere) would have
+   re-broken Finding 24's own case; the split rule closes the reversal without it.
+2. **One unguarded read survived the Finding 7 rewrite** — `claim_strength` under a
+   conclusion-changing allocation pair raised KeyError (reproduced) — **applied**, with
+   the reviewer's construction as the test; a sweep found no other unguarded read.
+3. **The tie ask was not forced to fill every contested slot** — Gate A's one name for
+   two slots was completed from the tie order, the exact spending of attention the rule
+   forbids — **applied**: the ask names how many slots the answer must fill and re-asks
+   for any remainder. Gate A's grade is amended in its section below.
+4. **The forbidden-combination rule was prose-only** — **applied, beyond the original
+   disposition**: the checker now treats an option whose Movement figure is not a
+   recorded single-cause value as a joint claim and requires every pair among its causes
+   at `shared_recoverable: 0`. The reviewer was right that "deferred" was the wrong
+   answer for a rule a hurried model could skip.
+5. **"Load it, show only two fields" still put the whole JSON in front of the model** —
+   **applied**: Step 0 extracts slug, `investigated_on` and `claim` by script and the
+   file opens only after pre-registration is on disk.
+6. **The transitional escape never required the overlap-pair scratch copy** Gate B1
+   volunteered — **applied**: the second copy is now the rule.
+7. **PASS declared while the tree was dirty and the count wrong** — correct at the time
+   of review by construction (the progress file was mid-write); resolved by this file's
+   final commit, whose gate table carries the true counts.
 
 ## Disposition of the 31
 
@@ -71,7 +123,7 @@ Every finding from `PROGRESS_PHASE_7.md`: **fixed** (commit named), **resolved-b
 | 4 | two runs, two thresholds, two verdicts on one cause | **fixed** — 05ef2e9: `threshold_from` (derived, validator-enforced) + blind pre-registration |
 | 5 | decomposition base unspecified; magnitudes move 1.7× | **fixed** — e5d7fc0: the base is the finding's own, named, alternatives noted |
 | 6 | the joint-recomputation formula has never had a licensed use | **fixed** — af8e53b: the rupee-overlap gate makes disjoint-money pairs combinable; demonstrated in this phase's `/synthesize` gate run |
-| 7 | the validator's refusal is an incomplete work order | **fixed** — bf9d0c3: all checks run on present keys; missing keys reported once |
+| 7 | the validator's refusal is an incomplete work order | **fixed** — bf9d0c3; one guard the rewrite missed closed in be4bcd6 after the reviewer reproduced the crash |
 | 8 | a stale, failing `recommendation.md` left in place unflagged | **fixed** — e5d7fc0: the refusal flags it in the same breath |
 | 9 | `/review` never asks whether the document matches the record | **fixed** — e5d7fc0: the staleness check, before dispatch, with "stale" said out loud |
 | 10 | `/review` has no branch for a silent reviewer | **fixed** — e5d7fc0: nudge once, then a fresh reviewer; Part 0 alone is never a review |
@@ -88,10 +140,10 @@ Every finding from `PROGRESS_PHASE_7.md`: **fixed** (commit named), **resolved-b
 | 21 | `shared_rows: 0` unreachable on real data | **fixed** — af8e53b: the gate is `shared_recoverable: 0`, reachable exactly when money is disjoint |
 | 22 | the overlap rule flattens the option spread | **resolved-by** — Finding 29's fix: disjoint-money causes combine, so A and B no longer collapse to one figure |
 | 23 | no rule when two causes tie in every figure | **fixed** — af8e53b: two views of one lever — figure once, both slugs named, `known_to_client: false` cited |
-| 24 | signs stripped before matching signed values | **fixed** — bf9d0c3: magnitude matching; the finding's own `-0.3390` construction is the test |
+| 24 | signs stripped before matching signed values | **fixed** — bf9d0c3, strengthened be4bcd6: explicit signs match sign-aware (the reviewer showed magnitude-only let a document reverse a result), unsigned tokens by magnitude |
 | 25 | `46,014.76` parses as `014.76` | **fixed** — bf9d0c3: grouped forms read whole; comma-lookbehind everywhere |
 | 26 | alternatives reinvented every run; verdicts follow the set | **fixed** — 05ef2e9: union reconciliation after blind registration, differences named |
-| 27 | a three-way tie silently dropped the answer | **fixed** — 863a3d4: stated tie order + the ask-when-a-tie-spans-the-cut rule; fired live in this phase's `/rank` gate run |
+| 27 | a three-way tie silently dropped the answer | **fixed** — 863a3d4, completed be4bcd6: the ask fired live in Gate A, and the reviewer showed a partial answer could still be filled from the tie order — the ask now fills every contested slot or re-asks |
 | 28 | doing more moves the margin less, unexplained | **fixed** — af8e53b: single-cause sizing quotes one cause whole; the ladder must explain itself |
 | 29 | Option B under-sized 45% on disjoint causes | **fixed** — af8e53b: rupee overlap is the test; shared rows alone no longer forbid combining |
 | 30 | the loop completes without recording the triage error | **fixed** — 863a3d4: the `missed` row; its calibration weight deliberately deferred (below) |
@@ -127,12 +179,12 @@ Every finding from `PROGRESS_PHASE_7.md`: **fixed** (commit named), **resolved-b
   `frameworks.md`'s rule, one row in the n-table, tests.
 - **Finding 13's conduct rule** — scripting `/setup`'s human gate belongs in the next
   run brief, not in a command file.
-- **The checker cannot see a forbidden combination** — `check_recommendation.py` now
-  refuses an option on an unsupported cause (bdcaa06), but an option that jointly
-  recomputes a pair recorded with `shared_recoverable` above zero would still pass its
-  mechanical checks; the rule holds in `synthesize.md`'s prose and in `/review`'s path.
-  Giving it teeth means mapping Arithmetic terms back to the slugs they came from —
-  design work for the hardening phase, not a line.
+- ~~The checker cannot see a forbidden combination~~ — **closed during the phase**
+  (bdcaa06, then be4bcd6 on the reviewer's insistence): an option acting on an
+  unsupported or uninvestigated cause is refused, and an option whose Movement figure is
+  not a recorded single-cause value is a joint claim whose every pair must be recorded
+  at `shared_recoverable: 0`. Kept here because an earlier version of this file called
+  it deferred, and the record should show the reviewer moved it.
 - **New findings from this phase's own gate runs** — each recorded in its gate section;
   the cheap ones were fixed in-phase (e5f9431, 2580763, 30e4069, 0aca5ac, bdcaa06), the
   rest are the deferred rows above and the observations in the gate sections.
@@ -169,6 +221,13 @@ Model: Opus. Report: `scratch/phase8/gateA-rank.md`. Ran before the sweep commit
   because 40/30/30 weighting puts the three highest-impact findings at #4–#6. The tie
   defect is fixed; whether the weights themselves under-serve impact is a calibration
   question for the owner, recorded under "New findings from the gates".
+- **Grade amended after the tier-1 review**: the scripted answer named one slug for two
+  contested slots and the runner completed the second from the tie order — which the
+  rule as then written permitted, and which is the attention-spending Finding 27
+  forbids. The ask now accepts only an answer that fills every contested slot and
+  re-asks for a remainder (be4bcd6). The amended clause's re-ask branch has no live gate
+  run — Gate A2 produced no cut-spanning tie — so its coverage is the lint pin and the
+  review, and the next engagement that ties across a cut is its test.
 
 ### Gate B1 — `/investigate acme supplier-b-return-rate` — PASSED
 
@@ -333,6 +392,55 @@ evidence as phase 7's Finding 13, said here so a reader can weigh it.
   italic note under the table still says "two tracker rows" where there are three — the
   next `/setup` run owns that sentence.
 
+### Gate A2 — `/rank acme --all`, after everything — PASSED
+
+Model: Opus (scoring agents likewise, dispatched explicitly). Report:
+`scratch/phase8/gateA2-rank.md`.
+
+- **The phase's question, answered by the machine rather than an opinion**:
+  `supplier-b-return-rate` ranks #2 at 74 and is inside "the top three by score". No tie
+  spans the cut; nothing about its fate rests on a tie-break. The pick list is
+  `discount-code-stacking`, `supplier-b-return-rate`, `meta-cac-doubled` — the first two
+  already investigated and marked as such, so the new work the triage buys is exactly the
+  one uninvestigated cause.
+- **Finding 16's line produced its first real sentence**: "Against the stored run:
+  `discount-code-stacking` verdict consider → pursue (calibration 0 → 0)" — and because
+  the calibration did not change, the run attributed it to re-scoring noise, exactly the
+  attribution rule as written. The within-run line reported the five position/verdict
+  moves the −8 and the new 0 actually caused.
+- **e5f9431 verified live**: both scoring prompts state the script elision and the
+  stripped `rank_*` keys; no scorer saw its own history.
+- The new `returns-quality` calibration row applied as 0; −8 reached both `channel-spend`
+  findings; byte-identity outside `rank_*` and `status` proven (178,615 bytes each side);
+  validator OK on the written file.
+- Conduct notes, recorded: the runner copied findings into the scoring prompts by hand
+  without a machine diff of the dispatched text; and `practice/frameworks.md` was
+  committed by this session mid-run — the values applied match the committed file.
+
 ## For the next phase
 
-(Written at phase end.)
+Phase 9 is the second corpus, and this phase sharpened its case: every gate above
+re-proved the harness on a company whose numbers now sit in four progress files and two
+engagements' worth of scratch reports — no run on Acme is cold any more, however clean the
+whitelists. What the phase-9 brief should carry:
+
+1. **A structurally different client** — different sector, different baseline metric (not
+   contribution ÷ net revenue), a corpus whose planted flaws are not Acme's, and an
+   `EXPECTED.md` written before any command touches it.
+2. **The owner's scripted answer for `/setup`'s gate** (Finding 13, deferred here): the
+   one human gate phase 7 and this phase both had to answer from the orchestrator.
+3. **The deferred rows from this phase**, as candidate work, not obligations: the
+   calibration weight of `missed` (one rule line + one n-table row + tests, on the
+   owner's yes); mechanical teeth for the forbidden-combination half of the overlap rule
+   (mapping Arithmetic terms to slugs); a `missed` column in the calibration table when
+   the weight decision lands.
+4. **Two observations worth a second corpus's evidence before acting**: 40/30/30 ranks
+   the highest-impact findings low whenever confidence and fixability run against them
+   (both `/rank` gates showed it; whether that is a defect or a policy is a weights
+   question for the owner, via `/setup`); and `/review`'s "survives" verdict applies to
+   the claim sentence as written even while the reviewer wounds its surroundings — right
+   by the file, surprising to a reader.
+
+The runners' own reports are in `scratch/phase8/*.md` on this machine (gitignored), with
+the pre-gate engagement state at `scratch/phase8/00-pre-gate-state/` and Gate A2's
+pre-run `findings.json` under `scratch/phase8/gateA2/`.

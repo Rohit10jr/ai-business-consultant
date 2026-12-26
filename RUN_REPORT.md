@@ -579,3 +579,46 @@ file, check the quoted line yourself before recording it; every quotation in the
 was verified against the file by the orchestrating context, and one subagent claim
 (`check_recommendation.py` exiting 2) turned out to be an argparse usage error I had recorded
 wrongly in my own pre-flight.
+
+---
+
+# Phase 8 — the fixes
+
+**What shipped.** Every one of the cold run's 31 findings dispositioned — 28 fixed, 2
+resolved by other fixes, 1 deferred as a brief-conduct rule — across the two validators,
+the checker, and six of the eight command files, plus seven more defects this phase's own
+gate runs surfaced, the cheap ones fixed in-phase and the rest recorded. Full record and
+disposition table: `PROGRESS_PHASE_8.md`.
+
+**What the gates showed.** Eight fresh-context runs (A, B1, B2, C, D, E, F, A2), all on
+Opus, all graded after the fact. The ones that close the headline defects: `/rank` now
+puts a tie that spans the human's cut back to the human by name, and under fresh scores
+`supplier-b-return-rate` — the cause the cold run's tie-break silently dropped — ranks #2
+and is picked; `/investigate` ran that cause cold against a command file that no longer
+contains its answer, and graded clean against the answer key afterwards; the overlap gate
+moved from rows to rupees and promptly disagreed with the row test in both directions on
+one engagement; `/synthesize` combined two options jointly — the phase-6 formula's first
+legal executions — with a monotone ladder; `/outcome` recorded a triage error as
+`option: none / outcome: missed`; `/review` called a stale document stale before
+dispatching its reviewer, and removed a reviewer kill whose number did not reproduce.
+
+**What is blocked or deferred.** The calibration weight of a `missed` row (recorded and
+displayed, deliberately not yet in the formula — the owner's call), and Finding 13's
+conduct rule, which belongs in the next run brief. The overlap rule's mechanical teeth,
+deferred in an earlier draft of this section, were implemented during the phase on the
+tier-1 reviewer's insistence: the checker now refuses an option on an unsupported cause
+and a joint movement over a pair not recorded at zero.
+
+**What the next runbook should cover.** Phase 9, the second corpus — now the oldest open
+item, and this phase sharpened its case: every gate above re-proved the harness on a
+corpus whose numbers now appear in four progress files and two engagements' worth of
+scratch reports. The phase-9 brief should also script `/setup`'s human gate in the
+owner's words (Finding 13), and carry the deferred rows above as its candidate work.
+
+**The engagement, after the fixes.** The re-investigated record holds four causes — three
+`established`, one `unsupported` and excluded from every option — and the regenerated
+recommendation offers A ₹4,582.35 (+0.5708 pts) ⊂ B ₹24,605.18 (+2.2798) ⊂ C ₹36,610.02
+(+4.0509) against the 19.7236% baseline, every figure checker-clean, with Supplier B's
+sizing fix inside the recommended option rather than missing from the document. The
+engagement section above (phase 7) stands unchanged as the before picture.
+
