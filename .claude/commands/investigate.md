@@ -40,14 +40,18 @@ Follow these steps **in order**. Do not run `/synthesize` or any other command f
   > "Which findings should I investigate? Give numbers or slugs."
 
   **If the user gives none, stop here.** Write nothing.
-- If `engagements/<client>/investigation.json` exists, load it. An entry already present
-  for a selected slug is shown (its `investigated_on` and `claim`) and you ask: "Re-investigate
-  `<slug>`? The existing entry will be replaced." **If the user says no, skip that slug.** Other
-  entries are never touched. **Show only `investigated_on` and `claim` — the rest of the
-  prior entry stays unread until your own pre-registration is written.** Its hypotheses,
-  thresholds and outcomes are opened in Step 2's reconciliation, after
-  `hypotheses.json` is on disk and printed; a pre-registration whose author has just seen
-  which threshold failed last time is not a pre-registration (phase 7, Findings 4 and 26).
+- If `engagements/<client>/investigation.json` exists, **do not read it into context**:
+  run a script (written to `scratch/`) that prints, per entry, only its slug,
+  `investigated_on` and `claim`, and work from that listing. An entry already present for
+  a selected slug is shown from the listing and you ask: "Re-investigate `<slug>`? The
+  existing entry will be replaced." **If the user says no, skip that slug.** Other
+  entries are never touched. **The rest of the prior entry stays unread until your own
+  pre-registration is written** — an ordinary file read puts every prior threshold and
+  outcome in front of you, which is exactly the exposure this rule exists to prevent
+  (tier-1 review of phase 8). The file itself is opened only in Step 2's reconciliation
+  and Step 7's copy-through, both after `hypotheses.json` is on disk and printed; a
+  pre-registration whose author has just seen which threshold failed last time is not a
+  pre-registration (phase 7, Findings 4 and 26).
 
 **What you may read.** Only these:
 
@@ -483,8 +487,13 @@ passes.**
 One exception, for the transitional state a schema change leaves behind (phase 7,
 Finding 1, where these two rules deadlocked): **if every remaining problem lives in an
 entry this run did not investigate, you cannot fix it — those entries are forbidden to
-touch.** Then validate a scratch copy holding only this run's entries and show it passing,
-report with the full validator output included, and name for each untouched failing entry
+touch.** Then validate a scratch copy holding only this run's entries and show it passing
+— and because a copy with fewer than two investigated entries skips the overlap block by
+construction, also validate a copy holding this run's entries, its overlap pairs, and the
+sibling entries those pairs name: sibling-entry errors there are expected and already in
+the work order, pair errors are yours (a gate run noticed this hole itself and built the
+second copy unasked; it is now required). Report with the full validator output included,
+and name for each untouched failing entry
 the exact re-run that clears it — `/investigate <client> <slug>`. Do not edit the other
 entries, and do not withhold the report: a run that regenerated its own entries cleanly
 has done its job, and saying which siblings still fail is the work order the next run

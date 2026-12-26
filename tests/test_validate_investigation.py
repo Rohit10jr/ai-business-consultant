@@ -425,6 +425,16 @@ class RefusalIsTheWholeWorkOrderTests(unittest.TestCase):
         self.assertTrue(any("missing keys ['baseline_movement_at_most']" in e for e in errors), errors)
         self.assertTrue(any("must be a currency" in e for e in errors), errors)
 
+    def test_missing_claim_strength_with_a_conclusion_changing_pair_does_not_crash(self):
+        # Tier-1 review of phase 8 reproduced a KeyError here: one unguarded read
+        # survived the Finding 7 rewrite.
+        d = good()
+        del one(d)["claim_strength"]
+        one(d)["allocation_dependence"] = "see allocation_pairs"
+        one(d)["allocation_pairs"] = [pair(conclusion_changes=True)]
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("missing keys ['claim_strength']" in e for e in errors), errors)
+
     def test_missing_keys_report_once_not_in_cascade(self):
         # The guards must not convert one absent key into a spray of secondary errors.
         d = good()

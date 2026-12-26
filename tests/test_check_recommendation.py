@@ -147,6 +147,44 @@ class MovementTests(unittest.TestCase):
         self.assertEqual(c.check(text, inv, SCOPE), [])
         self.assertEqual(c.check("The baseline moves -0.34 pts under Option A.", inv, SCOPE), [])
 
+    def test_an_explicit_sign_cannot_reverse_a_recorded_result(self):
+        # Tier-1 review of phase 8: magnitude-only matching let "+0.34 pts" be grounded
+        # by a recorded -0.34 - a document reversing a result while passing the checker.
+        inv = {"investigations": {"cut": cause(1000.00, -2148.00, 0.0, 19.72, 19.38)}}
+        errors = c.check("The baseline moves +0.34 pts under Option A.", inv, SCOPE)
+        self.assertTrue(any("0.34" in e for e in errors), errors)
+        # The unsigned prose form stays grounded by magnitude.
+        self.assertEqual(c.check("The baseline falls 0.34 pts under Option A.", inv, SCOPE), [])
+
+    def test_a_joint_movement_requires_its_pairs_at_zero(self):
+        # Tier-1 review of phase 8: the combine rule lived in prose alone - an option
+        # jointly recomputing a forbidden pair passed every mechanical check.
+        inv = {
+            "investigations": {
+                "supplier-b": dict(cause(46121.67, 46121.67, 58370.00, 19.72, 24.74), claim_strength="established"),
+                "meta": dict(cause(13537.11, 13537.11, 0.0, 19.72, 21.87), claim_strength="established"),
+            },
+            "overlaps": [{"a": "supplier-b", "b": "meta", "shared_rows": 11, "shared_recoverable": 754.40,
+                          "basis": "both claim the contribution on the same returned lines",
+                          "query": "scratch/acme/investigate/overlap.py", "query_text": "import csv\n...",
+                          "rows_in": 5475, "rows_out": 11}],
+        }
+        text = ("### Option B — x\n- Acts on: `supplier-b`, `meta`\n- Ceiling: ₹59,658.78 [Arithmetic]\n"
+                "- Movement: 19.72% → 26.70% (+6.98 pts) [Arithmetic]\n\n## Arithmetic\n\n"
+                "- 59,658.78 = 46,121.67 + 13,537.11\n"
+                "- 26.70 = 100 × (124,540.03 + 46,121.67 + 13,537.11) / (631,425.85 + 58,370.00)\n"
+                "- 6.98 = 26.70 − 19.72\n")
+        errors = c.check(text, inv, SCOPE)
+        self.assertTrue(any("only a pair at 0 may be" in e for e in errors), errors)
+        inv["overlaps"][0].update(shared_recoverable=0, shared_rows=11,
+                                  basis="returns recover contribution; meta recovers ad spend - different money")
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+        # An option listing both causes but sized on one alone makes no joint claim.
+        inv["overlaps"][0]["shared_recoverable"] = 754.40
+        text = ("### Option B — x\n- Acts on: `supplier-b`, `meta`\n- Ceiling: ₹46,121.67\n"
+                "- Movement: 19.72% → 24.74% (+5.02 pts) [supplier-b · baseline_movement_at_most]\n")
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+
     def test_a_sign_does_not_invent_a_figure(self):
         inv = {"investigations": {"cut": cause(1000.00, -2148.00, 0.0, 19.72, 19.38)}}
         errors = c.check("The baseline moves -0.55 pts under Option A.", inv, SCOPE)

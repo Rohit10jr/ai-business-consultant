@@ -256,7 +256,11 @@ class RankTests(unittest.TestCase):
         self.assertIn("**Ties break in a stated order, never silently**", self.text)
         self.assertRegex(self.text, r"higher confidence, then higher impact, then slug alphabetically")
         self.assertIn("**If a tie in `rank_score` spans the cut the answer implies**", self.text)
-        self.assertRegex(self.text, r"ask them to choose between the\s+tied ones by name")
+        # Tier-1 review of phase 8: one name for two contested slots was completed from
+        # the tie order - the exact spending of attention the rule forbids. The ask must
+        # now fill every contested slot or re-ask.
+        self.assertRegex(self.text, r"accept\s+only an answer that names that many")
+        self.assertRegex(self.text, r"re-ask for the remainder")
         # Finding 19: the rounding rule is named, not left to the runner.
         self.assertRegex(self.text, r"Round to an integer, \*\*half\s+away from zero\*\*")
 
@@ -345,6 +349,10 @@ class InvestigateTests(unittest.TestCase):
         # passes deadlocked whenever a sibling entry was stale.
         self.assertRegex(self.text, r"if every remaining problem lives in an\s+entry this run did not investigate")
         self.assertIn("validate a scratch copy holding only this run's entries", self.text)
+        # Tier-1 review of phase 8: a single-entry copy skips the overlap block, so the
+        # run's own pairs went unvalidated unless the runner volunteered a second copy.
+        self.assertRegex(self.text, r"skips the overlap block by\s+construction")
+        self.assertRegex(self.text, r"sibling-entry errors there are expected and already in\s+the work order, pair errors are yours")
         self.assertRegex(self.text, r"do not withhold the report")
 
     def test_sign_flipping_supported_alternative_forces_partial(self):
@@ -364,7 +372,11 @@ class InvestigateTests(unittest.TestCase):
         # derived, so verdicts followed the runner's choices.
         self.assertIn("**Thresholds are derived, not chosen.**", self.text)
         self.assertIn("`threshold_from`", self.text)
-        self.assertRegex(self.text, r"the rest of the\s+prior entry stays unread until your own pre-registration is written")
+        # Tier-1 review of phase 8: "load it, show only two fields" still put the whole
+        # JSON in front of the model; the metadata now comes from a script.
+        self.assertRegex(self.text, r"\*\*do not read it into context\*\*")
+        self.assertRegex(self.text, r"prints, per entry, only its slug,\s+`investigated_on` and `claim`")
+        self.assertRegex(self.text, r"prior entry stays unread until your own\s+pre-registration is written")
         self.assertIn("**On a re-investigation, reconcile after pre-registering — never before.**", self.text)
         self.assertIn('`"carried_from_prior": true`', self.text)
 

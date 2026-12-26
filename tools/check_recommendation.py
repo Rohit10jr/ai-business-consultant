@@ -98,11 +98,16 @@ def _decimals(token: str) -> int:
 
 
 def _matches_magnitude(token: str, recorded: list[float]) -> bool:
-    """Sign-insensitive match against recorded figures: the digits must be recorded;
-    the direction is the prose's job. Stripping the sign from the token alone and
-    matching against signed values rejected every negative recorded figure - a
-    recorded -0.3390 could never ground "-0.3390 pts" (phase 7, Finding 24)."""
-    tok = token.replace("−", "-").lstrip("+-")
+    """A token carrying an explicit sign must match a recorded value with that sign - a
+    document may not turn a recorded -0.34 into "+0.34 pts" (tier-1 review of phase 8
+    reproduced exactly that pass). An unsigned token matches by magnitude: "fell 0.34
+    pts" is grounded by a recorded -0.34, and an expression's terms arrive unsigned
+    because the operator between them is not part of the token. The old code stripped
+    the sign from the token alone and matched against signed values, so no negative
+    recorded figure could ground its own quotation (phase 7, Finding 24)."""
+    tok = token.replace("−", "-")
+    if tok.startswith(("+", "-")):
+        return _matches_recorded(tok.lstrip("+"), recorded)
     return _matches_recorded(tok, [abs(v) for v in recorded])
 
 
@@ -295,6 +300,35 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
             elif investigations[slug].get("claim_strength") == "unsupported":
                 errors.append(f"option acts on {slug!r}, whose claim is unsupported - "
                               "an unsupported cause is not an option, whatever its ceiling")
+
+    # A jointly recomputed option may combine only pairs recorded with
+    # shared_recoverable 0. The rule lived in synthesize.md's prose alone; the tier-1
+    # review of phase 8 showed a document combining a forbidden pair would pass every
+    # mechanical check. An option whose Movement figures are all recorded
+    # baseline_movement_at_most values is sized on one cause and makes no joint claim.
+    pair_shared = {}
+    for o in investigation.get("overlaps", []) if isinstance(investigation.get("overlaps"), list) else []:
+        if isinstance(o, dict):
+            pair_shared[frozenset((o.get("a"), o.get("b")))] = o.get("shared_recoverable")
+    option_heads = list(re.finditer(r"^###\s+Option\b.*$", body, re.M))
+    for i, head in enumerate(option_heads):
+        block = body[head.end(): option_heads[i + 1].start() if i + 1 < len(option_heads) else len(body)]
+        am = ACTS_ON_LINE.search(block)
+        mm = MOVEMENT_LINE.search(block)
+        if not am or not mm:
+            continue
+        slugs = [s for s in SLUG_TOKEN.findall(am.group(1)) if s in investigations]
+        toks = [t.replace(",", "") for t in NUMBER.findall(mm.group(1))]
+        figures = [t for t in toks if "." in t]
+        joint = len(slugs) >= 2 and figures and not all(_matches_magnitude(t, movements) for t in figures)
+        if not joint:
+            continue
+        for a, b in itertools.combinations(slugs, 2):
+            shared = pair_shared.get(frozenset((a, b)))
+            if not isinstance(shared, (int, float)) or isinstance(shared, bool) or shared != 0:
+                errors.append(f"option combines {a!r} and {b!r} in one recomputed movement, but their pair "
+                              f"is recorded with shared_recoverable {shared!r} - only a pair at 0 may be "
+                              "combined; a rupee both causes claim would be recovered twice")
 
     delta_sums = _sums_of_deltas(deltas)
     for mm in MOVEMENT_LINE.finditer(body):

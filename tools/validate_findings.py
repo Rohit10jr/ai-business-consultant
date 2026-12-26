@@ -495,7 +495,7 @@ def validate_investigation(data: dict) -> list[str]:
                 errors += _figure_errors(f"{pw} {half}", side)
             if not str((p.get("allocated") or {}).get("rule", "")).strip():
                 errors.append(f"{pw}: allocated figure has no rule - say how the shared cost was spread")
-            if p.get("conclusion_changes") is True and inv["claim_strength"] == "established":
+            if p.get("conclusion_changes") is True and inv.get("claim_strength") == "established":
                 errors.append(f"{where}: claim is established but an allocation pair changes the conclusion")
 
         # --- evidence and the ceiling

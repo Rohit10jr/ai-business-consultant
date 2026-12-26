@@ -338,8 +338,11 @@ Then ask:
 **If a tie in `rank_score` spans the cut the answer implies** — the human asks for the top
 N and the finding at position N carries the same score as one or more below it — do not
 let the tie-break spend their attention for them: before confirming the list, name the
-tied findings, say how the stated order broke the tie, and ask them to choose between the
-tied ones by name. A three-way tie once resolved itself through display order alone, and
+tied findings, **say how many of the contested slots their answer must fill, and accept
+only an answer that names that many**. An answer naming fewer is not completed from the
+stated order — re-ask for the remainder, naming what is still open; the tie order exists
+so the *display* is deterministic, never so a slot the human did not fill gets filled for
+them. A three-way tie once resolved itself through display order alone, and
 the finding it dropped was the cause the engagement turned out to be about (phase 7,
 Finding 27).
 
