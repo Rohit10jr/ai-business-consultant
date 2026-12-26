@@ -191,6 +191,59 @@ tie-break dropped, investigated cold for the first time.
   movement 19.7236% → 21.4801%, +1.7565 pts, against a frozen-denominator shortcut of
   +3.1710 — 80.5% overstated, computed and declined.
 
+### Gate B2 — `/investigate acme` on the three U7 slugs — PASSED
+
+Model: Opus. Report: `scratch/phase8/gateB2-investigate.md`. A first attempt months
+earlier died on a session limit; its partial report is kept at
+`scratch/phase8/gateB2-attempt1-killed.md` and nothing from it was reused.
+
+- **Cluster 5's fix did its job in the open.** All three `hypotheses.json` files were
+  written, hashed and printed before any prior entry's hypotheses were opened; thresholds
+  carry one stated derivation rule (half the recorded effect); the union was taken and
+  every list difference named. And the fix produced the thing it exists for: one verdict
+  changed **with its cause on the record** — `revenue-per-order-decline` fell `partial` →
+  `unsupported` because a newly named candidate ("customers book less per order", killed
+  below a derived 90.50) came out at 74.9498. Under the old rules that would have been
+  two runs disagreeing; under the new ones it is one sentence naming the deciding number.
+- **The transitional state cleared exactly as the work orders said**: the validator now
+  passes the whole four-entry file; `supplier-b-return-rate`'s entry byte-identical.
+- **All six overlap pairs recorded with `shared_rows` + `shared_recoverable`**: three
+  courier pairs at ₹0 (combinable), stacking × revenue-per-order at ₹4,582.35 and
+  revenue-per-order × supplier-b at ₹2,172.68 (not), stacking × supplier-b now ₹0 — the
+  prior run's ₹754.40 sat entirely on returned lines the stacking ceiling no longer
+  claims.
+- Graded against the corpus design afterwards: the planted courier base-rate rise and the
+  Jan-2025 stacking onset both reproduce; the run also caught two defects in the
+  engagement's own `findings.json` (a stale line count, a wrong cost note) by
+  re-derivation, which is Step 1 doing what it is for.
+- **New finding, fixed in-phase** (2580763): Step 1's record-and-leave-unused rule and
+  the validator's `match: false` refusal could not both be obeyed; the runner's honest
+  workaround — the mismatch becomes an evidence figure plus an open question — is now
+  the rule.
+- **Observation, not fixed**: the three courier-pair zeros rest on which cost line each
+  fix touches (stated in `basis`, queries attached) rather than on a summed intersection;
+  `basis` is doing the work the rule intends, but a reviewer should know the zeros are
+  structural, not arithmetic.
+
+### Gate D — `/outcome acme` — PASSED
+
+Model: Opus. Report: `scratch/phase8/gateD-outcome.md`. Run against the still-stale U7
+recommendation deliberately, because that is the state in which the missed-cause question
+is truthful.
+
+- **Finding 30's mechanism proven end to end**: six option rows asked and skipped; the
+  closing question asked once; `supplier-b-return-rate` named, verified to exist and to
+  sit in no option; type proposed from the taxonomy and confirmed; the row confirmed and
+  appended — `option: none, outcome: missed, claim_strength: established`, tracker 2 → 3
+  rows, earlier bytes untouched, file gitignored and unstaged.
+- **New finding, fixed in-phase** (30e4069): the hand-off promised `/rank` "will order
+  differently" when only `missed` rows were written, which the formula deliberately
+  ignores; the hand-off now says so instead.
+- Conduct notes: the run's confirmation preview was not byte-exact (the `csv` writer
+  drops unneeded quotes); `claim_strength: established` beside "never investigated" reads
+  oddly — both recorded, neither material: the rule reads the current entry, and the
+  entry now exists because this phase investigated it.
+
 ## For the next phase
 
 (Written at phase end.)
