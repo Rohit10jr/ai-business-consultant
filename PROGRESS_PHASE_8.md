@@ -64,7 +64,7 @@ doing for phase 8 what the cold run did for phases 0–6.
 | Client-data guard | verified failing on a staged fixture under `engagements/` (exit 1, path named), clean after unstaging |
 | Review | tier 1 — Codex, `codex exec -s read-only`, request in `scratch/REVIEW_REQUEST_PHASE8.md` |
 | Phase gate | 7/7 — see below; rows 3–5 graded on fresh-context gate runs |
-| Commits | 20 on `phase-8-fixes`, this one included |
+| Commits | 24 on `phase-8-fixes`, this one included — 20 through the review, then the owner's two post-review decisions and their two gate runs |
 
 The phase's own gate, row by row: (1) the disposition table covers all 31, no empty rows;
 (2) every tool fix carries a test from the finding's own construction — the cluster-1 set
