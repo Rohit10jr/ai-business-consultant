@@ -269,6 +269,10 @@ class RankTests(unittest.TestCase):
         # crossing the calibration-table change itself caused.
         self.assertIn("**And one line against the stored run**", self.text)
         self.assertRegex(self.text, r"Against the stored run:")
+        # Found by this phase's final gate run: a weights change had no attribution
+        # clause and no stored key to prove it against.
+        self.assertIn('"rank_weights"', self.text)
+        self.assertRegex(self.text, r"the weights \(compare the stored\s+`rank_weights`")
         # Finding 20: the rubric has a row for the second_derivation value /discover
         # actually writes on most findings.
         self.assertRegex(self.text, r"`second_derivation: partial` with the agreeing part named")
