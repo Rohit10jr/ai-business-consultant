@@ -127,9 +127,15 @@ Every finding from `PROGRESS_PHASE_7.md`: **fixed** (commit named), **resolved-b
   `frameworks.md`'s rule, one row in the n-table, tests.
 - **Finding 13's conduct rule** — scripting `/setup`'s human gate belongs in the next
   run brief, not in a command file.
-- **New findings from this phase's own gate runs** — recorded in the gate sections
-  below; none fixed beyond the one-line `rank_*`-stripping clarification the runner
-  itself requested (e5f9431).
+- **The checker cannot see a forbidden combination** — `check_recommendation.py` now
+  refuses an option on an unsupported cause (bdcaa06), but an option that jointly
+  recomputes a pair recorded with `shared_recoverable` above zero would still pass its
+  mechanical checks; the rule holds in `synthesize.md`'s prose and in `/review`'s path.
+  Giving it teeth means mapping Arithmetic terms back to the slugs they came from —
+  design work for the hardening phase, not a line.
+- **New findings from this phase's own gate runs** — each recorded in its gate section;
+  the cheap ones were fixed in-phase (e5f9431, 2580763, 30e4069, 0aca5ac, bdcaa06), the
+  rest are the deferred rows above and the observations in the gate sections.
 
 ## The gate runs
 
@@ -276,6 +282,35 @@ that is the state Finding 9 exists for.
   and wounds against their surroundings, which is consistent only because verdicts apply
   to the claim sentence as written. A human may prefer "wounded"; the distinction is the
   command file's and the report surfaces it.
+
+### Gate C — `/synthesize acme` — PASSED
+
+Model: Opus. Report: `scratch/phase8/gateC-synthesize.md`. The gate Finding 6 was waiting
+for.
+
+- **The joint-recomputation formula executed legally, twice.** Options B and C are
+  combined jointly — every pair among their causes records `shared_recoverable: 0`
+  despite 11, 52 and 63 shared rows — and the ladder is monotone: A +0.5708 → B +2.2798
+  → C +4.0509 pts, ceilings ₹4,582.35 → ₹24,605.18 → ₹36,610.02. Under the old row-proxy
+  none of this could exist; under phase 7's record the same document under-sized its
+  recommendation by 45% and inverted.
+- **The strength rule held against the record's biggest temptation**:
+  `revenue-per-order-decline` carries the largest ceiling in the record (₹22,311.74) and
+  an `unsupported` claim — it is in no option, listed under "could not establish" with
+  its size deliberately unquoted.
+- Checker exit 0 on draft and final; the question, baseline and all three quoted claims
+  verified character-for-character (Finding 11's rule, held).
+- **New finding, half fixed in-phase** (bdcaa06): the runner read the checker's source
+  and reported that `claim_strength` and `overlaps` are invisible to it — the two
+  strongest prose rules had no mechanical teeth. The strength half now has them: every
+  `Acts on:` slug must hold an investigation entry with a claim that is not unsupported.
+  The overlap half (a forbidden pair combined anyway would still pass) is **deferred**:
+  mapping Arithmetic terms back to slugs is design work, recorded under "Blocked or
+  deferred".
+- Observations, recorded: the three options nest (A ⊂ B ⊂ C), each step adding a
+  different outside party — defensible against the "trade different things" rule, but a
+  reviewer could fairly push; and the scope question's by-segment half is answered with
+  "the record holds no contribution figure by segment", which is the honest sentence.
 
 ## For the next phase
 
