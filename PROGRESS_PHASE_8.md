@@ -244,6 +244,39 @@ is truthful.
   oddly — both recorded, neither material: the rule reads the current entry, and the
   entry now exists because this phase investigated it.
 
+### Gate F — `/review acme` — PASSED
+
+Model: Opus (reviewer subagent likewise). Report: `scratch/phase8/gateF-review.md`. Run
+deliberately against the stale U7 recommendation and the fresh four-entry record, because
+that is the state Finding 9 exists for.
+
+- **Finding 9's fix fired before any dispatch**: Part 0 opens with "the document under
+  review predates the record it cites — STALE", all three ceiling and movement mismatches
+  side by side, every verdict tagged "on a document that predates the current record".
+  The old behaviour — mismatches on screen as figures-from-nowhere with the word stale
+  never said — is gone.
+- **Finding 10's branch was armed and unneeded**: one fresh reviewer returned both parts
+  first time; whitelist clean, all 13 `old` strings verbatim, all 18 export columns
+  covered.
+- **Finding 31's rule worked on a live case**: the reviewer filed a kill (an option
+  ceiling cut to 0) whose number did not reproduce — the record's own method gives
+  ₹5,629.08 — and it shipped as "not reproduced" with both values, not as a verdict.
+  Conditional figures (break-evens that depend on the handling rule) shipped as ranges
+  with the rule named.
+- The review itself reconfirmed the engagement's true shape: all four current-record
+  causes survive as written, and the stale document is killed on the same Supplier B
+  variable-cost question as phase 7 — ₹12,402.50 lost before marketing in Q1 FY26, where
+  the document says no segment fails.
+- **Two new findings, fixed in-phase** (0aca5ac): review runs shared one scratch folder
+  (this run found q00–q15 already there and improvised numbering from q50 — now each run
+  picks `rNN/`, the lowest unused, before dispatch); and the reviewer preflighted only
+  the orders export — the prompt now demands a preflight on every CSV before its first
+  query.
+- Observation, recorded: the reviewer kept "survives" for two causes while filing a kill
+  and wounds against their surroundings, which is consistent only because verdicts apply
+  to the claim sentence as written. A human may prefer "wounded"; the distinction is the
+  command file's and the report surfaces it.
+
 ## For the next phase
 
 (Written at phase end.)
