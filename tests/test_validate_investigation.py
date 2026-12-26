@@ -28,6 +28,7 @@ def fig(label="x", value=1.0, query=Q, **kw):
 def hyp(cls, status="ruled_out", **kw):
     h = {"hypothesis": f"{cls} alternative", "class": cls, "stated_by": "you",
          "would_be_true_if": "x > 5 points", "killed_if": "x < 1 point",
+         "threshold_from": "one tenth of the 9.93-point rate effect the cause claims (9.93 ÷ 10)",
          "query": "scratch/acme/investigate/s/q02.py", "query_text": "import csv\n...",
          "rows_in": 5475, "rows_out": 42, "result": "x = 0.3 points", "status": status}
     if cls in ("mix", "common-cause"):
@@ -145,6 +146,14 @@ class ValidateInvestigationTests(unittest.TestCase):
         d = good()
         one(d)["counter_hypotheses"][0]["killed_if"] = "if the mix did not change much"
         self.assertTrue(any("killed_if has no figure" in e for e in v.validate_investigation(d)))
+
+    def test_thresholds_are_derived_not_chosen(self):
+        # Phase 7, Finding 4: two runs pre-registered cuts at 6,000 and 8,000 on the same
+        # corpus and returned different verdicts; nothing pinned the threshold.
+        d = good()
+        del one(d)["counter_hypotheses"][0]["threshold_from"]
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("no threshold_from" in e for e in errors), errors)
 
     def test_preregistration_path_required(self):
         d = good()
@@ -346,12 +355,32 @@ class ValidateInvestigationTests(unittest.TestCase):
         d["investigations"]["meta"] = second
         errors = v.validate_investigation(d)
         self.assertTrue(any("no entry for" in e and "return-rate-doubled / meta" in e for e in errors), errors)
-        d["overlaps"] = [{"a": "return-rate-doubled", "b": "meta", "shared_rows": 0,
+        d["overlaps"] = [{"a": "return-rate-doubled", "b": "meta", "shared_rows": 11, "shared_recoverable": 0,
+                          "basis": "returns recover contribution on returned lines; meta recovers ad spend - different money",
                           "query": "scratch/acme/investigate/overlap.py", "query_text": "import csv\n...",
-                          "rows_in": 5475, "rows_out": 0}]
+                          "rows_in": 5475, "rows_out": 11}]
         self.assertEqual(v.validate_investigation(d), [])
         d["overlaps"][0]["shared_rows"] = "none"
         self.assertTrue(any("shared_rows must be an integer" in e for e in v.validate_investigation(d)))
+
+    def test_overlap_is_measured_in_rupees_not_rows(self):
+        # Phase 7, Findings 21/29: shared_rows counts orders touched, the wrong test for
+        # whether two rupee figures overlap; the gate figure is shared_recoverable.
+        d = good()
+        d["investigations"]["meta"] = dict(one(d), finding="meta", title="Meta")
+        d["overlaps"] = [{"a": "return-rate-doubled", "b": "meta", "shared_rows": 11,
+                          "basis": "different money",
+                          "query": "scratch/acme/investigate/overlap.py", "query_text": "import csv\n...",
+                          "rows_in": 5475, "rows_out": 11}]
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("shared_recoverable must be the rupees" in e and "re-run /investigate" in e
+                            for e in errors), errors)
+        d["overlaps"][0]["shared_recoverable"] = 46014.76
+        d["overlaps"][0]["basis"] = ""
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("basis is empty" in e for e in errors), errors)
+        d["overlaps"][0]["basis"] = "both causes claim the contribution on the same 52 returned lines"
+        self.assertEqual(v.validate_investigation(d), [])
 
     def test_movement_may_be_not_derivable_with_a_reason(self):
         d = good()
@@ -360,15 +389,70 @@ class ValidateInvestigationTests(unittest.TestCase):
         one(d)["baseline_movement_at_most"] = "not derivable - the corpus has no line values for the returned orders"
         self.assertEqual(v.validate_investigation(d), [])
 
-    def test_hand_worked_supplier_b_example_passes(self):
+    def test_hand_worked_example_passes(self):
         # The command file's worked example must satisfy the validator it describes.
-        self.assertEqual(v.validate_investigation(good()), [])
-        m = movement()
-        self.assertAlmostEqual(100 * m["numerator_to"] / m["denominator_to"], 24.74, places=2)
-        self.assertAlmostEqual(100 * m["numerator_from"] / m["denominator_from"], 19.72, places=2)
+        # Since phase 8 the example is an invented client (Finding 2: the original
+        # worked Acme's own Supplier B answer in the runner's required reading).
+        d = good()
+        m = movement(numerator_from=84150.00, numerator_to=105450.00, numerator_delta=21300.00,
+                     denominator_from=412500.00, denominator_to=442500.00, denominator_delta=30000.00,
+                     to=23.83, delta=3.43,
+                     query_output=("contribution 84,150.00 -> 105,450.00 (+21,300.00); "
+                                   "net revenue 412,500.00 -> 442,500.00 (+30,000.00); "
+                                   "20.40% -> 23.83% (+3.43 pts)"))
+        m["from"] = 20.40
+        one(d)["baseline_movement_at_most"] = m
+        self.assertEqual(v.validate_investigation(d), [])
+        self.assertAlmostEqual(100 * m["numerator_to"] / m["denominator_to"], 23.83, places=2)
+        self.assertAlmostEqual(100 * m["numerator_from"] / m["denominator_from"], 20.40, places=2)
 
     def test_cli_detects_the_record_kind(self):
         self.assertIn("investigations", v.main.__code__.co_consts)
+
+
+class RefusalIsTheWholeWorkOrderTests(unittest.TestCase):
+    """Phase 7, Finding 7: a `continue` after the missing-keys error suppressed every
+    remaining check on the entry, so a human who did exactly what the refusal said
+    earned a second refusal naming a defect the first message could have carried."""
+
+    def test_missing_keys_do_not_suppress_the_other_checks(self):
+        # The cold run's own construction: baseline_movement_at_most absent, and the
+        # ceiling's unit claiming points of the baseline in the same entry.
+        d = good()
+        del one(d)["baseline_movement_at_most"]
+        one(d)["recoverable_at_most"]["unit"] = "pts of Q1 FY26 contribution margin"
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("missing keys ['baseline_movement_at_most']" in e for e in errors), errors)
+        self.assertTrue(any("must be a currency" in e for e in errors), errors)
+
+    def test_missing_claim_strength_with_a_conclusion_changing_pair_does_not_crash(self):
+        # Tier-1 review of phase 8 reproduced a KeyError here: one unguarded read
+        # survived the Finding 7 rewrite.
+        d = good()
+        del one(d)["claim_strength"]
+        one(d)["allocation_dependence"] = "see allocation_pairs"
+        one(d)["allocation_pairs"] = [pair(conclusion_changes=True)]
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("missing keys ['claim_strength']" in e for e in errors), errors)
+
+    def test_missing_keys_report_once_not_in_cascade(self):
+        # The guards must not convert one absent key into a spray of secondary errors.
+        d = good()
+        del one(d)["baseline_movement_at_most"]
+        errors = v.validate_investigation(d)
+        self.assertEqual(len(errors), 1, errors)
+
+    def test_comma_grouped_claim_figure_is_read_whole(self):
+        # Phase 7, Finding 25, on the claim scan: "46,121.67" used to match from
+        # mid-number as "121.67" and be rejected as a number from nowhere.
+        d = good()
+        one(d)["claim"] = ("Supplier B accounts for 9.93 of the 14.75 points; "
+                           "contribution moved 46,121.67 in the quarter.")
+        self.assertEqual(v.validate_investigation(d), [])
+        one(d)["claim"] = ("Supplier B accounts for 9.93 of the 14.75 points; "
+                           "contribution moved 99,999.99 in the quarter.")
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("'99999.99'" in e for e in errors), errors)
 
 
 if __name__ == "__main__":

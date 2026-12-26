@@ -26,7 +26,12 @@ Follow these steps **in order**. Do not run `/review` or any other command from 
 - Run `python tools/validate_findings.py engagements/<client>/investigation.json`. **If it
   reports problems, stop** and show them: an investigation the contract has not admitted is
   not a basis for a recommendation. Say "re-run `/investigate <client> <slug>` for the
-  entries it names".
+  entries it names". **And if `recommendation.md` already exists at that moment, flag it in
+  the same breath**: it was built on an older record and is unverified against this one —
+  name its mtime and the record's, and say it must not be presented until this command has
+  rewritten it. Do not edit or delete it (this command rewrites it whole or not at all);
+  a failing document left in place with no word said is how a superseded recommendation
+  reaches a founder (phase 7, Finding 8).
 - Take `question`, `baseline` (all its lines), `done_when` and `out_of_scope` from `scope.md`.
 - Load `engagements/<client>/findings.json` if present — for `known_to_client`,
   `rank_fixability_band` and `rank_verdict` only. Its figures are not used here; the
@@ -97,15 +102,22 @@ Two or three options. Each option is a **set of causes to act on**, not a slogan
   `numerator_delta`, over the baseline's denominator plus every cause's
   `denominator_delta` — and write it out as one division in the Arithmetic section:
   `to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`, then `delta = to − from`. That is a
-  joint recomputation only when the causes act on different rows — and that is not your
+  joint recomputation only when no rupee is counted twice — and that is not your
   judgement to make: the investigation's top-level `overlaps` list carries, for every
-  pair of causes, the count of rows both fixes touch, by a query. **Two causes may be
-  combined only if their pair is recorded with `shared_rows: 0`.** A pair with shared
-  rows, or a pair with no entry, is not combined: the option is sized on the larger cause
-  alone, in rupees and movement, with the overlap (or the missing entry) named. If any
-  cause's movement is `not derivable`, the option states its rupee total and says its
-  movement is not derivable. Two movement figures are never added — the checker refuses
-  the sum
+  pair of causes, the rows both fixes touch (`shared_rows`) and the rupees both causes
+  claim from the same money (`shared_recoverable`), by a query. **Two causes may be
+  combined only if their pair is recorded with `shared_recoverable: 0`.** Shared rows
+  alone do not forbid it — two fixes can touch the same order and recover disjoint
+  money. A pair claiming shared rupees, or a pair with no entry, is not combined: the
+  option is sized on **one cause alone — the one with the larger movement delta,
+  quoting that same cause's ceiling and movement together** — never one cause's rupees
+  beside another's movement, with the overlap (or the missing entry) named; if a
+  different cause in the option has the larger rupee ceiling, the option's prose says
+  so. Two causes recorded with identical figures are two views of one lever: take the
+  figure once, name both slugs, and cite the entry whose `known_to_client` is false.
+  If any cause's movement is `not derivable`, the option states its rupee total and
+  says its movement is not derivable. Two movement figures are never added — the
+  checker refuses the sum
 - **`requires`** — what the client would have to do, in the corpus's own terms: a
   threshold, a supplier, a code rule, a channel budget. No rupee cost is stated unless a
   figure for it exists in the investigation; effort is stated in words and in the finding's
@@ -120,6 +132,13 @@ size, one supplier against a platform change. Three options that are the same op
 three sizes are one option. And one of them must be the **do-less** option — the smallest
 set of established causes with the highest certainty — so the founder can see what caution
 costs.
+
+**The ladder must explain itself.** After sizing, compare the options: wherever one
+option's causes contain another's and its stated movement is smaller, that inversion came
+from the overlap rule forbidding a combination, and the bigger option's own lines must say
+so — which pair, and which cause it is sized on instead. A founder who reads "do more,
+move less" with no sentence explaining it will rightly distrust every other number in the
+document.
 
 Then the **recommendation**: which option, in one sentence, and why in three. The why
 refers to the trade the option makes, not to its ceiling alone.
@@ -189,6 +208,14 @@ section.
 
 Rules the document is held to:
 
+0. **Verbatim means character-for-character.** Every passage this document labels verbatim
+   — the question, the baseline, each cause's claim sentence — is copied exactly from its
+   source, remainder and caveats included. A claim whose record names an unexplained
+   remainder keeps that remainder; a caveat dropped under a label that promises fidelity
+   is fabrication, and it has happened — a document once wrote "Remainder: nothing
+   unexplained" under a "Claim, verbatim:" label where the record named a five-figure
+   unexplained remainder (phase 7, Finding 11). Before the checker runs, diff every
+   labelled passage against its source and fix any that differ.
 1. **Every number traces.** Before writing, run
    `python tools/check_recommendation.py engagements/<client>/recommendation.md engagements/<client>/investigation.json engagements/<client>/scope.md`
    on the draft. It lists every figure that matches nothing in the investigation, the

@@ -163,15 +163,23 @@ class DiscoverTests(unittest.TestCase):
         self.assertRegex(text, r"a query \*\*whose printed output shows\s+both the numerator and the denominator before and after\*\*")
         self.assertIn("`denominator_unchanged_because`", text)
         self.assertIn("**Rupees are rupees; points are a recomputed ratio.**", text)
-        # The worked example reaches the figure /review derived independently.
-        self.assertIn("**Worked, by hand, on Acme's Supplier B cause**", text)
-        self.assertIn("₹170,661.70 | ₹689,795.85 | **24.74%**", text)
-        self.assertIn("**+5.02 pts**", text)
-        self.assertIn("**7.30 pts** — divided the numerator's gain by a denominator that the same fix raises", text)
-        # The query's printed output is part of the record, and overlap is measured.
+        # The worked example teaches the two-term recomputation on an invented client.
+        # Phase 7, Finding 2: it used to work Acme's own Supplier B cause by name, so
+        # every run of that slug was handed its expected result in required reading.
+        self.assertIn("**Worked, by hand, on an invented client**", text)
+        self.assertIn("₹105,450.00 | ₹442,500.00 | **23.83%**", text)
+        self.assertIn("**+3.43 pts**", text)
+        self.assertIn("**5.16 pts** — divides the", text)
+        for leaked in ("Supplier B", "124,540.03", "631,425.85", "46,121.67", "58,370",
+                       "170,661.70", "689,795.85", "24.74", "19.72", "5.02", "7.30"):
+            self.assertNotIn(leaked, text, f"Acme's answer ({leaked}) is back in investigate.md")
+        # The query's printed output is part of the record, and overlap is measured in
+        # rupees, not rows (phase 7, Findings 21/29: orders touched is the wrong proxy).
         self.assertIn("`query_output`", text)
-        self.assertIn("**When two or more causes are investigated in one run, measure their overlap.**", text)
-        self.assertIn("`shared_rows: 0`", text)
+        self.assertRegex(text, r"measure their overlap, in rupees, not rows\.\*\*")
+        self.assertRegex(text, r"a single-slug run on a record that already\s+holds investigated entries measures its slug against each of them")
+        self.assertIn("`shared_recoverable: 0`", text)
+        self.assertIn("`shared_recoverable` is 0 even where `shared_rows` is not", text)
 
     def test_subagent_prompts_carry_the_whitelist(self):
         self.assertIn("do-not-read list from Step 0 verbatim", self.text)
@@ -242,6 +250,40 @@ class RankTests(unittest.TestCase):
         self.assertIn("score_uncalibrated = impact × w_impact + confidence × w_confidence + fixability × w_fixability", self.text)
         self.assertIn('"finding_type": "<one entry from the Finding types list, verbatim>"', self.text)
 
+    def test_ties_are_stated_and_never_cross_the_cut_in_silence(self):
+        # Phase 7, Finding 27: a three-way tie resolved through display order alone
+        # dropped the cause the engagement turned out to be about.
+        self.assertIn("**Ties break in a stated order, never silently**", self.text)
+        self.assertRegex(self.text, r"higher confidence, then higher impact, then slug alphabetically")
+        self.assertIn("**If a tie in `rank_score` spans the cut the answer implies**", self.text)
+        # Tier-1 review of phase 8: one name for two contested slots was completed from
+        # the tie order - the exact spending of attention the rule forbids. The ask must
+        # now fill every contested slot or re-ask.
+        self.assertRegex(self.text, r"accept\s+only an answer that names that many")
+        self.assertRegex(self.text, r"re-ask for the remainder")
+        # Finding 19: the rounding rule is named, not left to the runner.
+        self.assertRegex(self.text, r"Round to an integer, \*\*half\s+away from zero\*\*")
+
+    def test_band_crossings_against_the_stored_run_are_reported(self):
+        # Phase 7, Finding 16: the within-run line was correct and silent about the
+        # crossing the calibration-table change itself caused.
+        self.assertIn("**And one line against the stored run**", self.text)
+        self.assertRegex(self.text, r"Against the stored run:")
+        # Finding 20: the rubric has a row for the second_derivation value /discover
+        # actually writes on most findings.
+        self.assertRegex(self.text, r"`second_derivation: partial` with the agreeing part named")
+
+    def test_scoring_agents_never_see_prior_scores(self):
+        # Surfaced by this phase's own gate run: "verbatim" shipped last run's rank_*
+        # keys into a "fresh" scorer's prompt, anchoring it to its own history.
+        self.assertRegex(self.text, r"\*\*strip every `rank_\*` key a prior run left\*\*")
+
+    def test_all_rescores_investigated_findings_too(self):
+        # Phase 7, Findings 17/18: no invocation could reach a status:ranked finding
+        # with an investigation entry, so stale raw scores sat under the same key as
+        # calibrated ones forever.
+        self.assertRegex(self.text, r"\*\*every finding that is not\s+vetoed — including those already investigated\*\*")
+
 
 class OutcomeTests(unittest.TestCase):
     def setUp(self):
@@ -271,6 +313,21 @@ class OutcomeTests(unittest.TestCase):
     def test_correction_rows_carry_the_supersedes_marker(self):
         self.assertIn("`supersedes <recorded_on> <finding_slug>`", self.text)
 
+    def test_handoff_does_not_promise_what_missed_rows_cannot_deliver(self):
+        # Caught by this phase's own gate run: the hand-off said /rank "will order
+        # differently" when only missed rows were written, which the formula ignores.
+        self.assertRegex(self.text, r"When every row written this run is `missed`")
+        self.assertRegex(self.text, r"the calibration is unchanged until the practice decides its weight")
+
+    def test_a_triage_error_can_reach_the_tracker(self):
+        # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
+        # recommendation, so the loop completed without recording that the wrong thing
+        # was investigated.
+        self.assertRegex(self.text, r"did the engagement conclude that the wrong thing was\s+> investigated")
+        self.assertIn("`option` = `none` and\n   `outcome` = `missed`", self.text)
+        self.assertIn("**This question is the only way a triage error\n   reaches the tracker.**", self.text)
+        self.assertRegex(self.text, r"`missed` only on\s+a row whose `option` is `none`")
+
 
 class InvestigateTests(unittest.TestCase):
     def setUp(self):
@@ -280,6 +337,48 @@ class InvestigateTests(unittest.TestCase):
         self.assertIn("EXPECTED.md", self.text)
         self.assertRegex(self.text, r"never `fixtures/\*/EXPECTED\.md`")
         self.assertIn("**Never read `fixtures/`**", self.text)
+
+    def test_nonheadline_mismatch_has_a_recorded_home(self):
+        # Found by this phase's own gate run: Step 1 said record-and-leave-unused while
+        # the validator refuses match: false on an investigated entry's reverified rows.
+        self.assertRegex(self.text, r"\*\*A non-headline figure that does not reproduce is recorded as\s+an evidence figure")
+        self.assertRegex(self.text, r"never\s+as a `reverified` row with `match: false`")
+
+    def test_transitional_state_has_a_way_through(self):
+        # Phase 7, Finding 1: copy-through-byte-identical and do-not-report-until-it-
+        # passes deadlocked whenever a sibling entry was stale.
+        self.assertRegex(self.text, r"if every remaining problem lives in an\s+entry this run did not investigate")
+        self.assertIn("validate a scratch copy holding only this run's entries", self.text)
+        # Tier-1 review of phase 8: a single-entry copy skips the overlap block, so the
+        # run's own pairs went unvalidated unless the runner volunteered a second copy.
+        self.assertRegex(self.text, r"skips the overlap block by\s+construction")
+        self.assertRegex(self.text, r"sibling-entry errors there are expected and already in\s+the work order, pair errors are yours")
+        self.assertRegex(self.text, r"do not withhold the report")
+
+    def test_sign_flipping_supported_alternative_forces_partial(self):
+        # Phase 7, Finding 3: a supported alternative that flipped the segment's sign
+        # was neither not_ruled_out nor an allocation pair, so established stood.
+        self.assertRegex(self.text, r"any `supported` alternative reverses the sign of the headline claim")
+        self.assertRegex(self.text, r"one that makes the claim's sign or subject\s+conditional does not")
+
+    def test_decomposition_base_is_the_findings_own(self):
+        # Phase 7, Finding 5: two runs decomposed the same metric over different
+        # aggregates and reported magnitudes 1.7x apart.
+        self.assertIn("**The decomposition names its base, and the base is the finding's own.**", self.text)
+
+    def test_preregistration_is_independent_and_thresholds_are_derived(self):
+        # Phase 7, Findings 4 and 26: the runner read the prior entry's thresholds and
+        # outcomes before pre-registering its own, and nothing pinned how a threshold was
+        # derived, so verdicts followed the runner's choices.
+        self.assertIn("**Thresholds are derived, not chosen.**", self.text)
+        self.assertIn("`threshold_from`", self.text)
+        # Tier-1 review of phase 8: "load it, show only two fields" still put the whole
+        # JSON in front of the model; the metadata now comes from a script.
+        self.assertRegex(self.text, r"\*\*do not read it into context\*\*")
+        self.assertRegex(self.text, r"prints, per entry, only its slug,\s+`investigated_on` and `claim`")
+        self.assertRegex(self.text, r"prior entry stays unread until your own\s+pre-registration is written")
+        self.assertIn("**On a re-investigation, reconcile after pre-registering — never before.**", self.text)
+        self.assertIn('`"carried_from_prior": true`', self.text)
 
     def test_counter_hypotheses_are_mandatory_and_cover_the_classes(self):
         for cls in ("`mix`", "`common-cause`", "`measurement`", "`named`"):
@@ -351,6 +450,14 @@ class SynthesizeTests(unittest.TestCase):
     def setUp(self):
         self.text = read("synthesize.md")
 
+    def test_stale_document_is_flagged_and_verbatim_means_verbatim(self):
+        # Phase 7, Findings 8 and 11: a refusal left a failing recommendation.md in
+        # place with no word said, and a "Claim, verbatim:" passage dropped a recorded
+        # remainder and asserted its opposite.
+        self.assertRegex(self.text, r"\*\*And if `recommendation.md` already exists at that moment, flag it in\s+the same breath\*\*")
+        self.assertIn("**Verbatim means character-for-character.**", self.text)
+        self.assertRegex(self.text, r"diff every\s+labelled passage against its source")
+
     def test_no_new_figures_and_the_checker_is_run(self):
         self.assertIn("**No new figures.**", self.text)
         self.assertIn("You run no queries", self.text)
@@ -374,7 +481,13 @@ class SynthesizeTests(unittest.TestCase):
         self.assertIn("**recomputed jointly, never added**", self.text)
         self.assertIn("`to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`", self.text)
         self.assertIn("Two movement figures are never added", self.text)
-        self.assertIn("**Two causes may be\n  combined only if their pair is recorded with `shared_rows: 0`.**", self.text)
+        # Phase 7, Findings 21/28/29: the combine gate is shared rupees, not shared rows;
+        # a single-cause sizing quotes one cause's ceiling and movement together; and an
+        # inverted ladder must explain itself.
+        self.assertRegex(self.text, r"\*\*Two causes may be\s+combined only if their pair is recorded with `shared_recoverable: 0`\.\*\*")
+        self.assertRegex(self.text, r"Shared rows\s+alone do not forbid it")
+        self.assertRegex(self.text, r"quoting that same cause's ceiling and movement together")
+        self.assertIn("**The ladder must explain itself.**", self.text)
         self.assertIn("2b. **Movements are recomputed, never added.**", self.text)
         self.assertIn("- Movement: <from>% → <to>% (<delta> pts)", self.text)
         self.assertIn("rupees, never points", self.text)
@@ -400,6 +513,25 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("**inline in the prompt**", self.text)
         self.assertIn("Do not open engagements/<client>/investigation.json or recommendation.md", self.text)
         self.assertIn("**Fresh context, content inline, whitelist stated.**", self.text)
+
+    def test_each_run_gets_its_own_scratch_folder_and_preflights_every_csv(self):
+        # Caught by this phase's own gate run: a second review's q00-q15 collide with the
+        # first's, and the reviewer preflighted only the orders export.
+        self.assertRegex(self.text, r"scratch/<client>/review/rNN/")
+        self.assertRegex(self.text, r"never be able\s+to open an earlier review's queries")
+        self.assertIn("Run tools/preflight_csv.py on every CSV before its first query", self.text)
+        self.assertIn("<run-folder>/qNN_<name>.py", self.text)
+        self.assertIn("`<run-folder>/verify_<n>.py`", self.text)
+
+    def test_staleness_liveness_and_summary_arithmetic(self):
+        # Phase 7, Findings 9, 10 and 31: the review never asked whether the document
+        # matched the record, had no branch for a silent reviewer, and shipped its
+        # reviewer's unchecked closing figure.
+        self.assertIn("**Then the staleness check, before any dispatch.**", self.text)
+        self.assertIn("the document under review\npredates the record it cites", self.text)
+        self.assertIn("**A reviewer that goes silent has not reviewed.**", self.text)
+        self.assertIn("Part 0 alone is never a review", self.text)
+        self.assertIn("**The reviewer's own summary arithmetic is held to the same rule as its verdicts.**", self.text)
 
     def test_two_part_output_contract_with_verdicts(self):
         self.assertIn("### Part A — structured edits", self.text)

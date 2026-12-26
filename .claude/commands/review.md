@@ -57,7 +57,24 @@ the kind that needs the reviewer most, because its author skipped the step that 
 caught what the reviewer is about to find. And tell the reviewer *not* to spend its effort
 re-reporting them: Part 0 is done.
 
+**Then the staleness check, before any dispatch.** Compare `recommendation.md` against the
+current `investigation.json`: does every cause the document cites still exist in the
+record, with the ceiling and movement figures the document quotes, and is no cited entry's
+`investigated_on` younger than the document? A document quoting figures the record no
+longer holds is **stale**, and Part 0's first line says so — "the document under review
+predates the record it cites" — with the mismatched figures side by side. Review it anyway
+(a stale document in front of a founder is exactly what needs killing), but every verdict
+then carries "on a document that predates the current record". A review that puts the
+mismatches on screen as figures-from-nowhere and never says the word stale has surfaced
+the evidence and withheld the conclusion (phase 7, Finding 9).
+
 ## Step 2: Dispatch one fresh reviewer
+
+Before dispatching, pick this run's scratch folder: `scratch/<client>/review/rNN/`, the
+lowest `NN` not yet on disk, and write it into the prompt where `<run-folder>` appears.
+Two runs writing `qNN` files into one folder collide, and a reviewer must never be able
+to open an earlier review's queries (caught by this phase's own gate run, which found an
+earlier run's q00–q15 already there).
 
 Use the **Agent tool** to spawn exactly one `general-purpose` reviewer — **never a fork**,
 which would inherit the reasoning that built the case and defeat the whole step. It gets a
@@ -105,8 +122,10 @@ out_of_scope: <verbatim>
 validator cannot see: the inference.
 
 ## 6. What to do — in this order, every step, with queries
-Write every query to scratch/<client>/review/qNN_<name>.py, standard-library csv, run it,
-paste the output. De-duplicate first and print rows before and after; normalise mixed date
+Write every query to <run-folder>/qNN_<name>.py, standard-library csv, run it,
+paste the output. Run tools/preflight_csv.py on every CSV before its first query and
+include each preflight in ## Queries run. De-duplicate first and print rows before and
+after; normalise mixed date
 formats and say so; print row counts in and out of every join. A finding of yours without a
 query behind it is an opinion, and this review has no room for opinions.
 
@@ -171,10 +190,17 @@ skipped (reason). Then "## Files read" listing every file you opened, and "## Qu
 
 ## Step 3: Distrust the reviewer
 
+**A reviewer that goes silent has not reviewed.** If the dispatch returns without both
+parts — Part A's array and Part B's verdicts — send the reviewer one message asking for
+the missing part; if that yields nothing usable, record the dispatch as failed and send a
+fresh reviewer. Part 0 alone is never a review: it is the validator's output, produced
+before any reviewer existed, and a run that ends there has produced nothing and must say
+so rather than looking complete (phase 7, Finding 10).
+
 The reviewer's findings are claims until you reproduce them. Before presenting:
 
 1. **Re-run every query the reviewer cites** that carries a number into a `kill` or
-   `wound` — write it to `scratch/<client>/review/verify_<n>.py`, run it, compare. A
+   `wound` — write it to `<run-folder>/verify_<n>.py`, run it, compare. A
    finding whose number does not reproduce is presented as "not reproduced" with both
    values, not as a finding. **A `kill` or `wound` with no query behind it is not a
    verdict**: it is moved to a "without a query" list at the end of Part B and the cause's
@@ -191,6 +217,11 @@ The reviewer's findings are claims until you reproduce them. Before presenting:
    dispatch again with the boundary restated.
 3. Check Part A's `old` strings exist verbatim in the file they name. An edit whose `old`
    does not exist is dropped with a note.
+4. **The reviewer's own summary arithmetic is held to the same rule as its verdicts.** Any
+   aggregate figure the reviewer derived itself — a full-slate movement, a closing total —
+   is re-run like a kill; one that does not reproduce is removed from the presentation,
+   with both values noted, not shipped as the review's last word. A review must not end on
+   the one number in it nobody checked (phase 7, Finding 31).
 
 ## Step 4: Present — and apply nothing
 

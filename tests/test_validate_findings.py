@@ -42,6 +42,16 @@ class ValidateTests(unittest.TestCase):
     def test_good_record_passes(self):
         self.assertEqual(v.validate(good()), [])
 
+    def test_missing_keys_do_not_suppress_the_other_checks(self):
+        # Phase 7, Finding 7, findings side: the same `continue` construction meant a
+        # finding missing one key hid every other defect it carried.
+        d = good()
+        del d["findings"]["apparel-returns"]["branch"]
+        d["findings"]["apparel-returns"]["figures"][0]["query_text"] = ""
+        errors = v.validate(d)
+        self.assertTrue(any("missing keys ['branch']" in e for e in errors), errors)
+        self.assertTrue(any("empty query_text" in e for e in errors), errors)
+
     def test_missing_query_text_fails(self):
         d = good()
         d["findings"]["apparel-returns"]["figures"][0]["query_text"] = ""
@@ -72,10 +82,23 @@ class ValidateTests(unittest.TestCase):
 
     def test_rank_keys_require_ranked_status(self):
         d = good()
-        d["findings"]["apparel-returns"]["rank_score"] = 80
+        f = d["findings"]["apparel-returns"]
+        f["rank_score"] = 80
         self.assertTrue(any("rank_*" in e for e in v.validate(d)))
-        d["findings"]["apparel-returns"]["status"] = "ranked"
+        f.update(status="ranked", rank_verdict="pursue", rank_finding_type="returns-quality",
+                 rank_score_uncalibrated=80, rank_calibration=0)
         self.assertEqual(v.validate(d), [])
+
+    def test_a_ranked_finding_carries_the_calibration_record(self):
+        # Phase 7, Finding 18: a finding ranked before the calibration keys existed kept
+        # a raw score under rank_score, sorting against calibrated scores as if they were
+        # the same quantity.
+        d = good()
+        f = d["findings"]["apparel-returns"]
+        f.update(status="ranked", rank_score=80, rank_verdict="pursue")
+        errors = v.validate(d)
+        self.assertTrue(any("not the same quantity" in e and "/rank <client> --all" in e
+                            for e in errors), errors)
 
     def test_no_figures_fails(self):
         d = good()

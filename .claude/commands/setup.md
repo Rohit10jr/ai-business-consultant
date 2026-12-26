@@ -64,9 +64,13 @@ tracked file is a table of counts by finding type.
 
 - If the file does not exist or has no rows, say so and skip this step.
 - Read it with the standard library `csv` module. Aggregate by `finding_type`: rows,
-  accepted, modified, rejected. Apply the rule written under "Calibration" in
+  accepted, modified, rejected, missed. Apply the rule written under "Calibration" in
   `practice/frameworks.md` — read the rule from the file; do not recompute it from memory
-  — to get each type's fixability adjustment.
+  — to get each type's fixability adjustment. `missed` rows (a cause the engagement
+  concluded should have been investigated and was not — `/outcome` writes them with
+  `option` = `none`) follow the rule's own statement of their weight; whatever it says,
+  their count per type is shown beside the formula's inputs in the proposal, so the human
+  confirming the table sees every signal, including any the formula does not yet use.
 - Propose **one change**: the replacement Calibration table, in full, with the rows,
   counts and adjustments. Present it as a Step 3 proposal like any other, with the
   arithmetic for each row shown exactly as the file's formula has it (at the time of
@@ -107,8 +111,12 @@ take their wording. Never apply a change the user has not seen. Never batch "app
 unless the user has typed exactly that after seeing the full list.
 
 Ranking weights in `frameworks.md` are a special case: propose a change only if a source
-document argues for one, and show the arithmetic of what the new weights would do to the
-worked example in `docs/WORKED_EXAMPLE.md` (finding #7 must still outrank finding #2).
+document argues for one, and show in the proposal itself what the change reorders — two
+stylised findings (their impact, confidence and fixability stated inline) that the old
+weights order one way and the new weights the other, with both scores computed. The human
+must see the effect, not just the numbers. This check needs no file beyond the proposal:
+the old form pointed at `docs/WORKED_EXAMPLE.md`, which a run's whitelist excludes, and a
+check that needs a forbidden file is a check that never runs (phase 7, Finding 15).
 Otherwise leave the defaults alone. The Calibration table is proposed only from the
 tracker (Step 2b), never from a document and never from your own judgement of what a
 finding type deserves; the "Finding types" list itself changes only if a source document

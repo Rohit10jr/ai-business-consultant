@@ -7,11 +7,11 @@ same numbers and showing the query that rules each alternative out. The output i
 evidence, the alternatives considered, and the claim worded to exactly the strength the
 evidence supports.
 
-You do not recommend. "Replace Supplier B" is `/synthesize`'s sentence, not yours. Yours is
-"Supplier B's own return-rate rise accounts for 9.9 of the 14.8 points; Supplier A's rise
-accounts for 3.0 and nothing specific to Supplier B explains it." A cause without its
-rejected alternatives is a guess that happened to be written down; a cause with a number
-attached and a remainder named is a case.
+You do not recommend. "Replace the supplier" is `/synthesize`'s sentence, not yours. Yours
+is "Supplier X's own return-rate rise accounts for 6.2 of the 9.7 points; Supplier Y's
+rise accounts for 2.1, and mix explains the remainder" — invented figures; yours come from
+your queries. A cause without its rejected alternatives is a guess that happened to be
+written down; a cause with a number attached and a remainder named is a case.
 
 Follow these steps **in order**. Do not run `/synthesize` or any other command from here.
 
@@ -40,10 +40,18 @@ Follow these steps **in order**. Do not run `/synthesize` or any other command f
   > "Which findings should I investigate? Give numbers or slugs."
 
   **If the user gives none, stop here.** Write nothing.
-- If `engagements/<client>/investigation.json` exists, load it. An entry already present
-  for a selected slug is shown (its `investigated_on` and `claim`) and you ask: "Re-investigate
-  `<slug>`? The existing entry will be replaced." **If the user says no, skip that slug.** Other
-  entries are never touched.
+- If `engagements/<client>/investigation.json` exists, **do not read it into context**:
+  run a script (written to `scratch/`) that prints, per entry, only its slug,
+  `investigated_on` and `claim`, and work from that listing. An entry already present for
+  a selected slug is shown from the listing and you ask: "Re-investigate `<slug>`? The
+  existing entry will be replaced." **If the user says no, skip that slug.** Other
+  entries are never touched. **The rest of the prior entry stays unread until your own
+  pre-registration is written** — an ordinary file read puts every prior threshold and
+  outcome in front of you, which is exactly the exposure this rule exists to prevent
+  (tier-1 review of phase 8). The file itself is opened only in Step 2's reconciliation
+  and Step 7's copy-through, both after `hypotheses.json` is on disk and printed; a
+  pre-registration whose author has just seen which threshold failed last time is not a
+  pre-registration (phase 7, Findings 4 and 26).
 
 **What you may read.** Only these:
 
@@ -82,7 +90,12 @@ every step below.
 3. A figure that does not reproduce is **not used**. If it is the finding's headline
    figure, the investigation for that slug ends here with `status: "blocked"` and the two
    values recorded; the human decides whether `/discover` or the corpus is wrong. Do not
-   pick one and continue.
+   pick one and continue. **A non-headline figure that does not reproduce is recorded as
+   an evidence figure carrying both values in its label, plus an open question** — never
+   as a `reverified` row with `match: false`, which the validator rightly refuses on an
+   investigated entry: an entry may not both build past a mismatch and carry it as if it
+   were foundational. (This run's gate found the two rules colliding; this sentence is
+   the resolution.)
 
 State the finding back in one paragraph: the metric, its start and end values and periods,
 the `mix_at_boundaries` line, the `baseline_metric` line. This is the thing to be explained.
@@ -119,12 +132,33 @@ For each candidate:
 Interview claims are candidates too, tagged with who said them; the CFO's theory is tested
 the same way as yours.
 
+**Thresholds are derived, not chosen.** Every `killed_if` figure carries a
+`threshold_from`: the recorded figure or corpus quantity it is computed from, with the
+arithmetic — "≤ the 2024 monthly maximum for the channel (<value>, from
+`pnl_monthly.csv`)", "< half the rate effect the cause claims (<value> ÷ 2)". Two runs on
+the same corpus must derive the same threshold. A threshold with no derivation is a
+choice, the choice decides the verdict, and two honest runs once returned `established`
+and `partial` on the same cause because each invented its own cut (phase 7, Finding 4).
+The validator refuses a tested candidate without one.
+
 **Pre-register the list before any query runs.** Write it to
 `scratch/<client>/investigate/<slug>/hypotheses.json` — the candidates with their classes,
-fields, `would_be_true_if` and `killed_if` — and print it in the report **before** any Step 3
+fields, `would_be_true_if`, `killed_if` and `threshold_from` — and print it in the report
+**before** any Step 3
 or Step 4 output. The final record carries `preregistered_in` pointing at that file, and its
-`would_be_true_if` / `killed_if` strings are copied from it verbatim. A criterion written
+`would_be_true_if` / `killed_if` / `threshold_from` strings are copied from it verbatim. A
+criterion written
 after the result is known is not a criterion; `/review` will compare the two.
+
+**On a re-investigation, reconcile after pre-registering — never before.** Only once
+`hypotheses.json` is written and printed may the prior entry's hypotheses be opened. Then
+take the union: any candidate the prior run pre-registered that this run's list lacks is
+added, tagged `"carried_from_prior": true`, and tested like the rest; the report names
+every difference between the two lists, and where this run's verdict on the cause differs
+from the prior entry's, says which threshold or candidate accounts for it. Three runs of
+this command once produced three alternative sets and two verdicts on one cause
+(phase 7, Finding 26); the union and the derivation rule together make claim strength a
+property of the record, not of the run.
 
 ## Step 3: Decompose every rate that moved
 
@@ -168,6 +202,15 @@ For a finding that is not a rate — a rupee total, a step change in a rate card
 say so under `decompositions` with the reason, and decompose the *denominator of the
 baseline effect* instead where one exists (which orders, which segment, which months carry
 the cost).
+
+**The decomposition names its base, and the base is the finding's own.** A metric without
+a corpus-defined denominator — a blended CAC, a cost per order — can be decomposed over
+more than one aggregate (paid channels only; all customers), and the choice moves the
+reported magnitudes without changing the verdict. Decompose over the aggregate the
+finding's own figures were computed on, say in `metric` which base that is, and where a
+defensible alternative base exists, name it and what it would change, in one line. Two
+runs on the same corpus once reported the same effect at sizes 1.7× apart because each
+chose its own base (phase 7, Finding 5).
 
 ## Step 4: Run the kill queries
 
@@ -216,8 +259,15 @@ Assign `claim_strength`, in this order, taking the first that applies:
 | Strength | When |
 |---|---|
 | `unsupported` | the `named` candidate's own kill query came out on the `killed_if` side |
-| `partial` | any candidate is `not_ruled_out`, or any allocation pair has `conclusion_changes: true` |
+| `partial` | any candidate is `not_ruled_out`; or any allocation pair has `conclusion_changes: true`; or any `supported` alternative reverses the sign of the headline claim or makes it conditional on an unverified convention |
 | `established` | every candidate is `ruled_out` or `supported` with its size named, every allocation pair agrees, and the decomposition reconciles |
+
+A `supported` alternative that merely shares the total — a second cause with its size
+named — leaves `established` reachable; one that makes the claim's sign or subject
+conditional does not. A segment that is negative under one booking convention and positive
+under another is a `partial` claim with the convention named in the claim sentence,
+whatever the candidate's status says (phase 7, Finding 3: a `supported` sign-flip passed
+the old rule because it was neither `not_ruled_out` nor an allocation pair).
 
 Then write the claim as **one sentence** that contains: the cause, the points (or rupees) its
 own component's rate effect accounts for, the total it is part of, and **the named remainder**
@@ -277,30 +327,40 @@ rather than printed by the query fails. Where an allocation is involved, the pai
 forecast and not a recommendation: it says what a perfect fix of this one cause could
 return, and nothing about whether to attempt one.
 
-**When two or more causes are investigated in one run, measure their overlap.** For each
-pair, one query that counts the rows both fixes would touch — the returned lines the first
-would prevent against the orders the second would change — recorded under `overlaps` with
-the count and the query. `/synthesize` may combine two causes into one option only when
-their pair is recorded with `shared_rows: 0`; two causes that touch the same rows would
-have the same rupees recovered twice, and the joint movement rebuilt from their deltas
-would be wrong in the same direction the frozen denominator was. Two views of one cause
-(a rate seen wider and the same rate on one segment) always overlap, and the record says
-so rather than leaving it to `/synthesize` to notice.
+**When two or more causes are investigated — this run, or this run's on top of earlier
+ones — measure their overlap, in rupees, not rows.** Every pair involving a slug
+investigated this run is measured this run: a single-slug run on a record that already
+holds investigated entries measures its slug against each of them, or the validator's
+pair coverage fails. For each pair, one query that both counts the rows the two fixes would touch,
+recorded as `shared_rows`, and computes the rupees of recovery the two causes claim **from
+the same money** on those rows, recorded as `shared_recoverable`. The rupee figure is the
+test. Two fixes can touch the same order and still recover disjoint money — a discount
+rule and a carrier rate on one order draw on different lines, so their
+`shared_recoverable` is 0 even where `shared_rows` is not — while two views of one cause
+(a rate seen wider and the same rate on one segment) claim the same money, and their
+`shared_recoverable` is the smaller claim itself. `basis` says in one sentence which money
+each cause recovers and why the shared figure is what it is. `/synthesize` may combine two
+causes into one option only when their pair is recorded with `shared_recoverable: 0`; a
+rupee both causes claim would be recovered twice, and the joint movement rebuilt from
+their deltas would be wrong in the same direction the frozen denominator was.
 
-**Worked, by hand, on Acme's Supplier B cause** — the numbers `/review` derived on the
-first engagement, which the rule must reproduce or the rule is wrong:
+**Worked, by hand, on an invented client** — deliberately not this engagement's numbers.
+These figures exist in no corpus, so your own result cannot be checked against them and
+theirs cannot leak into yours; what transfers is the shape of the calculation, not a
+single digit of it. A returns cause, on a client whose baseline is contribution ÷ net
+revenue:
 
 | | contribution (numerator) | net revenue (denominator) | margin |
 |---|---|---|---|
-| Q1 FY26 as recorded (`scope.md`) | ₹124,540.03 | ₹631,425.85 | 19.72% |
-| fix applied: Supplier B's excess returns stop | +₹46,121.67 (their contribution comes back, net of the goods now sold) | +₹58,370 (their line values are re-earned as revenue) | |
-| Q1 FY26 with the fix | ₹170,661.70 | ₹689,795.85 | **24.74%** |
+| the quarter as recorded (`scope.md`) | ₹84,150.00 | ₹412,500.00 | 20.40% |
+| fix applied: the excess returns stop | +₹21,300.00 (contribution comes back, net of the goods now sold) | +₹30,000.00 (line values re-earned as revenue) | |
+| the quarter with the fix | ₹105,450.00 | ₹442,500.00 | **23.83%** |
 
-`recoverable_at_most` = ₹46,121.67. `baseline_movement_at_most` = 19.72% → 24.74%,
-**+5.02 pts**. The figure the first engagement stated — 46,121.67 ÷ 631,425.85 =
-**7.30 pts** — divided the numerator's gain by a denominator that the same fix raises by
-₹58,370, and overstated the movement by roughly a third. Every ceiling in that
-recommendation carried the same error, in the same direction. The numerator and the
+`recoverable_at_most` = ₹21,300.00. `baseline_movement_at_most` = 20.40% → 23.83%,
+**+3.43 pts**. The tempting shortcut — 21,300.00 ÷ 412,500.00 = **5.16 pts** — divides the
+numerator's gain by a denominator that the same fix raises by ₹30,000.00, and overstates
+the movement by half. That shortcut is the frozen-denominator error an entire early
+recommendation carried in every ceiling, in the same direction. The numerator and the
 denominator move by different amounts because re-earned revenue carries its cost of goods;
 that difference is exactly what the two-term query exists to show.
 
@@ -353,6 +413,7 @@ shape:
          "field": "<for mix and common-cause: the field the alternative lives on>",
          "stated_by": "<you | interviews/<file>>",
          "would_be_true_if": "<number or pattern>", "killed_if": "<threshold with a figure in it>",
+         "threshold_from": "<the recorded figure or corpus quantity the threshold is computed from, with the arithmetic>",
          "query": "scratch/<client>/investigate/<slug>/qNN_<name>.py",
          "query_text": "<verbatim>", "rows_in": 0, "rows_out": 0,
          "result": "<the number, with unit and period>",
@@ -387,7 +448,8 @@ shape:
     }
   },
   "overlaps": [
-    {"a": "<slug>", "b": "<slug>", "shared_rows": 0,
+    {"a": "<slug>", "b": "<slug>", "shared_rows": 0, "shared_recoverable": 0,
+     "basis": "<the money each cause recovers, and why the shared figure is what it is>",
      "query": "scratch/<client>/investigate/overlap_<a>_<b>.py", "query_text": "<verbatim>",
      "rows_in": 0, "rows_out": 0}
   ]
@@ -395,12 +457,12 @@ shape:
 ```
 
 `overlaps` is required whenever two or more causes are investigated: one entry per pair,
-with the count of rows both fixes would touch, by a query over the corpus (the returned
-lines one cause would prevent and the orders the other would change, for instance). It
-is what lets `/synthesize` combine two causes' movements — only a pair with
-`shared_rows: 0` may be combined; the same returns counted under two causes would be
-recovered twice. An entry already present for a pair from an earlier run is replaced
-only if one of its slugs is re-investigated this run.
+with the rows both fixes would touch and the rupees both causes claim from the same money,
+by a query over the corpus. It is what lets `/synthesize` combine two causes' movements —
+only a pair with `shared_recoverable: 0` may be combined; the same returns counted under
+two causes would be recovered twice, however few orders the pair shares. An entry already
+present for a pair from an earlier run is replaced only if one of its slugs is
+re-investigated this run.
 
 `decompositions` may instead be the string `"n/a — <why the finding is not a rate>"`, and
 then the baseline-effect denominator is decomposed under `evidence` as Step 3 says. Only a
@@ -422,12 +484,29 @@ mechanism matching a recorded figure, no `established` claim with an open altern
 **If it reports problems, fix the record or weaken the claim; do not report until it
 passes.**
 
+One exception, for the transitional state a schema change leaves behind (phase 7,
+Finding 1, where these two rules deadlocked): **if every remaining problem lives in an
+entry this run did not investigate, you cannot fix it — those entries are forbidden to
+touch.** Then validate a scratch copy holding only this run's entries and show it passing
+— and because a copy with fewer than two investigated entries skips the overlap block by
+construction, also validate a copy holding this run's entries, its overlap pairs, and the
+sibling entries those pairs name: sibling-entry errors there are expected and already in
+the work order, pair errors are yours (a gate run noticed this hole itself and built the
+second copy unasked; it is now required). Report with the full validator output included,
+and name for each untouched failing entry
+the exact re-run that clears it — `/investigate <client> <slug>`. Do not edit the other
+entries, and do not withhold the report: a run that regenerated its own entries cleanly
+has done its job, and saying which siblings still fail is the work order the next run
+needs.
+
 ## Step 8: Report and hand off
 
 Print, per finding:
 
 1. **Re-derivation** — each figure: recorded, re-derived, match.
-2. **The pre-registered candidates** — the Step 2 list, as written before any query.
+2. **The pre-registered candidates** — the Step 2 list, as written before any query; on a
+   re-investigation, with the differences from the prior run's list and any
+   `carried_from_prior` candidates marked.
 3. **The decomposition table(s)** — every term, the sum, the total, one per field.
 4. **Counter-hypotheses** — each with its status, result and query.
 5. **Allocation** — the dependence statement; each pair's two numbers, the rule, whether
