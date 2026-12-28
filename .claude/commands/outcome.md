@@ -26,11 +26,12 @@ Follow these steps **in order**. Do not run `/setup` or any other command from h
 - If `engagements/<client>/recommendation.md` is missing, there are no option rows to
   record — but the engagement may still have a triage error worth remembering. Say which
   of the two states this is: "`/synthesize <client>` has not been run" when
-  `investigation.json` has no investigated entries, or "`/synthesize <client>` ran and
-  stopped before writing — its own stop message says what blocks it; resolve that first"
-  when entries exist (a missing document after a completed investigation means the
-  synthesis refused, and sending the human to re-run a command that already stopped helps
-  nobody — phase 9, R7). **Then skip Steps 1 and 2's option questions and still ask the
+  `investigation.json` has no investigated entries, or — when entries exist, which the
+  files cannot distinguish further — "`/synthesize <client>` has either not been run since
+  this investigation, or ran and stopped before writing; if it stopped, its own stop
+  message says what blocks it" (sending the human to re-run a command that may have
+  already stopped, with no hint, helps nobody — phase 9, R7; the hedged wording is the
+  gate run's own correction: the files genuinely cannot tell the two apart). **Then skip Steps 1 and 2's option questions and still ask the
   once-per-run fields and Step 2's closing missed-cause question**: a recommendation-less
   engagement is precisely the one whose wrong-thing-was-investigated signal must not be
   lost (phase 9, R7: the question sat after this stop and could never fire). Only
@@ -89,7 +90,8 @@ batch "write all"; every row is confirmed on its own.
 
 Then, once, after the last option's row:
 
-5. > "Beyond the options above: did the engagement conclude that the wrong thing was
+5. > "Beyond what was recommended (or would have been — no options exist when the
+   > recommendation is missing): did the engagement conclude that the wrong thing was
    > investigated — a cause outside the recommendation that should have been in it?
    > `/review`'s verdict or the client's own reaction may have named one. Give the finding
    > slug from `findings.json`, or blank."
