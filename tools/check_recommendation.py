@@ -76,7 +76,7 @@ ALLOWED_NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Add, 
 def _evaluate(expression: str):
     """Value of a plain arithmetic expression over numbers, or None if it is not one."""
     text = (expression.replace("×", "*").replace("÷", "/").replace("−", "-")
-            .replace(",", "").replace("₹", "").replace("Rs", ""))
+            .replace(",", "").replace("₹", "").replace("Rs", "").replace("$", ""))
     text = re.sub(r"[A-Za-z%_]+", " ", text)  # unit words
     text = re.sub(r"\s+", " ", text).strip()
     if not text or not re.fullmatch(r"[\d.\s+\-*/()]+", text):
@@ -118,11 +118,15 @@ class Recorded:
         self.values: list[float] = []      # every recorded figure
         self.ceilings: list[float] = []    # recoverable_at_most, rupees
         self.movements: list[float] = []   # from / to / delta of each movement
+        self.movements_points: list[float] = []  # same, scale-100 records only - what
+        #                                   prose may call "points of the baseline"
         self.deltas: list[float] = []      # movement deltas only
         self.num_from: list[float] = []    # movement numerator_from
         self.num_delta: list[float] = []   # movement numerator_delta
         self.den_from: list[float] = []    # movement denominator_from
         self.den_delta: list[float] = []   # movement denominator_delta
+        self.delta_pairs: list[tuple[float, float]] = []  # (num_delta, den_delta) per
+        #                                   cause, so a joint ratio is checked per cause
 
 
 def recorded_from(investigation: dict, scope_text: str) -> Recorded:
@@ -134,15 +138,21 @@ def recorded_from(investigation: dict, scope_text: str) -> Recorded:
             r.ceilings.append(float(rec["value"]))
         mov = inv.get("baseline_movement_at_most")
         if isinstance(mov, dict):
+            scale = mov.get("scale", 100)
             for k in ("from", "to", "delta"):
                 if isinstance(mov.get(k), (int, float)):
                     r.movements.append(float(mov[k]))
+                    if scale == 100:
+                        r.movements_points.append(float(mov[k]))
             if isinstance(mov.get("delta"), (int, float)):
                 r.deltas.append(float(mov["delta"]))
             for key, bucket in (("numerator_from", r.num_from), ("numerator_delta", r.num_delta),
                                 ("denominator_from", r.den_from), ("denominator_delta", r.den_delta)):
                 if isinstance(mov.get(key), (int, float)):
                     bucket.append(float(mov[key]))
+            if isinstance(mov.get("numerator_delta"), (int, float)) and \
+                    isinstance(mov.get("denominator_delta"), (int, float)):
+                r.delta_pairs.append((float(mov["numerator_delta"]), float(mov["denominator_delta"])))
     baseline = next((l for l in scope_text.splitlines() if l.startswith("baseline:")), "")
     for tok in _numbers_in(baseline):  # "19.7%" yes, the 26 in "FY26" no
         try:
@@ -173,8 +183,17 @@ def _is_recomputed_ratio(expression: str, r: Recorded) -> bool:
     left = [t.replace(",", "") for t in NUMBER.findall(text[:split])]
     right = [t.replace(",", "") for t in NUMBER.findall(text[split + 1:])]
     has = lambda toks, bucket: any(_matches_magnitude(t, bucket) for t in toks)  # noqa: E731
-    return (has(left, r.num_from) and has(left, r.num_delta)
-            and has(right, r.den_from) and has(right, r.den_delta))
+    if not (has(left, r.num_from) and has(right, r.den_from)):
+        return False
+    # Per cause: a numerator delta used on the left obliges that same cause's denominator
+    # delta on the right, unless that cause's denominator delta is zero (written as the
+    # plain d0, never "+ 0"). The tier-1 review showed a global zero-exception reopens
+    # the frozen-denominator bug across causes - one cause's zero must never excuse
+    # another cause's missing term.
+    used = [(dn, dd) for dn, dd in r.delta_pairs if has(left, [dn])]
+    if not used:
+        return False
+    return all(abs(dd) <= 0.011 or has(right, [dd]) for _, dd in used)
 
 
 def _sums_of_deltas(deltas: list[float]) -> list[float]:
@@ -195,10 +214,10 @@ def arithmetic_results(text: str, r: Recorded):
     figure; and the errors found.
     """
     recorded, ceilings, movements = r.values, r.ceilings, r.movements
-    results, ceiling_results, ratio_results, errors = [], [], [], []
+    results, ceiling_results, ratio_results, joint_results, errors = [], [], [], [], []
     m = ARITHMETIC_HEADING.search(text)
     if not m:
-        return results, ceiling_results, ratio_results, errors
+        return results, ceiling_results, ratio_results, joint_results, errors
     section = text[m.end():]
     nxt = re.search(r"^##\s+", section, re.M)
     if nxt:
@@ -237,16 +256,24 @@ def arithmetic_results(text: str, r: Recorded):
         # also lands here and is caught by the delta-sum rule in check(). A division that
         # is not rebuilt from both terms - the frozen-denominator bug - is plain arithmetic:
         # its result may appear as a figure, never as a movement.
-        if (is_ratio and _is_recomputed_ratio(lm.group(2), r)) or \
-                (not is_ratio and all(_matches_magnitude(t, movements + ratio_results) for t in term_tokens)):
+        if is_ratio and _is_recomputed_ratio(lm.group(2), r):
             ratio_results.append(lhs)
-    return results, ceiling_results, ratio_results, errors
+            joint_results.append(lhs)  # a true joint division, and nothing else, is one
+        elif not is_ratio and all(_matches_magnitude(t, movements + ratio_results) for t in term_tokens):
+            ratio_results.append(lhs)
+            # Jointness is inherited by exactly one form: `delta = to - from`, two terms,
+            # one of them a joint division's result. Anything looser launders - the
+            # tier-1 review built `sum + joint - joint` and the old any-term rule
+            # blessed it.
+            if len(term_tokens) == 2 and any(_matches_magnitude(t, joint_results) for t in term_tokens):
+                joint_results.append(lhs)
+    return results, ceiling_results, ratio_results, joint_results, errors
 
 
 def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     r = recorded_from(investigation, scope_text)
     recorded, ceilings, movements, deltas = r.values, r.ceilings, r.movements, r.deltas
-    results, ceiling_results, ratio_results, errors = arithmetic_results(text, r)
+    results, ceiling_results, ratio_results, joint_results, errors = arithmetic_results(text, r)
     allowed = recorded + results
     body = text
     m = ARITHMETIC_HEADING.search(text)
@@ -264,6 +291,10 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
 
     for cm in CEILING_LINE.finditer(body):
         line = cm.group(0).strip()
+        # The template allows "not derivable — <why>"; refusing it for carrying no
+        # figure made every honest unsized cause illegal (phase 9, R5's blocker).
+        if cm.group(1).strip().lower().startswith("not derivable"):
+            continue
         toks = [t.replace(",", "") for t in NUMBER.findall(cm.group(1))]
         if not toks:
             errors.append(f"ceiling line {line!r} carries no figure")
@@ -280,9 +311,14 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     # a share) is ordinary evidence; "pts", "points", and "% of revenue / of the
     # baseline / of contribution margin" are claims about the baseline.
     movement_grade = movements + ratio_results
+    # "Points of the baseline" is a scale-100 claim: a dollars-per-unit movement
+    # relabelled as points must not pass on numeric coincidence (tier-1 review of
+    # phase 10). Bare "pts" prose stays permissive by design - decomposition terms are
+    # points of a rate - and is checked against recorded + movement_grade below.
+    points_grade = r.movements_points + ratio_results
     for pm in BASELINE_POINTS.finditer(body):
         tok = (pm.group(1) or pm.group(2)).replace(",", "")
-        if not _matches_magnitude(tok, movement_grade):
+        if not _matches_magnitude(tok, points_grade):
             errors.append(f"{tok!r} is stated as points of the baseline ({pm.group(0).strip()!r}) but is not a "
                           "baseline_movement_at_most figure or a ratio rebuilt from both terms")
     for pm in BARE_POINTS.finditer(body):
@@ -333,6 +369,11 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     delta_sums = _sums_of_deltas(deltas)
     for mm in MOVEMENT_LINE.finditer(body):
         line = mm.group(0).strip()
+        # Same rule as ceilings: an honest "not derivable — <why>" is legal, figure-free
+        # (phase 9, R5: the template allowed it and this check refused it, so no legal
+        # document existed for a baseline whose movement cannot be stated).
+        if mm.group(1).strip().lower().startswith("not derivable"):
+            continue
         toks = [t.replace(",", "") for t in NUMBER.findall(mm.group(1))]
         # A figure is a token written like one - a decimal point, or its own pts/%
         # unit. Treating every digit on a "pts" line as a movement swept in period
@@ -343,7 +384,12 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
             errors.append(f"movement line {line!r} carries no figure")
             continue
         for t in figures:
-            if _matches_magnitude(t, delta_sums):
+            # The crime is adding INSTEAD of recomputing. When every cause shares an
+            # unchanged denominator, the joint recomputation legitimately equals the sum
+            # of the deltas (phase 10's end-state gate hit exactly this: a correct
+            # -15,265.95 refused because it coincided with the sum) - so a figure that
+            # also traces to a shown joint division is innocent; a bare sum stays banned.
+            if _matches_magnitude(t, delta_sums) and not _matches_magnitude(t, joint_results):
                 errors.append(f"movement {t!r} in {line!r} equals the sum of two or more causes' movement deltas - "
                               "movements are ratios and do not add; recompute the option jointly from numerator and denominator")
             elif not _matches_magnitude(t, movements + ratio_results):
@@ -353,6 +399,10 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    # A refused line can carry "→" or "₹"; a default Windows console (cp1252) crashes
+    # printing it and the refusal's reason is lost (phase 10's end-state gate).
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     if len(argv) != 4:
         print("usage: check_recommendation.py <recommendation.md> <investigation.json> <scope.md>")
         return 2

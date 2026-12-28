@@ -31,7 +31,8 @@ class AustinFixtureTests(unittest.TestCase):
     def test_raw_snapshot_is_untouched(self):
         raw = FIXTURE / "raw" / "austin_po_lines_2022plus_snapshot_2026-12-28.csv"
         digest = hashlib.sha256(raw.read_bytes()).hexdigest()
-        self.assertTrue(digest.startswith("0189cd72090a8832"),
+        # The git-canonical (LF) form; the download's CRLF form is recorded in README.md.
+        self.assertTrue(digest.startswith("8eff1db077bffc80"),
                         "the raw snapshot changed - it is immutable evidence (README.md records its digest)")
 
     def test_build_is_deterministic_and_matches_the_pins(self):

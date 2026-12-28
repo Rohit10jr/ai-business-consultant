@@ -95,6 +95,68 @@ class MovementTests(unittest.TestCase):
         text = "### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: 19.72% → 24.74% (+5.02 pts) [S · baseline_movement_at_most]\n"
         self.assertEqual(c.check(text, INV, SCOPE), [])
 
+    def test_a_joint_recomputation_that_coincides_with_the_sum_is_innocent(self):
+        # Phase 10's end-state gate: with an unchanged shared denominator, the correct
+        # joint delta EQUALS the sum of the single deltas; the ban is for adding instead
+        # of recomputing, so a figure that also traces to a shown joint division passes.
+        inv = {"investigations": {
+            "a": dict(cause(1000.0, -13148.06 * 1726, 0.0, 22385.39, 9237.32), claim_strength="established"),
+            "b": dict(cause(2000.0, -2117.89 * 1726, 0.0, 22385.39, 20267.50), claim_strength="established"),
+        }}
+        for slug in ("a", "b"):
+            m = inv["investigations"][slug]["baseline_movement_at_most"]
+            m["scale"] = 1
+            m["unit"] = "$ per unit"
+            m["numerator_from"] = 38637176.83
+            m["numerator_to"] = round(m["numerator_from"] + m["numerator_delta"], 2)
+            m["denominator_from"] = m["denominator_to"] = 1726.0
+        inv["overlaps"] = [{"a": "a", "b": "b", "shared_rows": 0, "shared_recoverable": 0,
+                            "basis": "disjoint money", "query": "scratch/x/overlap.py",
+                            "query_text": "import csv", "rows_in": 1, "rows_out": 0}]
+        text = ("### Option B — x\n- Acts on: `a`, `b`\n- Ceiling: $3,000.00 [Arithmetic]\n"
+                "- Movement: 22,385.39 → 7,119.44 (-15,265.95 $ per unit) [Arithmetic]\n\n"
+                "## Arithmetic\n\n- 3,000.00 = 1,000.00 + 2,000.00\n"
+                "- 7,119.44 = (38,637,176.83 - 22,693,551.56 - 3,655,478.14) / 1,726\n"
+                "- -15,265.95 = 7,119.44 - 22,385.39\n")
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+        # A bare sum of the recorded deltas with no joint division behind it stays banned
+        # (the recorded deltas are -13,148.07 and -2,117.89; their sum is -15,265.96).
+        text = ("### Option B — x\n- Ceiling: $3,000.00 [Arithmetic]\n"
+                "- Movement: -15,265.96 $ per unit [stated]\n\n"
+                "## Arithmetic\n\n- 3,000.00 = 1,000.00 + 2,000.00\n")
+        errors = c.check(text, inv, SCOPE)
+        self.assertTrue(any("do not add" in e for e in errors), errors)
+
+    def test_one_causes_zero_delta_never_excuses_anothers_missing_term(self):
+        # Tier-1 review of phase 10: a global zero-delta exception let a frozen-
+        # denominator ratio for the supplier cause borrow meta's zero denominator delta.
+        text = ("### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: +7.09 pts [Arithmetic]\n\n"
+                "## Arithmetic\n\n- 7.09 = 100 × (124,540.03 + 46,121.67) / 631,425.85 − 19.72\n")
+        errors = c.check(text, INV, SCOPE)
+        self.assertTrue(errors, "the supplier cause's denominator delta is 58,370 and must appear")
+
+    def test_a_bare_sum_cannot_launder_through_a_cancelling_joint_term(self):
+        # Tier-1 review of phase 10: `sum + joint - joint` made the forbidden bare sum
+        # inherit jointness under the old any-term rule.
+        text = ("### Option B — x\n- Ceiling: ₹59,658.78 [Arithmetic]\n"
+                "- Movement: +7.17 pts [Arithmetic]\n\n## Arithmetic\n\n"
+                "- 59,658.78 = 46,121.67 + 13,537.11\n"
+                "- 26.70 = 100 × (124,540.03 + 46,121.67 + 13,537.11) / (631,425.85 + 58,370.00)\n"
+                "- 7.17 = 5.02 + 2.15 + 26.70 - 26.70\n")
+        errors = c.check(text, INV, SCOPE)
+        self.assertTrue(any("do not add" in e for e in errors), errors)
+
+    def test_a_per_unit_movement_cannot_be_relabelled_as_points(self):
+        # Tier-1 review of phase 10: a scale-1 "$ per unit" value claimed as "points of
+        # the baseline" passed on numeric coincidence.
+        inv = {"investigations": {"cut": dict(cause(1000.00, -2148.00, 0.0, 19.72, 19.38),
+                                              claim_strength="established")}}
+        m = inv["investigations"]["cut"]["baseline_movement_at_most"]
+        m["scale"] = 1
+        m["unit"] = "$ per unit"
+        errors = c.check("The fix is worth 0.34 pts of the baseline.", inv, SCOPE)
+        self.assertTrue(any("stated as points of the baseline" in e for e in errors), errors)
+
     def test_sum_of_two_movements_is_rejected(self):
         # 5.02 + 2.15 = 7.17: the second-order bug TASK.md names.
         text = ("### Option B — x\n- Ceiling: ₹59,658.78 [Arithmetic]\n- Movement: +7.17 pts [Arithmetic]\n\n"
@@ -201,6 +263,35 @@ class MovementTests(unittest.TestCase):
         # treated as a movement figure, so "Q1 FY26" was read as the movements 1 and 26.
         text = "### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: Q1 FY26 19.72% → 24.74% (+5.02 pts)\n"
         self.assertEqual(c.check(text, INV, SCOPE), [])
+
+    def test_not_derivable_lines_are_legal_without_figures(self):
+        # Phase 9, R5's blocker: the template allows "not derivable — <why>" on Movement
+        # and Ceiling lines, and this checker refused every such line for carrying no
+        # figure — so no legal document existed for an honestly underivable movement.
+        text = ("### Option A — x\n- Acts on: `supplier-b`\n"
+                "- Ceiling: not derivable — the cause lowers the metric; there is no excess cost to recover\n"
+                "- Movement: not derivable — the baseline is dollars per unit and the record carries no movement\n")
+        inv = {"investigations": {"supplier-b": dict(cause(46121.67, 46121.67, 58370.00, 19.72, 24.74),
+                                                     claim_strength="established")}}
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+        # A figure-free movement line that is NOT the not-derivable form still fails.
+        text = "### Option A — x\n- Movement: to be confirmed\n"
+        errors = c.check(text, inv, SCOPE)
+        self.assertTrue(any("carries no figure" in e for e in errors), errors)
+
+    def test_dollar_figures_are_first_class(self):
+        # Phase 9 tier-1 review: "$9,999,999" in prose passed (the currency alternates
+        # knew only ₹ and Rs), and "-$464.29" read positive (sign outside the pattern).
+        inv = {"investigations": {"cut": dict(cause(1000.00, -2148.00, 0.0, 19.72, 19.38),
+                                              claim_strength="established")}}
+        errors = c.check("The prize is $9,999,999 according to nobody.", inv, SCOPE)
+        self.assertTrue(any("9999999" in e for e in errors), errors)
+        # A recorded negative, quoted with the sign before the mark, grounds itself...
+        inv["investigations"]["cut"]["evidence"] = [{"value": -464.29}]
+        self.assertEqual(c.check("The per-order effect is -$464.29 this quarter.", inv, SCOPE), [])
+        # ...and cannot be quoted as its own reversal.
+        errors = c.check("The per-order effect is +$464.29 this quarter.", inv, SCOPE)
+        self.assertTrue(any("464.29" in e for e in errors), errors)
 
     def test_an_unsupported_cause_cannot_be_an_option(self):
         # Found by this phase's /synthesize gate run: the prose rule had no mechanical

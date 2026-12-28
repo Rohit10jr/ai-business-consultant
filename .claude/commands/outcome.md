@@ -20,11 +20,22 @@ Follow these steps **in order**. Do not run `/setup` or any other command from h
 `$ARGUMENTS` is the client slug, e.g. `/outcome acme`.
 
 - Empty: say "Usage: `/outcome <client>`" and stop.
-- `engagements/<client>/recommendation.md` must exist — there is nothing to record an
-  outcome against otherwise. If it is missing, say "run `/synthesize <client>` first" and
-  stop. `engagements/<client>/investigation.json` and `findings.json` must exist; read them
+- `engagements/<client>/investigation.json` and `findings.json` must exist; read them
   for each option's slugs, `claim_strength` and `branch`. `scope.md` is read for the
   question and the baseline.
+- If `engagements/<client>/recommendation.md` is missing, there are no option rows to
+  record — but the engagement may still have a triage error worth remembering. Say which
+  of the two states this is: "`/synthesize <client>` has not been run" when
+  `investigation.json` has no investigated entries, or — when entries exist, which the
+  files cannot distinguish further — "`/synthesize <client>` has either not been run since
+  this investigation, or ran and stopped before writing; if it stopped, its own stop
+  message says what blocks it" (sending the human to re-run a command that may have
+  already stopped, with no hint, helps nobody — phase 9, R7; the hedged wording is the
+  gate run's own correction: the files genuinely cannot tell the two apart). **Then skip Steps 1 and 2's option questions and still ask the
+  once-per-run fields and Step 2's closing missed-cause question**: a recommendation-less
+  engagement is precisely the one whose wrong-thing-was-investigated signal must not be
+  lost (phase 9, R7: the question sat after this stop and could never fire). Only
+  `missed` rows may be written in this state.
 - Read `practice/frameworks.md` for the **finding-type taxonomy** — the list under
   "Finding types". Every row you write uses one of those types verbatim. If the section is
   missing, say so and stop; do not invent a taxonomy here.
@@ -79,7 +90,8 @@ batch "write all"; every row is confirmed on its own.
 
 Then, once, after the last option's row:
 
-5. > "Beyond the options above: did the engagement conclude that the wrong thing was
+5. > "Beyond what was recommended (or would have been — no options exist when the
+   > recommendation is missing): did the engagement conclude that the wrong thing was
    > investigated — a cause outside the recommendation that should have been in it?
    > `/review`'s verdict or the client's own reaction may have named one. Give the finding
    > slug from `findings.json`, or blank."
@@ -136,7 +148,10 @@ Print the rows written this run. Then:
 > frameworks` reads the tracker and proposes calibration changes for you to confirm; then
 > `/rank <client> --all` will order differently. Run them when ready."
 
-When a `missed` row was written, the promise holds through the calibration: the rule in
+When no rows were written at all, say so and promise nothing — the hand-off above is for
+runs that recorded something (a gate run printed it with 0 outcomes, which read as a
+promise nothing supported). When a `missed` row was written, the promise holds through
+the calibration: the rule in
 `practice/frameworks.md` counts a missed cause with `accepted` for the missed type — the
 practice under-ranked it — so `/setup` will propose a changed adjustment. (This hand-off
 once over-promised in the other direction, when `missed` carried no weight yet; the rule

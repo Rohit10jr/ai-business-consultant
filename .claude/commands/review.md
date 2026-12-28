@@ -76,6 +76,22 @@ Two runs writing `qNN` files into one folder collide, and a reviewer must never 
 to open an earlier review's queries (caught by this phase's own gate run, which found an
 earlier run's q00–q15 already there).
 
+**The size rule.** The case goes to the reviewer verbatim or not at all — a condensed
+paste is a transcription the reviewer cannot distrust (phase 9: a ~140,000-character
+investigation was hand-condensed, risk acknowledged). Up to ~50,000 characters after the
+`query_text` elision, paste it into the prompt as section 3 says. Beyond that, write the
+elided record **byte-complete** to `<run-folder>/investigation_under_review.json`, put its
+sha256 in the prompt, and amend the reviewer's whitelist to include exactly that one file
+— it is the same content by construction, and the digest in both contexts is the proof.
+The prohibition on opening `engagements/<client>/investigation.json` itself stands
+unchanged: the reviewer reads the copy this dispatch froze, never the live file. On the
+frozen path, amend the prompt to match reality — its section 3 says "pasted below", which
+is then untrue, and its do-not-open list bans `scratch/`, which must read "scratch/
+outside <run-folder>" since the reviewer's own queries live there (a gate run had to make
+both amendments itself). The same size rule covers `recommendation.md`: past the limit it
+goes as `<run-folder>/recommendation_under_review.md` with its sha256 stated, never
+retyped.
+
 Use the **Agent tool** to spawn exactly one `general-purpose` reviewer — **never a fork**,
 which would inherit the reasoning that built the case and defeat the whole step. It gets a
 fresh
@@ -112,7 +128,9 @@ out_of_scope: <verbatim>
 
 ## 3. The investigation under review
 <investigation.json, verbatim, with each figure's query_text replaced by
-"<script <name>, <n> bytes, elided — re-derive it yourself, do not trust it>">
+"<script <name>, <n> bytes, elided — re-derive it yourself, do not trust it>" — or, when
+even the elided form exceeds ~50,000 characters, the single line "read it, byte-complete,
+at <run-folder>/investigation_under_review.json (sha256 <digest>)" per Step 2's size rule>
 
 ## 4. The recommendation under review (if any)
 <recommendation.md, verbatim — or "none: the investigation is reviewed on its own">

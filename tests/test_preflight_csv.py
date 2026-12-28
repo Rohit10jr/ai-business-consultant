@@ -47,6 +47,20 @@ class OrdersExportTests(unittest.TestCase):
         # Not returned -> no reason. Most lines.
         self.assertGreater(blanks["return_reason"], 4000)
 
+    def test_iso_timestamps_are_a_date_format(self):
+        # Phase 9, R2: a real export's award_date carried "2026-11-30T00:00:00.000";
+        # no class matched, so the date column vanished from the report entirely.
+        awards = REPO_ROOT / "fixtures" / "austin-po" / "corpus" / "purchasing" / "po_lines_export.csv"
+        if not awards.exists():  # derived on demand; build it rather than skip silently
+            subprocess.run([sys.executable, str(REPO_ROOT / "fixtures" / "austin-po" / "build.py")],
+                           check=True, capture_output=True)
+        report = preflight_csv.preflight(awards)
+        formats = report["date_columns"]["award_date"]
+        self.assertIn("iso timestamp YYYY-MM-DDThh:mm:ss", formats)
+        # 57,804 raw lines minus the corpus's 8 exact duplicates: the formats are
+        # counted on de-duplicated rows.
+        self.assertEqual(sum(formats.values()), 57796)
+
     def test_render_names_the_mixed_format(self):
         text = preflight_csv.render(self.report)
         self.assertIn("rows raw: 5476", text)

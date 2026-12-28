@@ -158,11 +158,15 @@ class DiscoverTests(unittest.TestCase):
         # Phase 6 fix 1 lives in investigate.md; rupees over a frozen denominator is not
         # a movement of the baseline.
         text = read("investigate.md")
-        self.assertIn("**`recoverable_at_most` — rupees only.**", text)
+        self.assertIn("**`recoverable_at_most` — money only, in the client's own currency.**", text)
         self.assertIn("**`baseline_movement_at_most` — the baseline recomputed with the fix applied.**", text)
         self.assertRegex(text, r"a query \*\*whose printed output shows\s+both the numerator and the denominator before and after\*\*")
         self.assertIn("`denominator_unchanged_because`", text)
-        self.assertIn("**Rupees are rupees; points are a recomputed ratio.**", text)
+        # Phase 9/10: the movement carries the baseline's own scale - 100 for points,
+        # 1 for a per-unit baseline - and currency derives from the data, never the file.
+        self.assertRegex(text, r"\*\*`scale`\*\* \(100 or 1")
+        self.assertIn('"scale": 100,', text)
+        self.assertIn("**Money is money; a movement is a recomputed ratio at the baseline's own scale.**", text)
         # The worked example teaches the two-term recomputation on an invented client.
         # Phase 7, Finding 2: it used to work Acme's own Supplier B cause by name, so
         # every run of that slug was handed its expected result in required reading.
@@ -264,6 +268,14 @@ class RankTests(unittest.TestCase):
         # Finding 19: the rounding rule is named, not left to the runner.
         self.assertRegex(self.text, r"Round to an integer, \*\*half\s+away from zero\*\*")
 
+    def test_impact_bands_cover_non_points_baselines_and_signed_effects(self):
+        # Phase 9, R3 findings 1-3: the bands assumed points; offsetting effects had no
+        # rule; scope areas capped below the cut went unsaid.
+        self.assertIn("**When the baseline is not points**", self.text)
+        self.assertIn("**Impact is unsigned, and direction is flagged.**", self.text)
+        self.assertIn("`offsetting`", self.text)
+        self.assertRegex(self.text, r"If `scope.md`'s `done_when` names an area that none of the likely picks covers")
+
     def test_band_crossings_against_the_stored_run_are_reported(self):
         # Phase 7, Finding 16: the within-run line was correct and silent about the
         # crossing the calibration-table change itself caused.
@@ -321,8 +333,17 @@ class OutcomeTests(unittest.TestCase):
         # The hand-off once promised reordering missed rows could not deliver, then the
         # owner gave missed a weight; the sentence now points at the rule file as the
         # authority instead of hard-coding either state.
-        self.assertRegex(self.text, r"When a `missed` row was written, the promise holds through the calibration")
+        self.assertRegex(self.text, r"When a `missed` row was written, the promise holds through\s+the calibration")
+        self.assertRegex(self.text, r"When no rows were written at all, say so and promise nothing")
         self.assertRegex(self.text, r"the rule\s+file is the authority on what it counts as, not this sentence")
+
+    def test_a_missing_recommendation_names_its_case_and_misses_are_still_recordable(self):
+        # Phase 9, R7: one refusal message for two states, and the missed-cause question
+        # sat unreachable behind it.
+        self.assertRegex(self.text, r"`/synthesize <client>` has not been run")
+        self.assertRegex(self.text, r"ran and\s+stopped before writing")
+        self.assertRegex(self.text, r"still ask the\s+once-per-run fields and Step 2's closing missed-cause question")
+        self.assertRegex(self.text, r"Only\s+`missed` rows may be written in this state")
 
     def test_a_triage_error_can_reach_the_tracker(self):
         # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
@@ -370,6 +391,11 @@ class InvestigateTests(unittest.TestCase):
         # Phase 7, Finding 5: two runs decomposed the same metric over different
         # aggregates and reported magnitudes 1.7x apart.
         self.assertIn("**The decomposition names its base, and the base is the finding's own.**", self.text)
+
+    def test_ceilings_never_exceed_actual_overpayment_and_preloads_are_labelled(self):
+        # Phase 9, R4 findings 2-3.
+        self.assertIn("**And it never exceeds what was actually paid above the baseline rate**", self.text)
+        self.assertRegex(self.text, r"confirmation test, not a prediction")
 
     def test_preregistration_is_independent_and_thresholds_are_derived(self):
         # Phase 7, Findings 4 and 26: the runner read the prior entry's thresholds and
@@ -471,8 +497,8 @@ class SynthesizeTests(unittest.TestCase):
         self.assertIn("## Arithmetic", self.text)
 
     def test_ceilings_and_strengths_bound_the_recommendation(self):
-        self.assertIn("**`recoverable_at_most` is a ceiling in rupees, and the only size a cause has.**", self.text)
-        self.assertIn("**No ceiling exceeds its investigation ceiling, and ceilings are rupees.**", self.text)
+        self.assertIn("**`recoverable_at_most` is a ceiling in money — the baseline's currency — and the only size a cause has.**", self.text)
+        self.assertIn("**No ceiling exceeds its investigation ceiling, and ceilings are money in the baseline's currency.**", self.text)
         self.assertIn("A\n   finding's magnitude is in the investigation too, and it is not a ceiling.", self.text)
         self.assertIn("**No cause is recommended on beyond its strength.**", self.text)
         self.assertIn("**Costs are not invented.**", self.text)
@@ -481,10 +507,13 @@ class SynthesizeTests(unittest.TestCase):
     def test_ceilings_are_rupees_and_movements_are_never_added(self):
         # Phase 6 fix 1, second-order: two movements are ratios against a denominator each
         # fix also moves, so an option recomputes jointly rather than adding.
-        self.assertIn("**`recoverable_at_most` is a ceiling in rupees, and the only size a cause has.**", self.text)
-        self.assertIn("**`baseline_movement_at_most` is the only figure that may be stated in points of the\n  baseline.**", self.text)
+        self.assertIn("**`recoverable_at_most` is a ceiling in money — the baseline's currency — and the only size a cause has.**", self.text)
+        self.assertRegex(self.text, r"\*\*`baseline_movement_at_most` is the only figure that may be stated in the baseline's\s+movement unit\*\*")
         self.assertIn("**recomputed jointly, never added**", self.text)
-        self.assertIn("`to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`", self.text)
+        # Phase 10: the joint formula carries the movement records' own scale, so a
+        # per-unit baseline is as legal as a percentage one.
+        self.assertIn("`to = scale × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`", self.text)
+        self.assertRegex(self.text, r"in the baseline's own movement\s+unit")
         self.assertIn("Two movement figures are never added", self.text)
         # Phase 7, Findings 21/28/29: the combine gate is shared rupees, not shared rows;
         # a single-cause sizing quotes one cause's ceiling and movement together; and an
@@ -494,8 +523,18 @@ class SynthesizeTests(unittest.TestCase):
         self.assertRegex(self.text, r"quoting that same cause's ceiling and movement together")
         self.assertIn("**The ladder must explain itself.**", self.text)
         self.assertIn("2b. **Movements are recomputed, never added.**", self.text)
-        self.assertIn("- Movement: <from>% → <to>% (<delta> pts)", self.text)
-        self.assertIn("rupees, never points", self.text)
+        self.assertIn("- Movement: <from> → <to> (<delta> <movement unit>)", self.text)
+        self.assertIn("money in the baseline's currency, never points", self.text)
+        # Phase 9, R5's blocker: the template allows "not derivable — <why>" and the
+        # checker now accepts exactly that form on Ceiling and Movement lines.
+        self.assertIn('the checker accepts the not-derivable form', self.text)
+
+    def test_ceiling_semantics_after_the_real_corpus(self):
+        # Phase 9, R5 frictions 5-7: ceiling-ordering buried the cause that explained the
+        # whole question; a zero or not-derivable ceiling needed a stated place.
+        self.assertRegex(self.text, r"ordered by effect on the baseline")
+        self.assertRegex(self.text, r"never\s+by ceiling alone")
+        self.assertRegex(self.text, r"honestly zero \(a measurement fix: large effect on the metric, no\s+cash\), contributes no term")
 
     def test_options_trade_different_things_and_include_do_less(self):
         self.assertIn("Two or three options", self.text)
@@ -527,6 +566,14 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("Run tools/preflight_csv.py on every CSV before its first query", self.text)
         self.assertIn("<run-folder>/qNN_<name>.py", self.text)
         self.assertIn("`<run-folder>/verify_<n>.py`", self.text)
+
+    def test_the_size_rule_keeps_the_case_verbatim(self):
+        # Phase 9, R6: a 140k-character investigation was hand-condensed into the
+        # reviewer's prompt; verbatim-or-frozen-copy is now the rule.
+        self.assertIn("**The size rule.**", self.text)
+        self.assertIn("investigation_under_review.json", self.text)
+        self.assertRegex(self.text, r"a condensed\s+paste is a transcription the reviewer cannot distrust")
+        self.assertRegex(self.text, r"reads the copy this dispatch froze, never the live file")
 
     def test_staleness_liveness_and_summary_arithmetic(self):
         # Phase 7, Findings 9, 10 and 31: the review never asked whether the document

@@ -132,6 +132,21 @@ The last row is the rule that matters. Do not estimate a magnitude the finding d
 contain. A finding that "looks big" without a figure tying it to the baseline scores 10,
 and the flag tells the human why.
 
+**When the baseline is not points** — a per-unit cost, an absolute ratio — the bands read
+as share of the gap the scope names, with the whole table mapped, not just its top row:
+≥ 20% of the gap → 85–100; 10–20% → 60–84; 3.3–10% → 35–59; < 3.3% → 10–34 (the same
+ratios as the points table: 3, 1.5 and 0.5 points against the ≥3-points top row). Within
+a band, the score scales linearly with the share; in the top band, 100 means the whole
+gap, so 85 + 15 × (share − 20%) ÷ 80%. The scoring prompt states this mapping
+verbatim so parallel scorers cannot convert differently and move the cut — a phase-9 run
+improvised the top row and had to flag that its picks depended on the improvisation, and
+the tier-1 review showed the lower boundaries were still each scorer's own.
+
+**Impact is unsigned, and direction is flagged.** A finding that moves the baseline the
+client's way — an offsetting mix, a cost that fell — scores on its absolute size: triage
+ranks what deserves attention, not what hurts. It carries the flag `offsetting` so the
+human reading the table sees the direction before spending a pick on it.
+
 ### Confidence (0–100)
 
 How far the finding's own evidence trail supports the number as stated.
@@ -170,7 +185,7 @@ Each agent returns a JSON array, one object per finding:
   "confidence": 0, "confidence_basis": "<which evidence row applied>",
   "fixability": 0, "fixability_band": "easy | medium | hard | political",
   "finding_type": "<one entry from the Finding types list, verbatim>",
-  "flags": ["unquantified", "mix-confounded", "bundle-unchecked"],
+  "flags": ["unquantified", "mix-confounded", "bundle-unchecked", "offsetting"],
   "rationale": ["1–3 bullets, each citing a figure label from the finding"]
 }
 ```
@@ -254,6 +269,11 @@ Sanity check before presenting — say the result of each, in one line:
   — if the client already knows the top three, say so; that is a result about the corpus,
   not a reason to reorder.
 - No vetoed finding appears in the ranked list.
+- If `scope.md`'s `done_when` names an area that none of the likely picks covers (the
+  baseline-anchored impact bands structurally cap some scope areas below the cut — a
+  card-programme finding cannot outrank a per-transformer baseline's own causes), say so
+  in one line under the ask, so the human can spend a pick on coverage knowingly
+  (phase 9, R3).
 
 ## Step 4: Annotate `findings.json` — additively
 

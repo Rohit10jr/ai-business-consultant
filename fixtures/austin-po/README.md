@@ -23,7 +23,13 @@ point of phase 9.
   NOT reproduce this file. The committed snapshot is the source of truth.
 - **Integrity at download**: 57,804 rows, 21 columns; per-year line counts and spend match
   the server's own aggregates (2022: 10,608 / $271,098,546.85 … 2026: 12,984 /
-  $327,750,795.85); sha256 of the snapshot begins `0189cd72090a8832`.
+  $327,750,795.85).
+- **Canonical bytes**: the download arrived with CRLF line endings (sha256 began
+  `0189cd72090a8832`) and was staged one commit before this directory's `.gitattributes`
+  existed, so git normalised the blob to LF — the committed, checked-out form, stable
+  everywhere under the `-text` rule, has sha256 beginning `8eff1db077bffc80` and is
+  byte-identical to `build.py`'s pinned export (same rows, same figures; line endings are
+  the only thing normalisation touched; caught by the pin test in phase 10's first hour).
 
 ## The mess is the point
 

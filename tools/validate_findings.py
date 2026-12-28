@@ -208,9 +208,15 @@ BASELINE_POINTS_UNIT = re.compile(
 
 def _printed(value: float, output: str) -> bool:
     """Does the query's printed output carry this number, with or without thousands
-    separators, at two decimals or as written?"""
+    separators, at two decimals or as written? An integer-valued term (a unit count on a
+    per-unit baseline) may print without decimals."""
     candidates = {f"{value:,.2f}", f"{value:.2f}", f"{value:,.1f}", f"{value:.1f}", f"{value:g}", str(value)}
-    return any(c in output for c in candidates)
+    if value == int(value):
+        candidates |= {f"{value:,.0f}", f"{value:.0f}"}
+    # Boundary-matched, not substring: "1" must not be "printed" by the 1 in "817", nor
+    # "1,726" by "41,726.50" (tier-1 review of phase 10). A comma continues a number only
+    # when a digit follows it - "...83, change" is prose punctuation, "41,726" is not.
+    return any(re.search(rf"(?<![\d.]){re.escape(c)}(?!\d|\.\d|,\d)", output) for c in candidates)
 
 
 def _pairs_covered(overlaps: list, slugs: list[str]) -> list[str]:
@@ -239,10 +245,14 @@ FIGURE_KEYS = {"query", "query_text", "rows_in", "rows_out"}
 # mark. Years, quarter labels and round thresholds quoted from the corpus are
 # left alone; the rule is aimed at the "4.1 pts" that arrived from nowhere.
 _CLAIM_NUMBER = re.compile(
-    r"(?<![\w.,])(?:₹|Rs\.?\s?)?(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+\.\d+|-?\d+)(?=\s?(?:%|pts?\b|points?\b|rupees\b|₹))"
-    r"|(?<![\w.,])(?:₹|Rs\.?\s?)(-?\d[\d,]*(?:\.\d+)?)"
-    r"|(?<![\w.,])(-?\d{1,3}(?:,\d{3})+\.\d+|-?\d+\.\d+)(?![\w.])"
+    r"(?<![\w.,])(?:₹|Rs\.?\s?|\$\s?)?([+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?|[+-]?\d+\.\d+|[+-]?\d+)(?=\s?(?:%|pts?\b|points?\b|rupees\b|dollars\b|₹))"
+    r"|(?<![\w.,])(?:₹|Rs\.?\s?|\$\s?|USD\s)([+-]?\d[\d,]*(?:\.\d+)?)"
+    r"|(?<![\w.,])([+-]?\d{1,3}(?:,\d{3})+\.\d+|[+-]?\d+\.\d+)(?![\w.])"
 )
+# A sign written before the currency mark ("-$464.29") sat outside every pattern, so the
+# figure parsed positive (phase 9 tier-1 review, checker blind spot). Normalising the
+# sign to after the mark lets one pattern see it.
+_SIGN_BEFORE_CURRENCY = re.compile(r"([+\-\u2212])\s*([₹$])")
 # The "," in the lookbehinds and the comma-grouped branch of the bare-decimal
 # alternative are one fix: a grouped figure without a currency mark used to match
 # from mid-number, so "46,014.76" was read as "014.76" and rejected as a figure
@@ -270,7 +280,8 @@ def _figure_errors(fw: str, fig: dict) -> list[str]:
 
 def _numbers_in(text: str) -> list[str]:
     found = []
-    for m in _CLAIM_NUMBER.finditer(str(text)):
+    normalised = _SIGN_BEFORE_CURRENCY.sub(r"\2\1", str(text)).replace("\u2212", "-")
+    for m in _CLAIM_NUMBER.finditer(normalised):
         token = next(g for g in m.groups() if g is not None)
         found.append(token.replace(",", ""))
     return found
@@ -285,7 +296,8 @@ def _recorded_values(inv: dict) -> list[float]:
         if isinstance(v, (int, float)):
             values.append(float(v))
         elif isinstance(v, str):
-            for tok in re.findall(r"-?\d[\d,]*(?:\.\d+)?", v):
+            normalised = _SIGN_BEFORE_CURRENCY.sub(r"\2\1", v).replace("\u2212", "-")
+            for tok in re.findall(r"-?\d[\d,]*(?:\.\d+)?", normalised):
                 try:
                     values.append(float(tok.replace(",", "")))
                 except ValueError:
@@ -316,6 +328,17 @@ def _recorded_values(inv: dict) -> list[float]:
         for k in MOVEMENT_NUMERIC_KEYS:
             add(mov.get(k))
     return values
+
+
+def _matches_claim(token: str, recorded: list[float]) -> bool:
+    """For prose (claim/mechanism) figures, the same split the checker uses: a token
+    carrying an explicit sign matches sign-aware; an unsigned token matches by magnitude,
+    because prose states direction in words ("lowered by $4,729.38" against a recorded
+    -4729.38). Before phase 10, $-prefixed figures were invisible to the scan entirely."""
+    tok = token.replace("\u2212", "-")
+    if tok.startswith(("+", "-")):
+        return _matches_recorded(tok.lstrip("+"), recorded)
+    return _matches_recorded(tok, [abs(v) for v in recorded])
 
 
 def _matches_recorded(token: str, recorded: list[float]) -> bool:
@@ -554,14 +577,24 @@ def validate_investigation(data: dict) -> list[str]:
                 if not all(isinstance(v, (int, float)) for v in nums.values()):
                     errors.append(f"{mw}: every term must be a number")
                 else:
+                    # The baseline's own scale: 100 for a ratio-in-percent baseline
+                    # (points), 1 for a per-unit or absolute-ratio baseline (phase 9:
+                    # a dollars-per-unit KPI had no legal movement because 100 was
+                    # hard-coded). Old records carry no scale key and mean 100.
+                    scale = mov.get("scale", 100)
                     n0, n1, d0, d1 = nums["numerator_from"], nums["numerator_to"], nums["denominator_from"], nums["denominator_to"]
-                    if abs((n1 - n0) - nums["numerator_delta"]) > 0.011 or abs((d1 - d0) - nums["denominator_delta"]) > 0.011:
+                    if scale not in (100, 1):
+                        errors.append(f"{mw}: scale must be exactly 100 (a percentage baseline) or 1 (a per-unit "
+                                      f"one), got {scale!r} - an arbitrary multiplier is a laundering lever, not a unit")
+                    elif abs((n1 - n0) - nums["numerator_delta"]) > 0.011 or abs((d1 - d0) - nums["denominator_delta"]) > 0.011:
                         errors.append(f"{mw}: numerator_delta or denominator_delta is not to - from")
                     if d0 == 0 or d1 == 0:
                         errors.append(f"{mw}: a denominator is zero")
-                    else:
-                        if abs(100 * n0 / d0 - nums["from"]) > RATIO_TOLERANCE or abs(100 * n1 / d1 - nums["to"]) > RATIO_TOLERANCE:
-                            errors.append(f"{mw}: from/to are not numerator ÷ denominator × 100 - the ratio was not recomputed")
+                    elif scale in (100, 1):
+                        # Two-decimal tolerance in the baseline's own displayed unit -
+                        # points for scale 100, currency-per-unit for scale 1.
+                        if abs(scale * n0 / d0 - nums["from"]) > RATIO_TOLERANCE or abs(scale * n1 / d1 - nums["to"]) > RATIO_TOLERANCE:
+                            errors.append(f"{mw}: from/to are not scale × numerator ÷ denominator - the ratio was not recomputed")
                         if abs((nums["to"] - nums["from"]) - nums["delta"]) > RATIO_TOLERANCE:
                             errors.append(f"{mw}: delta is not to - from")
                     if d1 == d0 and not str(mov.get("denominator_unchanged_because", "")).strip():
@@ -577,8 +610,14 @@ def validate_investigation(data: dict) -> list[str]:
                             if not _printed(float(val), output):
                                 errors.append(f"{mw}: {label} = {val} does not appear in query_output - the term was typed, not computed")
                 unit = str(mov.get("unit", "")).lower()
-                if not any(m in unit for m in ("pt", "point")):
-                    errors.append(f"{mw}: unit must be points of the baseline, got {mov.get('unit')!r}")
+                scale = mov.get("scale", 100)
+                if scale == 100 and not any(m in unit for m in ("pt", "point")):
+                    errors.append(f"{mw}: unit must be points of the baseline for a percentage baseline, got {mov.get('unit')!r}")
+                elif scale != 100 and any(m in unit for m in ("pt", "point")):
+                    errors.append(f"{mw}: unit claims points but scale is {scale!r} - a non-percentage baseline moves "
+                                  f"in its own unit, not points")
+                elif scale != 100 and not unit.strip():
+                    errors.append(f"{mw}: unit is empty - name the baseline's own unit (e.g. '$ per unit')")
         else:
             errors.append(f"{mw}: must be a movement object or a string")
 
@@ -586,7 +625,7 @@ def validate_investigation(data: dict) -> list[str]:
         recorded = _recorded_values(inv)
         for label in ("claim", "mechanism"):
             for tok in _numbers_in(inv.get(label, "")):
-                if not _matches_recorded(tok, recorded):
+                if not _matches_claim(tok, recorded):
                     errors.append(f"{where}: {label} contains {tok!r}, which matches no recorded figure in this entry - a number from nowhere")
 
     # --- overlap between causes: /synthesize may combine two causes only if the rows

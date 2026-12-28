@@ -132,6 +132,13 @@ For each candidate:
 Interview claims are candidates too, tagged with who said them; the CFO's theory is tested
 the same way as yours.
 
+**Where `findings.json` already carries a candidate's answer** — a Step 1 re-derivation
+or a recorded figure settles the kill query before it runs — the pre-registration is a
+confirmation test, not a prediction, and `hypotheses.json` says so on that candidate. The
+derivation rule below still pins its threshold; what changes is only the honest label
+(phase 9, R4: most of a decomposition-shaped engagement's candidates arrive pre-answered,
+and calling them predictions overstated what pre-registration proved).
+
 **Thresholds are derived, not chosen.** Every `killed_if` figure carries a
 `threshold_from`: the recorded figure or corpus quantity it is computed from, with the
 arithmetic — "≤ the 2024 monthly maximum for the channel (<value>, from
@@ -295,30 +302,48 @@ the record is a number from nowhere.
 
 Two figures, named so they cannot be confused, and never the one dressed as the other.
 
-**`recoverable_at_most` — rupees only.** The size of the **established portion only** — the
+**`recoverable_at_most` — money only, in the client's own currency.** The size of the
+**established portion only** — the
 named cause's own rate effect, not the finding's whole magnitude — as a cost or contribution
 delta over the baseline's period, computed by a query like every other figure and recorded
-as a full figure: value, a **currency** unit, period, query, query text, row counts. This is
+as a full figure: value, a **currency** unit (₹, $, whatever the corpus pays in — the
+currency derives from the client's data, never from this file), period, query, query text,
+row counts. This is
 the figure that compares between causes and adds across them. It is never expressed in
-points of the baseline; a rupee delta divided by the baseline's frozen denominator is not a
+points of the baseline; a money delta divided by the baseline's frozen denominator is not a
 movement of the baseline, and the unit `pts` on this figure is a validator error.
+**And it never exceeds what was actually paid above the baseline rate**: for a price
+cause, "volume × rate delta" read literally can exceed the real overpayment when volumes
+shifted between the periods — compute both, record the smaller as the ceiling and the
+larger as evidence with one line saying why they differ (phase 9: the literal reading
+gave $4.0M where $3.66M was actually paid above 2022 prices, and the run had to improvise
+this rule).
 
-**`baseline_movement_at_most` — the baseline recomputed with the fix applied.** The
-baseline is a ratio: contribution ÷ net revenue for Acme, and something ÷ something for
-every client. Fixing a cause moves **both terms** — a return that stops happening restores
+**`baseline_movement_at_most` — the baseline recomputed with the fix applied.** Every
+baseline this command has met is a ratio — contribution ÷ net revenue for a margin,
+spend ÷ units for a per-unit cost — displayed at its own **scale**: 100 for a percentage
+(points), 1 for a per-unit rate (the baseline's own currency per unit). Fixing a cause
+moves **both terms** — a return that stops happening restores
 its revenue as well as its contribution; a courier saving moves only the numerator; a
-discount that stops leaking moves both. So the movement is not the rupee figure over the old
+dropped bulk-unit contract moves spend and units together. So the movement is never the
+money figure over the old
 denominator; it is the ratio recomputed with the numerator *and* the denominator as they
 would be with the fix applied. Record it as: `numerator_from`, `numerator_to`,
 `numerator_delta`, `denominator_from`, `denominator_to`, `denominator_delta`, `from`, `to`,
-`delta`, unit (points of the baseline), period, and a query **whose printed output shows
+`delta`, **`scale`** (100 or 1 — `from = scale × numerator_from ÷ denominator_from`, and
+the validator recomputes exactly that), unit (points of the baseline when scale is 100;
+the baseline's own unit, e.g. "$ per unit", when scale is 1 — `pts` on a non-percentage
+baseline is a validator error), period, and a query **whose printed output shows
 both the numerator and the denominator before and after** — the validator refuses a
 movement whose query records only one of them. If the denominator genuinely does not move,
 the record says so in `denominator_unchanged_because`, and the query still prints it twice.
-This is the **only** figure that may ever be stated as "pts of the baseline" or compared
-against the baseline. Where it cannot be computed, write the string
-`not derivable — <why, and what file would be needed>`; a cause with a rupee ceiling and no
-movement figure is honest, a cause quoting rupees ÷ frozen denominator as points is not.
+This is the **only** figure that may ever be stated in the baseline's movement unit or
+compared against the baseline. Where it genuinely cannot be computed, write the string
+`not derivable — <why, and what file would be needed>`; a cause with a money ceiling and no
+movement figure is honest, a cause quoting money ÷ frozen denominator as a movement is not.
+(Phase 9: a dollars-per-unit baseline had every movement forced to "not derivable" because
+scale was hard-coded at 100 — the scale field exists so the baseline's own unit, not this
+file's assumption, decides what a movement looks like.)
 
 The movement's record carries the query's **printed output verbatim** in `query_output`;
 the validator looks for all four terms in it, so a term that was typed into the JSON
@@ -438,7 +463,8 @@ shape:
         "numerator_from": 0, "numerator_to": 0, "numerator_delta": 0,
         "denominator_from": 0, "denominator_to": 0, "denominator_delta": 0,
         "denominator_unchanged_because": "<only when denominator_delta is 0: why the fix leaves it alone>",
-        "from": 0, "to": 0, "delta": 0, "unit": "pts of <the baseline metric>", "period": "<period>",
+        "from": 0, "to": 0, "delta": 0, "scale": 100,
+        "unit": "pts of <the baseline metric> (scale 100) | <currency> per <unit> (scale 1)", "period": "<period>",
         "query": "<path — its output prints numerator and denominator, before and after>",
         "query_text": "<verbatim>", "query_output": "<the query's printed output, verbatim — all four terms must appear in it>",
         "rows_in": 0, "rows_out": 0
@@ -551,10 +577,11 @@ Do not run it. Stop here.
    key. The same goes for `docs/`, `TASK.md`, `RUNBOOK.md` and progress files.
 7. **Investigate, do not recommend.** No options, no "should", no sequencing. `recoverable_at_most`
    is a ceiling on one cause, not advice.
-7b. **Rupees are rupees; points are a recomputed ratio.** `recoverable_at_most` carries a
-   currency unit and nothing else. The only figure in points of the baseline is
+7b. **Money is money; a movement is a recomputed ratio at the baseline's own scale.**
+   `recoverable_at_most` carries a
+   currency unit and nothing else. The only figure in the baseline's movement unit is
    `baseline_movement_at_most`, whose query prints numerator and denominator before and
-   after. Rupees ÷ the frozen denominator is not a movement and is not written anywhere.
+   after. Money ÷ the frozen denominator is not a movement and is not written anywhere.
 8. **One writer.** `engagements/<client>/investigation.json`, and nothing else under
    `engagements/`. `findings.json` is read, never written.
 9. **You contact nobody.** Questions for the client go under `open_questions`.

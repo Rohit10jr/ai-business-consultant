@@ -660,3 +660,38 @@ every non-ratio client), then ceiling semantics, triage on non-points baselines,
 checker's two blind spots, loop-closure completeness, and the cheap sweep. The quicklime
 and diesel stories sit ready for a second meridian engagement when the scope widens.
 
+---
+
+# Phase 10 — the units the client actually uses
+
+**What shipped.** The six phase-9 clusters, every one: the movement record carries the
+baseline's own `scale` (100 = points, 1 = per-unit; absent means 100, so nothing
+acme-shaped moved), currency derives from the data, "not derivable — <why>" is legal where
+the template always allowed it, ceilings know "large effect, no cash", triage bands read
+share-of-gap on non-points baselines with signed effects flagged, a triage error is
+recordable even when no recommendation exists, preflight reads ISO timestamps, and
+`/review` freezes a byte-complete copy past 50k characters instead of hand-condensing.
+Plus one defect the end-state gate itself found and this phase fixed: a joint
+recomputation whose delta coincides with the sum of its parts (an unchanged shared
+denominator makes them equal) is innocent when the division is shown.
+
+**The verdict the phase was asked for**: yes — a dollars-per-unit client now gets a
+recommendation. `engagements/meridian/recommendation.md` exists, checker-clean: correct
+the measure (the lump-sum substation units leave the average), take the like-for-like
+price rise to the renewals (up to $3,655,473.72, "up to" because the market share of the
+rise is not separable from the corpus), movements in the client's own dollars per unit.
+`/outcome` runs its full flow against it; the acme percentage document regenerates
+figure-for-figure, proving the old path unbroken.
+
+**Also in the record**: PR #16 — the owner's December decisions — turned out never merged;
+this phase's branch absorbed it (one merge commit), so one PR now supersedes #16, #17 and
+phase 10 together. The lesson is in memory and the progress file: a claimed merge is a
+checkable fact.
+
+**What the next runbook should cover.** The remaining roadmap is the owner's: phase 11
+(handover artifact — render the accepted option for the client) and phase 12 (practice
+view) are unstarted; a second meridian engagement (quicklime, diesel, the card programme)
+would exercise the widened scope question; and the small recorded nits (taxonomy lacks a
+`measurement` type; option-row ordering; the once-per-run fields on all-skip runs) make a
+half-day sweep when convenient.
+
