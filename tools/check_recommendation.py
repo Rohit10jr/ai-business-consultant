@@ -76,7 +76,7 @@ ALLOWED_NODES = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Add, 
 def _evaluate(expression: str):
     """Value of a plain arithmetic expression over numbers, or None if it is not one."""
     text = (expression.replace("×", "*").replace("÷", "/").replace("−", "-")
-            .replace(",", "").replace("₹", "").replace("Rs", ""))
+            .replace(",", "").replace("₹", "").replace("Rs", "").replace("$", ""))
     text = re.sub(r"[A-Za-z%_]+", " ", text)  # unit words
     text = re.sub(r"\s+", " ", text).strip()
     if not text or not re.fullmatch(r"[\d.\s+\-*/()]+", text):
@@ -264,6 +264,10 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
 
     for cm in CEILING_LINE.finditer(body):
         line = cm.group(0).strip()
+        # The template allows "not derivable — <why>"; refusing it for carrying no
+        # figure made every honest unsized cause illegal (phase 9, R5's blocker).
+        if cm.group(1).strip().lower().startswith("not derivable"):
+            continue
         toks = [t.replace(",", "") for t in NUMBER.findall(cm.group(1))]
         if not toks:
             errors.append(f"ceiling line {line!r} carries no figure")
@@ -333,6 +337,11 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     delta_sums = _sums_of_deltas(deltas)
     for mm in MOVEMENT_LINE.finditer(body):
         line = mm.group(0).strip()
+        # Same rule as ceilings: an honest "not derivable — <why>" is legal, figure-free
+        # (phase 9, R5: the template allowed it and this check refused it, so no legal
+        # document existed for a baseline whose movement cannot be stated).
+        if mm.group(1).strip().lower().startswith("not derivable"):
+            continue
         toks = [t.replace(",", "") for t in NUMBER.findall(mm.group(1))]
         # A figure is a token written like one - a decimal point, or its own pts/%
         # unit. Treating every digit on a "pts" line as a movement swept in period

@@ -202,6 +202,35 @@ class MovementTests(unittest.TestCase):
         text = "### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: Q1 FY26 19.72% → 24.74% (+5.02 pts)\n"
         self.assertEqual(c.check(text, INV, SCOPE), [])
 
+    def test_not_derivable_lines_are_legal_without_figures(self):
+        # Phase 9, R5's blocker: the template allows "not derivable — <why>" on Movement
+        # and Ceiling lines, and this checker refused every such line for carrying no
+        # figure — so no legal document existed for an honestly underivable movement.
+        text = ("### Option A — x\n- Acts on: `supplier-b`\n"
+                "- Ceiling: not derivable — the cause lowers the metric; there is no excess cost to recover\n"
+                "- Movement: not derivable — the baseline is dollars per unit and the record carries no movement\n")
+        inv = {"investigations": {"supplier-b": dict(cause(46121.67, 46121.67, 58370.00, 19.72, 24.74),
+                                                     claim_strength="established")}}
+        self.assertEqual(c.check(text, inv, SCOPE), [])
+        # A figure-free movement line that is NOT the not-derivable form still fails.
+        text = "### Option A — x\n- Movement: to be confirmed\n"
+        errors = c.check(text, inv, SCOPE)
+        self.assertTrue(any("carries no figure" in e for e in errors), errors)
+
+    def test_dollar_figures_are_first_class(self):
+        # Phase 9 tier-1 review: "$9,999,999" in prose passed (the currency alternates
+        # knew only ₹ and Rs), and "-$464.29" read positive (sign outside the pattern).
+        inv = {"investigations": {"cut": dict(cause(1000.00, -2148.00, 0.0, 19.72, 19.38),
+                                              claim_strength="established")}}
+        errors = c.check("The prize is $9,999,999 according to nobody.", inv, SCOPE)
+        self.assertTrue(any("9999999" in e for e in errors), errors)
+        # A recorded negative, quoted with the sign before the mark, grounds itself...
+        inv["investigations"]["cut"]["evidence"] = [{"value": -464.29}]
+        self.assertEqual(c.check("The per-order effect is -$464.29 this quarter.", inv, SCOPE), [])
+        # ...and cannot be quoted as its own reversal.
+        errors = c.check("The per-order effect is +$464.29 this quarter.", inv, SCOPE)
+        self.assertTrue(any("464.29" in e for e in errors), errors)
+
     def test_an_unsupported_cause_cannot_be_an_option(self):
         # Found by this phase's /synthesize gate run: the prose rule had no mechanical
         # teeth - the checker never read claim_strength, so an option built on an

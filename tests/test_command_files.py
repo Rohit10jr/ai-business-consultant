@@ -158,11 +158,15 @@ class DiscoverTests(unittest.TestCase):
         # Phase 6 fix 1 lives in investigate.md; rupees over a frozen denominator is not
         # a movement of the baseline.
         text = read("investigate.md")
-        self.assertIn("**`recoverable_at_most` — rupees only.**", text)
+        self.assertIn("**`recoverable_at_most` — money only, in the client's own currency.**", text)
         self.assertIn("**`baseline_movement_at_most` — the baseline recomputed with the fix applied.**", text)
         self.assertRegex(text, r"a query \*\*whose printed output shows\s+both the numerator and the denominator before and after\*\*")
         self.assertIn("`denominator_unchanged_because`", text)
-        self.assertIn("**Rupees are rupees; points are a recomputed ratio.**", text)
+        # Phase 9/10: the movement carries the baseline's own scale - 100 for points,
+        # 1 for a per-unit baseline - and currency derives from the data, never the file.
+        self.assertRegex(text, r"\*\*`scale`\*\* \(100 or 1")
+        self.assertIn('"scale": 100,', text)
+        self.assertIn("**Money is money; a movement is a recomputed ratio at the baseline's own scale.**", text)
         # The worked example teaches the two-term recomputation on an invented client.
         # Phase 7, Finding 2: it used to work Acme's own Supplier B cause by name, so
         # every run of that slug was handed its expected result in required reading.
@@ -466,8 +470,8 @@ class SynthesizeTests(unittest.TestCase):
         self.assertIn("## Arithmetic", self.text)
 
     def test_ceilings_and_strengths_bound_the_recommendation(self):
-        self.assertIn("**`recoverable_at_most` is a ceiling in rupees, and the only size a cause has.**", self.text)
-        self.assertIn("**No ceiling exceeds its investigation ceiling, and ceilings are rupees.**", self.text)
+        self.assertIn("**`recoverable_at_most` is a ceiling in money — the baseline's currency — and the only size a cause has.**", self.text)
+        self.assertIn("**No ceiling exceeds its investigation ceiling, and ceilings are money in the baseline's currency.**", self.text)
         self.assertIn("A\n   finding's magnitude is in the investigation too, and it is not a ceiling.", self.text)
         self.assertIn("**No cause is recommended on beyond its strength.**", self.text)
         self.assertIn("**Costs are not invented.**", self.text)
@@ -476,10 +480,13 @@ class SynthesizeTests(unittest.TestCase):
     def test_ceilings_are_rupees_and_movements_are_never_added(self):
         # Phase 6 fix 1, second-order: two movements are ratios against a denominator each
         # fix also moves, so an option recomputes jointly rather than adding.
-        self.assertIn("**`recoverable_at_most` is a ceiling in rupees, and the only size a cause has.**", self.text)
-        self.assertIn("**`baseline_movement_at_most` is the only figure that may be stated in points of the\n  baseline.**", self.text)
+        self.assertIn("**`recoverable_at_most` is a ceiling in money — the baseline's currency — and the only size a cause has.**", self.text)
+        self.assertRegex(self.text, r"\*\*`baseline_movement_at_most` is the only figure that may be stated in the baseline's\s+movement unit\*\*")
         self.assertIn("**recomputed jointly, never added**", self.text)
-        self.assertIn("`to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`", self.text)
+        # Phase 10: the joint formula carries the movement records' own scale, so a
+        # per-unit baseline is as legal as a percentage one.
+        self.assertIn("`to = scale × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`", self.text)
+        self.assertRegex(self.text, r"in the baseline's own movement\s+unit")
         self.assertIn("Two movement figures are never added", self.text)
         # Phase 7, Findings 21/28/29: the combine gate is shared rupees, not shared rows;
         # a single-cause sizing quotes one cause's ceiling and movement together; and an
@@ -489,8 +496,11 @@ class SynthesizeTests(unittest.TestCase):
         self.assertRegex(self.text, r"quoting that same cause's ceiling and movement together")
         self.assertIn("**The ladder must explain itself.**", self.text)
         self.assertIn("2b. **Movements are recomputed, never added.**", self.text)
-        self.assertIn("- Movement: <from>% → <to>% (<delta> pts)", self.text)
-        self.assertIn("rupees, never points", self.text)
+        self.assertIn("- Movement: <from> → <to> (<delta> <movement unit>)", self.text)
+        self.assertIn("money in the baseline's currency, never points", self.text)
+        # Phase 9, R5's blocker: the template allows "not derivable — <why>" and the
+        # checker now accepts exactly that form on Ceiling and Movement lines.
+        self.assertIn('the checker accepts the not-derivable form', self.text)
 
     def test_options_trade_different_things_and_include_do_less(self):
         self.assertIn("Two or three options", self.text)

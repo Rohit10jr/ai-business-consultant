@@ -65,12 +65,12 @@ Rules for reading it:
   recommended on. A `partial` cause is recommended on only with its open alternative named
   in the same sentence and its ceiling written as "up to". An `unsupported` cause is not
   recommended on at all; it goes in "what we looked at and could not establish".
-- **`recoverable_at_most` is a ceiling in rupees, and the only size a cause has.** Not the
+- **`recoverable_at_most` is a ceiling in money — the baseline's currency — and the only size a cause has.** Not the
   finding's magnitude, not `/rank`'s impact score, not the whole gap. If it reads `not
   derivable`, the cause is unsized and the document says so in words — it is never sized by
   analogy.
-- **`baseline_movement_at_most` is the only figure that may be stated in points of the
-  baseline.** It is the ratio recomputed with the fix applied — numerator and denominator
+- **`baseline_movement_at_most` is the only figure that may be stated in the baseline's
+  movement unit** — points at scale 100, the baseline's own unit at scale 1. It is the ratio recomputed with the fix applied — numerator and denominator
   both moved — not the rupee ceiling divided by the baseline's old denominator. A cause
   with rupees and `not derivable` for the movement is quoted in rupees, and the document
   says its effect on the baseline is not derivable. Rupees ÷ frozen denominator is written
@@ -89,11 +89,17 @@ document may use.
 Two or three options. Each option is a **set of causes to act on**, not a slogan:
 
 - **`addresses`** — the slugs it acts on, and for each the `recoverable_at_most` it draws on
-- **`ceiling`** — the sum of those ceilings **in rupees**, written out as arithmetic in the
-  `## Arithmetic` section: `ceiling = a + b`, each term a recorded figure. Rupees add. A
+- **`ceiling`** — the sum of those ceilings **in money, in the baseline's own currency**
+  (₹, $ — whatever the investigation recorded; never this file's choice), written out as
+  arithmetic in the
+  `## Arithmetic` section: `ceiling = a + b`, each term a recorded figure. Money adds. A
   `partial` cause's term is marked "up to". Ceilings from different periods are not added;
-  say so and size the option on the common period or not at all
-- **`movement`** — what the option does to the baseline, in its points. For one cause it is
+  say so and size the option on the common period or not at all. A cause whose ceiling is
+  `not derivable`, or honestly zero (a measurement fix: large effect on the metric, no
+  cash), contributes no term — the option's ceiling line says which causes it covers
+- **`movement`** — what the option does to the baseline, **in the baseline's own movement
+  unit**: points when the movement records carry `scale: 100`, the baseline's unit (e.g.
+  "$ per unit") when they carry `scale: 1`. For one cause it is
   that cause's `baseline_movement_at_most` (from → to, delta), quoted. For two or more
   causes it is **recomputed jointly, never added**: each cause's movement is a ratio
   against a denominator the other cause also moves, so the sum of two movements overstates
@@ -101,7 +107,9 @@ Two or three options. Each option is a **set of causes to act on**, not a slogan
   terms the investigation recorded — the baseline's numerator plus every cause's
   `numerator_delta`, over the baseline's denominator plus every cause's
   `denominator_delta` — and write it out as one division in the Arithmetic section:
-  `to = 100 × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`, then `delta = to − from`. That is a
+  `to = scale × (n₀ + Δn₁ + Δn₂) / (d₀ + Δd₁ + Δd₂)`, then `delta = to − from`, with
+  `scale` the movement records' own (write the `× 100` for a percentage baseline; for
+  scale 1, no multiplier appears). That is a
   joint recomputation only when no rupee is counted twice — and that is not your
   judgement to make: the investigation's top-level `overlaps` list carries, for every
   pair of causes, the rows both fixes touch (`shared_rows`) and the rupees both causes
@@ -174,8 +182,8 @@ gives up, what it protects against.
 ## Options
 ### Option A — <name>
 - Acts on: <slugs>
-- Ceiling: ₹<n> [Arithmetic | slug · recoverable_at_most] — rupees, never points
-- Movement: <from>% → <to>% (<delta> pts) [slug · baseline_movement_at_most | Arithmetic], against the baseline of <baseline value> [scope.md] — or "not derivable — <why>"
+- Ceiling: <currency><n> [Arithmetic | slug · recoverable_at_most] — money in the baseline's currency, never points; or "not derivable — <why>" for an option sized only in words
+- Movement: <from> → <to> (<delta> <movement unit>) [slug · baseline_movement_at_most | Arithmetic], against the baseline of <baseline value> [scope.md] — or "not derivable — <why>"; the checker accepts the not-derivable form and refuses a figure-free line that is anything else
 - Requires: <in the client's terms>
 - Effort: <rank_fixability_band per cause, in words>
 - Wrong if: <open alternative or allocation, with the size at stake>
@@ -223,7 +231,7 @@ Rules the document is held to:
    not "roughly", not "around" — or it is put in the Arithmetic section with its terms. Do
    not write the file until it passes. (Write the draft to
    `scratch/<client>/synthesize/draft.md` for the check, then to the engagement.)
-2. **No ceiling exceeds its investigation ceiling, and ceilings are rupees.** An option's
+2. **No ceiling exceeds its investigation ceiling, and ceilings are money in the baseline's currency.** An option's
    ceiling is the sum of its causes' `recoverable_at_most` and nothing more; no "plus
    second-order effects", no "momentum". The checker holds every `- Ceiling:` line to
    exactly that: its figure must be a `recoverable_at_most` value or an Arithmetic result

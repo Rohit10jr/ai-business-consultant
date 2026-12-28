@@ -319,7 +319,7 @@ class ValidateInvestigationTests(unittest.TestCase):
         d = good()
         one(d)["baseline_movement_at_most"].update(to=27.02, delta=7.30)  # 170,661.70 / 689,795.85 is 24.74
         errors = v.validate_investigation(d)
-        self.assertTrue(any("not numerator ÷ denominator" in e for e in errors), errors)
+        self.assertTrue(any("not scale × numerator ÷ denominator" in e for e in errors), errors)
 
     def test_unmoved_denominator_needs_a_reason(self):
         d = good()
@@ -380,6 +380,53 @@ class ValidateInvestigationTests(unittest.TestCase):
         errors = v.validate_investigation(d)
         self.assertTrue(any("basis is empty" in e for e in errors), errors)
         d["overlaps"][0]["basis"] = "both causes claim the contribution on the same 52 returned lines"
+        self.assertEqual(v.validate_investigation(d), [])
+
+    def test_a_per_unit_baseline_movement_is_legal_at_scale_1(self):
+        # Phase 9, R4 finding 1: a dollars-per-unit KPI had no legal movement because
+        # the validator hard-coded x100. Meridian's artifact cause, in the new shape:
+        # spend / units, from 22,385.39 to 9,237.32 $ per unit.
+        d = good()
+        m = movement(numerator_from=38637176.83, numerator_to=15943622.83, numerator_delta=-22693554.00,
+                     denominator_from=1726.0, denominator_to=1726.0, denominator_delta=0.0,
+                     to=9237.32, delta=-13148.07,
+                     query_output=("spend 38,637,176.83 -> 15,943,622.83 (-22,693,554.00); "
+                                   "units 1,726 -> 1,726; 22,385.39 -> 9,237.32 $ per unit"))
+        m["from"] = 22385.39
+        m["scale"] = 1
+        m["unit"] = "$ per transformer unit"
+        m["denominator_unchanged_because"] = "the fix removes lump-sum dollars from the numerator; the unit count is untouched"
+        one(d)["baseline_movement_at_most"] = m
+        self.assertEqual(v.validate_investigation(d), [])
+        # pts on a non-percentage baseline is the old bug wearing the new key.
+        m["unit"] = "pts of the baseline"
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("unit claims points but scale is" in e for e in errors), errors)
+        # And the scale actually binds: a from/to pair that is not scale x n/d fails.
+        m["unit"] = "$ per transformer unit"
+        m["from"] = 11848.82
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("not scale × numerator ÷ denominator" in e for e in errors), errors)
+
+    def test_prose_states_direction_in_words_and_the_magnitude_grounds(self):
+        # The meridian record's own construction: "lowered the KPI by $4,729.38" against
+        # a recorded -4729.38 - unsigned prose matches by magnitude, explicit signs bind.
+        d = good()
+        one(d)["evidence"].append(fig("mix effect per unit", -4729.38, unit="$ per unit"))
+        one(d)["claim"] = ("Supplier B accounts for 9.93 of the 14.75 points, and the mix shift "
+                           "lowered the KPI by $4,729.38 per unit.")
+        self.assertEqual(v.validate_investigation(d), [])
+        one(d)["claim"] = ("Supplier B accounts for 9.93 of the 14.75 points, and the mix shift "
+                           "raised the KPI by +$4,729.38 per unit.")
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("4729.38" in e for e in errors), errors)
+
+    def test_a_sign_before_the_currency_mark_is_a_negative(self):
+        # Phase 9 tier-1 review: "-$464.29" in a recorded string parsed positive.
+        d = good()
+        one(d)["evidence"].append(fig("per-order fall", -464.29, unit="$ per order"))
+        one(d)["mechanism"] = ("Sizing returns on Supplier B lines rose to 59.0% of lines while Supplier A "
+                               "moved to 15.8%, and the per-order effect is -$464.29.")
         self.assertEqual(v.validate_investigation(d), [])
 
     def test_movement_may_be_not_derivable_with_a_reason(self):
