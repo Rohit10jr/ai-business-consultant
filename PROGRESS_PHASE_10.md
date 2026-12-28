@@ -1,8 +1,21 @@
-# Phase 10 — IN PROGRESS   [branch: phase-10-fixes, stacked on phase-9-real-corpus]
+# Phase 10 — PASS   [branch: phase-10-fixes, stacked on phase-9-real-corpus]
 
-(Verdict written when the end-state gate run answers it. PR #17 was not yet merged when
-the owner said start, so this branch stacks on phase 9's; its PR will show only its own
-commits once #17 merges.)
+**Can a dollars-per-unit client now get a recommendation? Yes — answered by gate runs at
+every link.** `engagements/meridian/recommendation.md` exists and is checker-clean, its
+movements in the client's own dollars per unit at `scale: 1` (G2 — the document phase 9
+proved unwritable); the investigation that feeds it validates under the new schema with
+the validator's grip adversarially proven (G1); `/outcome` runs its full flow against it
+and records a triage error even with no recommendation at all (G3, G2a); `/rank` triages
+the non-points baseline on fully-mapped bands and says out loud which scope area its
+bands cap (G5); `/review` froze a byte-complete 155k-character case, confirmed the digest
+before reading, and then did its actual job — killed the recommendation's renewal framing
+(only $1,136,577.60 of the $3.66M ceiling sits on agreements re-let in 2026) and found a
+missed $684,110.00 supplier gap, both reproduced (G6); and the acme percentage document
+regenerates figure-for-figure, so the old path paid nothing for the new one (G4). The
+tier-1 review found four working exploits of this phase's own loosenings; all four are
+closed with the reviewer's constructions as tests. Mid-phase, a grep exposed that PR #16
+was never actually merged — the owner's December decisions ran in no phase until this
+branch absorbed them — so this phase's PR supersedes #16 and #17 together.
 
 ## What shipped
 
@@ -37,6 +50,16 @@ commits once #17 merges.)
   before its `.gitattributes` existed; content equivalence proven by the unchanged export
   digest.
 
+## Gate
+
+| Check | Result |
+|---|---|
+| Tests | 243 passing, 0 skipped, 0 failing |
+| Client-data guard | re-proved failing on a staged probe under `engagements/` (exit 1, path named), clean after |
+| Review | tier 1 — Codex, request in `scratch/REVIEW_REQUEST_PHASE10.md`; four P1 exploits found, all closed with its constructions as tests |
+| Phase gate | met — the end-state document exists checker-clean (G2), with every changed command file gate-run (G1–G6) and the percentage path regression-proven (G4) |
+| Commits | 25 on `phase-10-fixes` beyond phase 9, this one and the merge of PR #16 included |
+
 ## Disposition of the phase-9 clusters
 
 | Cluster / finding | Disposition |
@@ -59,6 +82,27 @@ commits once #17 merges.)
 | 6. Pre-registration preload (R4-2) | **fixed** — 4061ce7 (confirmation-test label) |
 | 6. `/scope` gate scripting (R1) | **deferred by design** — an orchestration rule for every future run brief, not a command-file change; recorded here and in the phase-9 record |
 | Mix magnitude classing-sensitivity (R4-4) | **no change needed** — phase 8's stated-base rule already covers it; the run stated its base and bounds |
+
+## For the next phase
+
+The harness now speaks two baselines fluently and its loop closes in every state it has
+met. What remains is the owner's roadmap, plus this phase's small recorded residue:
+
+1. **The meridian engagement's own next step**: G6's review killed the renewal framing on
+   an inference the corpus cannot settle — when procurement confirms which agreements
+   were re-let, a `/synthesize` revision follows; the $684,110.00 supplier gap belongs in
+   it.
+2. **Phase 11 — handover artifact** and **phase 12 — practice view**: unstarted, each on
+   the owner's word, unchanged in shape since `BUILD_PLAN.md` §7.
+3. **The nits sweep** (half a day, when convenient): a `measurement` entry in the Finding
+   types taxonomy (G3 showed the engagement's defining cause typed `other`); option-row
+   ordering and the thrice-asked repeated slug in `/outcome`; the all-skip run's
+   discarded once-per-run fields; the template-vs-Step-1 ordering tension G4 noted;
+   Step 3 rules for zero-unit components and one-year classes (G1); pricing the undo of
+   a mix shift (G1).
+4. **Run-brief conduct rules for any future runner**, both learned the hard way: script
+   every human gate of every command dispatched (R1), and verify claimed merges with
+   `gh pr view` before building on them (this phase's discovery).
 
 ## The gate runs
 
@@ -124,6 +168,28 @@ denominator, the bare delta-sum, the points-ceiling all still refuse). Two condu
 self-reported: the checker's source read beyond "to run them" again (same licence
 question as phase 9, recorded), and a template-vs-Step-1 ordering tension (movement order
 beat lead-with-unknown; one line for the next sweep).
+
+### G6 — `/review meridian`, the frozen-copy path — PASSED
+
+Model: Opus (reviewer likewise). Report: `scratch/phase10/G6-review.md`.
+
+- **The size rule's frozen path, exercised for real**: 155,617 elided characters → a
+  byte-complete copy in the run folder, sha256 stated in prompt and report, the reviewer
+  confirming the digest before reading, the copy differing from the live file in the 83
+  elided `query_text` fields alone.
+- **Staleness correctly reads "current"** against the new document — the other half of
+  Finding 9's check, now seen firing both ways.
+- **The review earned its keep**: all three causes survive with deciding numbers
+  reproduced; the recommendation's renewal framing is **killed** (the ceiling's
+  agreements split $1,136,577.60 re-let / $2,518,896.12 not, both reproduced; the re-let
+  reading is an inference the corpus cannot settle — procurement confirms); a
+  $684,110.00 same-agreement supplier gap the case missed, found and reproduced. Three
+  reviewer figures did not reproduce and were rejected with the parser error identified.
+  The honest next step for the engagement — a `/synthesize` revision once procurement
+  answers — is the pipeline's normal loop, not this phase's gate.
+- Two command-file gaps found, fixed in the same hour: the frozen path's prompt wording
+  ("pasted below"; the scratch ban vs the run folder) and the size rule now covering
+  `recommendation.md`.
 
 ### G5 — `/rank meridian --all` on the non-points baseline — PASSED
 

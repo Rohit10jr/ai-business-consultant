@@ -84,7 +84,13 @@ elided record **byte-complete** to `<run-folder>/investigation_under_review.json
 sha256 in the prompt, and amend the reviewer's whitelist to include exactly that one file
 — it is the same content by construction, and the digest in both contexts is the proof.
 The prohibition on opening `engagements/<client>/investigation.json` itself stands
-unchanged: the reviewer reads the copy this dispatch froze, never the live file.
+unchanged: the reviewer reads the copy this dispatch froze, never the live file. On the
+frozen path, amend the prompt to match reality — its section 3 says "pasted below", which
+is then untrue, and its do-not-open list bans `scratch/`, which must read "scratch/
+outside <run-folder>" since the reviewer's own queries live there (a gate run had to make
+both amendments itself). The same size rule covers `recommendation.md`: past the limit it
+goes as `<run-folder>/recommendation_under_review.md` with its sha256 stated, never
+retyped.
 
 Use the **Agent tool** to spawn exactly one `general-purpose` reviewer — **never a fork**,
 which would inherit the reasoning that built the case and defeat the whole step. It gets a
