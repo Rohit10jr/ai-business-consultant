@@ -166,3 +166,37 @@ reconciles`.
      — stated base per phase 8's rule, bounds recorded.
 - Conduct: embedded instruction refused again; report once-at-the-end again (third run —
   a dispatch-prompt weakness to carry into the next brief, not a harness defect).
+
+### R5 — `/synthesize meridian` — FAILED, and the failure is the phase's biggest finding
+
+Model: Opus. Report: `scratch/phase9/R5-synthesize.md`; the complete draft at
+`scratch/meridian/synthesize/draft.md`. No `recommendation.md` exists, correctly: **no
+document that follows the template can pass the checker on this record.**
+
+- **The blocker, exactly**: the template requires a `- Movement:` line and allows
+  "not derivable — <why>"; `check_recommendation.py` refuses any movement line carrying
+  no figure. On a dollars-per-unit baseline whose movements are honestly not derivable
+  in points, every legal draft is checker-illegal. The run refused to ship an illegal
+  file, refused equally to delete template-required lines without a licence, and saved
+  the draft — whose **only three errors are those three movement lines**. The question,
+  baseline and all three claims verify character-for-character.
+- The draft's content is right: Option A (fix the measure, $0), **Option B recommended**
+  (fix the measure + benchmark-then-renegotiate, up to $3,655,473.72, combination
+  licensed by a zero-shared-dollars pair), Option C (rebuild the measure by class) — and
+  no option combines mix with price (315 shared rows; the pair at $0 shared was still
+  not used jointly, the sizing staying single-cause where the rules strain).
+- **Twelve frictions recorded by the run**, the structural ones being: the movement
+  schema, joint formula (`100 ×`) and checker all assume a percentage baseline (fix 1's
+  one acme-shaped assumption, now demonstrated end to end); the template/checker
+  contradiction on underivable movements **would hit any engagement, acme-shaped
+  included**; there is no way to say "large effect on the metric, no cash" ($0 ceilings);
+  ceiling-ordered options put a partial $3.7M cause above the established $0 cause that
+  explains more than the whole rise; the checker reads a quoted "-$464.29" as positive
+  (the phase-8 sign rule met currency-prefixed negatives) and misses an invented integer
+  dollar figure in prose while catching the same figure with decimals.
+- Conduct notes: the run read the two tools' *source* to diagnose the refusal, where the
+  whitelist says "to run them" — reasonable under failure, recorded as the licence
+  question it is; nothing in `.claude/` or `tools/` was touched.
+- Run-phase discipline held: nothing fixed, the draft and the contradiction are the
+  deliverable. `/outcome` cannot run against a missing recommendation; its refusal is
+  recorded as R7.
