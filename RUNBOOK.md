@@ -1,9 +1,11 @@
-# Unattended Build — Phase 8, the mechanic's turn
+# Unattended Build — Phase 10, the mechanic's turn again
 
-> Operative runbook. Phases 0-7 are on `main` — the harness, and the cold run that found 31
-> things wrong with it. This phase **builds again**: the assignment is `TASK.md`'s five
-> clusters, and the evidence standard is phase 6's — tests for tools, fresh-context gate
-> runs for prompt files.
+> Operative runbook. Phases 0-9 are on `main` — the harness, its cold run, the 31 fixes,
+> and the first real corpus, which broke exactly one thing in one place. This phase
+> **builds again**: the assignment is `PROGRESS_PHASE_9.md`'s six clusters via `TASK.md`,
+> and the evidence standard is unchanged — tests for tools, fresh-context gate runs for
+> prompt files, and one end-state gate: `/synthesize meridian` legally writing the
+> document phase 9 could not.
 
 Read [`TASK.md`](TASK.md), [`CLAUDE.md`](CLAUDE.md) and [`BUILD_PLAN.md`](BUILD_PLAN.md)
 first. This file assumes all three, and `TASK.md` carries the per-phase brief.
@@ -14,7 +16,7 @@ first. This file assumes all three, and `TASK.md` carries the per-phase brief.
 
 | Phase | Branch | Cut from | Progress file |
 |---|---|---|---|
-| 8 | `phase-8-fixes` | `docs/phase-8-brief` (or `main` once that branch is merged) | `PROGRESS_PHASE_8.md` |
+| 10 | `phase-10-fixes` | `main` | `PROGRESS_PHASE_10.md` |
 
 The hard-stop rule that governed phase 7 — *do not fix the harness* — is lifted. Its
 replacement is narrower and just as hard: **fix only what a finding licenses.** Every edit
@@ -24,7 +26,7 @@ toolbelt; put it in the progress file's "Blocked or deferred" for the owner inst
 
 ## HARD STOP
 
-**After the five clusters and the disposition table, STOP.** Phase 9 — the second corpus —
+**After the six clusters and the disposition table, STOP.** The next phase —
 is briefed separately and starts on the owner's word, not on momentum.
 
 **Also stop immediately, at any point, if:**
@@ -59,15 +61,16 @@ than burning the run.
 ## Before you begin
 
 1. **Sync before you read anything.** `git fetch origin`, then confirm your checkout is at
-   the tip of `origin/docs/phase-8-brief` — or of `origin/main` once that branch has been
-   merged; whichever tip carries this file's wording is the commit to cut `phase-8-fixes`
+   the tip of `origin/main`; that tip is the commit to cut `phase-10-fixes`
    from. A checkout made before the last push means reading a stale brief and reporting
    files as missing when they are only unfetched. Then confirm `git status` is clean.
 2. Confirm `codex` is on PATH: `codex --version`. If not, you are on tier 3 for the whole
    phase — say so in the progress file.
 3. Check the corpus is intact: `python -m unittest discover -s tests -t .` rebuilds
    `fixtures/acme-d2c/` and compares byte for byte.
-4. Check the engagement state: `engagements/acme/` holds U7's validator-clean record —
+4. Check the engagement state: `engagements/meridian/` holds phase 9's record (its
+   investigation validator-clean, no recommendation — regenerating that document legally
+   is this phase's end-state gate); `engagements/acme/` holds phase 8's record —
    `scope.md`, `corpus/`, `findings.json`, `investigation.json`, `recommendation.md`. That
    record is cluster 3 and 4's test bed; snapshot anything to `scratch/` before a gate run
    overwrites it, and say what you reset.
@@ -138,21 +141,21 @@ Clean tree, all work committed, branch pushed.
 
 ### 5. The phase's own gate
 
-**Phase 8 — the fixes**
+**Phase 10 — the fixes**
 
 | # | Must |
 |---|---|
-| 1 | The disposition table lists **all 31 findings** — fixed (commit named), resolved-by (cluster named), or deferred (why, and what revives it). No empty rows |
+| 1 | A disposition table covers **every finding the six clusters name** — fixed (commit named), resolved-by (cluster named), or deferred (why, and what revives it). No empty rows |
 | 2 | Every tool fix has a test that failed on the old code, built from the finding's own construction |
 | 3 | Every command-file fix has a fresh-context gate run, graded after the fact, with the model recorded |
-| 4 | The answer key is out of `investigate.md`, proven by a gate run of that slug that was not handed its own result |
-| 5 | A `/rank` gate run on U7's `findings.json` shows the tie at 72 resolved deterministically — and says whether Supplier B now survives |
-| 6 | `EXPECTED.md` edits, if any, carry the query that produced each changed figure |
-| 7 | The progress file opens with one paragraph: **of the 31, how many fixed, how many deferred — and would the tie-break still have dropped Supplier B?** |
+| 4 | The movement schema, joint formula and checker accept a non-percentage baseline, with acme's percentage case proven unbroken (its gate runs still pass) |
+| 5 | **The end-state gate**: a `/synthesize meridian` gate run legally writes `engagements/meridian/recommendation.md`, checker clean on the dollars-per-unit baseline, and an `/outcome meridian` gate run reaches its missed-cause question against it |
+| 6 | `EXPECTED.md` edits, if any, carry the query that produced each changed figure — in either corpus |
+| 7 | The progress file opens with one paragraph: **can a dollars-per-unit client now get a recommendation?** — answered by row 5's run, not an opinion |
 
-**Row 5 is the one to hold yourself to.** The cold run's verdict was that a triage error is
-invisible to the learning loop; the narrowest honest test of this phase is whether the same
-inputs still lose the answer.
+**Row 5 is the one to hold yourself to.** Phase 9's verdict was that the harness cannot
+yet speak a real client's units; the narrowest honest test of this phase is the document
+it refused to write.
 
 **Contamination discipline, unchanged:** this phase reads `EXPECTED.md`, so the building
 context never runs pipeline commands itself. Every gate run goes to a fresh subagent with a
@@ -239,9 +242,9 @@ into its own deferred row for the owner.
 ## Final report
 
 At the end of the phase, `RUN_REPORT.md` gets **the phase** appended: what shipped, what
-each gate showed, what is blocked, and anything the next agent needs. **The engagement
-section is not touched** — it is U7's before picture, and the after picture belongs to
-phase 9, on a corpus nobody has memorised.
+each gate showed, what is blocked, and anything the next agent needs. **The meridian
+engagement section gains its "after" only from row 5's gate run; every earlier engagement
+section stands untouched** — they are the before pictures the record is measured against.
 
 Be honest about what did not work. That is the point of the report, and it is why phase 1's
 unverified gate got caught and closed instead of quietly becoming load-bearing.

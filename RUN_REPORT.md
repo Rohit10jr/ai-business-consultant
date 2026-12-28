@@ -622,3 +622,41 @@ recommendation offers A ₹4,582.35 (+0.5708 pts) ⊂ B ₹24,605.18 (+2.2798) �
 sizing fix inside the recommended option rather than missing from the document. The
 engagement section above (phase 7) stands unchanged as the before picture.
 
+---
+
+# Phase 9 — the real corpus
+
+**What shipped.** `fixtures/austin-po`: a provenance-pinned snapshot of 57,804 real City
+of Austin purchase-order lines (public open data; the guard fired on it and took the
+allowlist decision in the same diff), shaped by a digest-pinned `build.py` into the
+corpus of a fictional client, with an answer key **found by grader-side analysis before
+any command ran** — the gradeability of a synthetic corpus on data nobody designed. Full
+record: `PROGRESS_PHASE_9.md`.
+
+**What the runs showed.** Six of seven commands performed on first contact with real
+data: the client's own KPI (+88.9%) decomposed into recording (+$13,148.06/unit), mix
+(−$4,729.38) and like-for-like price (+$2,318.91) terms that reconcile exactly against a
+key the runners never saw; triage picked the three true causes; the overlap record
+handled three causes decomposing one gap; the review orchestrator refuted its own
+reviewer with a 2022 control. The seventh — `/synthesize` — **failed correctly**: the
+movement schema, joint formula and checker all assume a percentage baseline, and the
+template and checker contradict each other on an honestly underivable movement, so no
+legal document exists for a dollars-per-unit KPI. The draft (three movement lines short
+of legal) is the deliverable, with twelve recorded frictions; `/outcome` refused
+downstream as designed and exposed that a recommendation-less engagement cannot record a
+missed cause.
+
+**The engagement, honestly.** Meridian's question — what is actually rising, what is mix
+or recording, what is recoverable — is answered in the investigation: fix the measure
+(the substation lump sums must leave the KPI; no cash), take $3,655,473.72 of
+like-for-like price rise to the renewals (partial: no outside index in the corpus, with
+$2.46M of it on possibly-replaced agreements), and the card programme is flat, not
+growing — just miscoded. No recommendation document exists, by the harness's own honest
+refusal; that refusal is phase 10's first work order.
+
+**What the next runbook should cover.** Phase 10, the fixes, briefed in
+`PROGRESS_PHASE_9.md` §"For the next phase": the percentage-shaped core first (it blocks
+every non-ratio client), then ceiling semantics, triage on non-points baselines, the
+checker's two blind spots, loop-closure completeness, and the cheap sweep. The quicklime
+and diesel stories sit ready for a second meridian engagement when the scope widens.
+
