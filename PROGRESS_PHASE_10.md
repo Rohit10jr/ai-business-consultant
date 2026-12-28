@@ -90,3 +90,34 @@ reconciles`.
   descriptions) and was left `not_ruled_out` with the post-hoc cleanup labelled post hoc
   — the discipline holding under temptation; the report written once at the end again;
   two shell-rule breaches on its own scratch scripts, self-reported.
+
+## Mid-phase discovery: PR #16 was never merged
+
+A grep that should have matched `outcome.md`'s current hand-off text matched its
+phase-8-era version instead, and the trail led somewhere important: **the owner's two
+December decisions — `missed` counts with `accepted`, and weights 45/30/25 — never reached
+`main`.** PR #16 is still open; the owner believed it merged, and this orchestrator took
+that on trust in December without running `gh pr view` — the same lesson the stale-checkout
+rule taught in August, in a new costume: **a merge is a checkable fact, never an accepted
+claim.** Consequences and the recovery:
+
+- Phases 9 and 10 were built and run without those decisions — phase 9's `/rank` runs
+  used 40/30/30, and this branch's frameworks carried the pre-decision calibration rule.
+  None of phase 9's graded conclusions change (no gate depended on the weights), but the
+  record now says which weights each run used.
+- `origin/phase-8-fixes` is merged into this branch (6de0b3c, clean auto-merge, suite
+  green, coherence hand-checked): the decisions, `rank_weights`, and the regenerated
+  calibration table are in this line. **This phase's PR therefore supersedes PRs #16 and
+  #17 — merging it merges all three**, and GitHub will mark the other two merged
+  automatically.
+
+### G2a — `/outcome meridian` with no recommendation — PASSED
+
+Model: Opus. Report: `scratch/phase10/G2a-outcome-norec.md`. Cluster 5 proven live: the
+command named the right state, skipped the option questions, **asked the missed-cause
+question anyway** (blank → no row proposed), and left the tracker byte-identical
+(sha-checked). Its four wording catches were applied where they were truthfulness defects
+(the state message now admits the files cannot distinguish never-ran from
+ran-and-stopped — the hedge is the honest sentence; the closing question no longer says
+"the options above" when none exist; a zero-row hand-off promises nothing) and the
+field-ordering nicety was left recorded, unfixed.
