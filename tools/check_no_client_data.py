@@ -47,7 +47,10 @@ CLIENT_DIR = "engagements"
 # corpus. Adding a corpus means adding it here in the same diff - a real export
 # dropped at fixtures/ root must fail, not pass by virtue of the directory name.
 CORPUS_SUFFIXES = {".xlsx", ".xls", ".csv", ".pdf", ".pptx", ".docx"}
-FIXTURE_CORPORA = {"fixtures/acme-d2c"}
+# acme-d2c is synthetic; austin-po is a snapshot of the City of Austin's public
+# purchase-order data (provenance in its README.md) - public open data, not client
+# data. Decision recorded in phase 9.
+FIXTURE_CORPORA = {"fixtures/acme-d2c", "fixtures/austin-po"}
 
 # What to tell the author. The staged case is recoverable with one command; the
 # history case is not, and saying so is the point - a "just delete it" reflex is

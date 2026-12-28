@@ -36,9 +36,14 @@ documents/
 *.pptx
 *.docx
 
-# Test fixtures are synthetic and MUST stay tracked — they are how the
-# pipeline is gated without a real client. This is the only negation.
+# Test fixtures are synthetic or public and MUST stay tracked — they are how
+# the pipeline is gated without a real client. This is the only negation.
 !fixtures/**
+
+# One exception inside the exception: austin-po's line export is a byte-exact
+# derivative of the committed raw snapshot (build.py regenerates it, digest
+# pinned), so committing it would store the same 20 MB twice.
+fixtures/austin-po/corpus/purchasing/po_lines_export.csv
 
 # ---------------------------------------------------------------------------
 # Ordinary noise
