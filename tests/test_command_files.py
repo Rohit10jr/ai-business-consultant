@@ -269,6 +269,10 @@ class RankTests(unittest.TestCase):
         # crossing the calibration-table change itself caused.
         self.assertIn("**And one line against the stored run**", self.text)
         self.assertRegex(self.text, r"Against the stored run:")
+        # Found by this phase's final gate run: a weights change had no attribution
+        # clause and no stored key to prove it against.
+        self.assertIn('"rank_weights"', self.text)
+        self.assertRegex(self.text, r"the weights \(compare the stored\s+`rank_weights`")
         # Finding 20: the rubric has a row for the second_derivation value /discover
         # actually writes on most findings.
         self.assertRegex(self.text, r"`second_derivation: partial` with the agreeing part named")
@@ -313,11 +317,12 @@ class OutcomeTests(unittest.TestCase):
     def test_correction_rows_carry_the_supersedes_marker(self):
         self.assertIn("`supersedes <recorded_on> <finding_slug>`", self.text)
 
-    def test_handoff_does_not_promise_what_missed_rows_cannot_deliver(self):
-        # Caught by this phase's own gate run: the hand-off said /rank "will order
-        # differently" when only missed rows were written, which the formula ignores.
-        self.assertRegex(self.text, r"When every row written this run is `missed`")
-        self.assertRegex(self.text, r"the calibration is unchanged until the practice decides its weight")
+    def test_handoff_defers_to_the_rule_file_on_what_missed_counts_as(self):
+        # The hand-off once promised reordering missed rows could not deliver, then the
+        # owner gave missed a weight; the sentence now points at the rule file as the
+        # authority instead of hard-coding either state.
+        self.assertRegex(self.text, r"When a `missed` row was written, the promise holds through the calibration")
+        self.assertRegex(self.text, r"the rule\s+file is the authority on what it counts as, not this sentence")
 
     def test_a_triage_error_can_reach_the_tracker(self):
         # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
