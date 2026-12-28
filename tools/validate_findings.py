@@ -213,7 +213,10 @@ def _printed(value: float, output: str) -> bool:
     candidates = {f"{value:,.2f}", f"{value:.2f}", f"{value:,.1f}", f"{value:.1f}", f"{value:g}", str(value)}
     if value == int(value):
         candidates |= {f"{value:,.0f}", f"{value:.0f}"}
-    return any(c in output for c in candidates)
+    # Boundary-matched, not substring: "1" must not be "printed" by the 1 in "817", nor
+    # "1,726" by "41,726.50" (tier-1 review of phase 10). A comma continues a number only
+    # when a digit follows it - "...83, change" is prose punctuation, "41,726" is not.
+    return any(re.search(rf"(?<![\d.]){re.escape(c)}(?!\d|\.\d|,\d)", output) for c in candidates)
 
 
 def _pairs_covered(overlaps: list, slugs: list[str]) -> list[str]:
@@ -580,13 +583,14 @@ def validate_investigation(data: dict) -> list[str]:
                     # hard-coded). Old records carry no scale key and mean 100.
                     scale = mov.get("scale", 100)
                     n0, n1, d0, d1 = nums["numerator_from"], nums["numerator_to"], nums["denominator_from"], nums["denominator_to"]
-                    if not isinstance(scale, (int, float)) or isinstance(scale, bool) or scale <= 0:
-                        errors.append(f"{mw}: scale must be a positive number (100 for a percentage baseline, 1 for a per-unit one), got {scale!r}")
+                    if scale not in (100, 1):
+                        errors.append(f"{mw}: scale must be exactly 100 (a percentage baseline) or 1 (a per-unit "
+                                      f"one), got {scale!r} - an arbitrary multiplier is a laundering lever, not a unit")
                     elif abs((n1 - n0) - nums["numerator_delta"]) > 0.011 or abs((d1 - d0) - nums["denominator_delta"]) > 0.011:
                         errors.append(f"{mw}: numerator_delta or denominator_delta is not to - from")
                     if d0 == 0 or d1 == 0:
                         errors.append(f"{mw}: a denominator is zero")
-                    elif isinstance(scale, (int, float)) and not isinstance(scale, bool) and scale > 0:
+                    elif scale in (100, 1):
                         # Two-decimal tolerance in the baseline's own displayed unit -
                         # points for scale 100, currency-per-unit for scale 1.
                         if abs(scale * n0 / d0 - nums["from"]) > RATIO_TOLERANCE or abs(scale * n1 / d1 - nums["to"]) > RATIO_TOLERANCE:

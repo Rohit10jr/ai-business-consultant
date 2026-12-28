@@ -133,10 +133,13 @@ contain. A finding that "looks big" without a figure tying it to the baseline sc
 and the flag tells the human why.
 
 **When the baseline is not points** — a per-unit cost, an absolute ratio — the bands read
-as share of the gap the scope names: a magnitude covering ≥ 20% of the baseline gap sits
-in the top band, scaled linearly below, and the scoring prompt says this mapping is in
-force. A phase-9 run improvised exactly this and had to flag that its picks depended on
-the improvisation; it is now the rule, stated to every scorer the same way.
+as share of the gap the scope names, with the whole table mapped, not just its top row:
+≥ 20% of the gap → 85–100; 10–20% → 60–84; 3.3–10% → 35–59; < 3.3% → 10–34 (the same
+ratios as the points table: 3, 1.5 and 0.5 points against the ≥3-points top row). Within
+a band, the score scales linearly with the share. The scoring prompt states this mapping
+verbatim so parallel scorers cannot convert differently and move the cut — a phase-9 run
+improvised the top row and had to flag that its picks depended on the improvisation, and
+the tier-1 review showed the lower boundaries were still each scorer's own.
 
 **Impact is unsigned, and direction is flagged.** A finding that moves the baseline the
 client's way — an offsetting mix, a cost that fell — scores on its absolute size: triage

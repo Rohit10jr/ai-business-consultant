@@ -421,6 +421,22 @@ class ValidateInvestigationTests(unittest.TestCase):
         errors = v.validate_investigation(d)
         self.assertTrue(any("4729.38" in e for e in errors), errors)
 
+    def test_scale_is_exactly_100_or_1(self):
+        # Tier-1 review of phase 10: any positive scale passed, making the multiplier a
+        # laundering lever rather than a unit.
+        d = good()
+        m = one(d)["baseline_movement_at_most"]
+        m["scale"] = 50
+        errors = v.validate_investigation(d)
+        self.assertTrue(any("must be exactly 100" in e for e in errors), errors)
+
+    def test_printed_terms_match_on_boundaries_not_substrings(self):
+        # Tier-1 review of phase 10: a denominator of 1,726 was "printed" by 41,726.50.
+        self.assertFalse(v._printed(1726.0, "total 41,726.50 across"))
+        self.assertFalse(v._printed(1.0, "row 817 of the export"))
+        self.assertTrue(v._printed(1726.0, "units 1,726 -> 1,726"))
+        self.assertTrue(v._printed(1.0, "scale 1 applied"))
+
     def test_a_sign_before_the_currency_mark_is_a_negative(self):
         # Phase 9 tier-1 review: "-$464.29" in a recorded string parsed positive.
         d = good()

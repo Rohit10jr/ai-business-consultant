@@ -127,6 +127,36 @@ class MovementTests(unittest.TestCase):
         errors = c.check(text, inv, SCOPE)
         self.assertTrue(any("do not add" in e for e in errors), errors)
 
+    def test_one_causes_zero_delta_never_excuses_anothers_missing_term(self):
+        # Tier-1 review of phase 10: a global zero-delta exception let a frozen-
+        # denominator ratio for the supplier cause borrow meta's zero denominator delta.
+        text = ("### Option A — x\n- Ceiling: ₹46,121.67\n- Movement: +7.09 pts [Arithmetic]\n\n"
+                "## Arithmetic\n\n- 7.09 = 100 × (124,540.03 + 46,121.67) / 631,425.85 − 19.72\n")
+        errors = c.check(text, INV, SCOPE)
+        self.assertTrue(errors, "the supplier cause's denominator delta is 58,370 and must appear")
+
+    def test_a_bare_sum_cannot_launder_through_a_cancelling_joint_term(self):
+        # Tier-1 review of phase 10: `sum + joint - joint` made the forbidden bare sum
+        # inherit jointness under the old any-term rule.
+        text = ("### Option B — x\n- Ceiling: ₹59,658.78 [Arithmetic]\n"
+                "- Movement: +7.17 pts [Arithmetic]\n\n## Arithmetic\n\n"
+                "- 59,658.78 = 46,121.67 + 13,537.11\n"
+                "- 26.70 = 100 × (124,540.03 + 46,121.67 + 13,537.11) / (631,425.85 + 58,370.00)\n"
+                "- 7.17 = 5.02 + 2.15 + 26.70 - 26.70\n")
+        errors = c.check(text, INV, SCOPE)
+        self.assertTrue(any("do not add" in e for e in errors), errors)
+
+    def test_a_per_unit_movement_cannot_be_relabelled_as_points(self):
+        # Tier-1 review of phase 10: a scale-1 "$ per unit" value claimed as "points of
+        # the baseline" passed on numeric coincidence.
+        inv = {"investigations": {"cut": dict(cause(1000.00, -2148.00, 0.0, 19.72, 19.38),
+                                              claim_strength="established")}}
+        m = inv["investigations"]["cut"]["baseline_movement_at_most"]
+        m["scale"] = 1
+        m["unit"] = "$ per unit"
+        errors = c.check("The fix is worth 0.34 pts of the baseline.", inv, SCOPE)
+        self.assertTrue(any("stated as points of the baseline" in e for e in errors), errors)
+
     def test_sum_of_two_movements_is_rejected(self):
         # 5.02 + 2.15 = 7.17: the second-order bug TASK.md names.
         text = ("### Option B — x\n- Ceiling: ₹59,658.78 [Arithmetic]\n- Movement: +7.17 pts [Arithmetic]\n\n"

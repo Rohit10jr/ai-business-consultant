@@ -118,11 +118,15 @@ class Recorded:
         self.values: list[float] = []      # every recorded figure
         self.ceilings: list[float] = []    # recoverable_at_most, rupees
         self.movements: list[float] = []   # from / to / delta of each movement
+        self.movements_points: list[float] = []  # same, scale-100 records only - what
+        #                                   prose may call "points of the baseline"
         self.deltas: list[float] = []      # movement deltas only
         self.num_from: list[float] = []    # movement numerator_from
         self.num_delta: list[float] = []   # movement numerator_delta
         self.den_from: list[float] = []    # movement denominator_from
         self.den_delta: list[float] = []   # movement denominator_delta
+        self.delta_pairs: list[tuple[float, float]] = []  # (num_delta, den_delta) per
+        #                                   cause, so a joint ratio is checked per cause
 
 
 def recorded_from(investigation: dict, scope_text: str) -> Recorded:
@@ -134,15 +138,21 @@ def recorded_from(investigation: dict, scope_text: str) -> Recorded:
             r.ceilings.append(float(rec["value"]))
         mov = inv.get("baseline_movement_at_most")
         if isinstance(mov, dict):
+            scale = mov.get("scale", 100)
             for k in ("from", "to", "delta"):
                 if isinstance(mov.get(k), (int, float)):
                     r.movements.append(float(mov[k]))
+                    if scale == 100:
+                        r.movements_points.append(float(mov[k]))
             if isinstance(mov.get("delta"), (int, float)):
                 r.deltas.append(float(mov["delta"]))
             for key, bucket in (("numerator_from", r.num_from), ("numerator_delta", r.num_delta),
                                 ("denominator_from", r.den_from), ("denominator_delta", r.den_delta)):
                 if isinstance(mov.get(key), (int, float)):
                     bucket.append(float(mov[key]))
+            if isinstance(mov.get("numerator_delta"), (int, float)) and \
+                    isinstance(mov.get("denominator_delta"), (int, float)):
+                r.delta_pairs.append((float(mov["numerator_delta"]), float(mov["denominator_delta"])))
     baseline = next((l for l in scope_text.splitlines() if l.startswith("baseline:")), "")
     for tok in _numbers_in(baseline):  # "19.7%" yes, the 26 in "FY26" no
         try:
@@ -173,12 +183,17 @@ def _is_recomputed_ratio(expression: str, r: Recorded) -> bool:
     left = [t.replace(",", "") for t in NUMBER.findall(text[:split])]
     right = [t.replace(",", "") for t in NUMBER.findall(text[split + 1:])]
     has = lambda toks, bucket: any(_matches_magnitude(t, bucket) for t in toks)  # noqa: E731
-    # A recorded delta of zero is written as the plain term, not "+ 0" (a per-unit
-    # baseline's unit count, a cost fix that leaves revenue alone) - the zero need not
-    # appear. The core protection stays: *_from on its own side, or no ratio.
-    zero_in = lambda bucket: any(abs(v) <= 0.011 for v in bucket)  # noqa: E731
-    return (has(left, r.num_from) and (has(left, r.num_delta) or zero_in(r.num_delta))
-            and has(right, r.den_from) and (has(right, r.den_delta) or zero_in(r.den_delta)))
+    if not (has(left, r.num_from) and has(right, r.den_from)):
+        return False
+    # Per cause: a numerator delta used on the left obliges that same cause's denominator
+    # delta on the right, unless that cause's denominator delta is zero (written as the
+    # plain d0, never "+ 0"). The tier-1 review showed a global zero-exception reopens
+    # the frozen-denominator bug across causes - one cause's zero must never excuse
+    # another cause's missing term.
+    used = [(dn, dd) for dn, dd in r.delta_pairs if has(left, [dn])]
+    if not used:
+        return False
+    return all(abs(dd) <= 0.011 or has(right, [dd]) for _, dd in used)
 
 
 def _sums_of_deltas(deltas: list[float]) -> list[float]:
@@ -246,9 +261,11 @@ def arithmetic_results(text: str, r: Recorded):
             joint_results.append(lhs)  # a true joint division, and nothing else, is one
         elif not is_ratio and all(_matches_magnitude(t, movements + ratio_results) for t in term_tokens):
             ratio_results.append(lhs)
-            # Arithmetic derived FROM a joint division (its delta = to - from) inherits
-            # jointness; arithmetic over single-cause movements alone does not.
-            if any(_matches_magnitude(t, joint_results) for t in term_tokens):
+            # Jointness is inherited by exactly one form: `delta = to - from`, two terms,
+            # one of them a joint division's result. Anything looser launders - the
+            # tier-1 review built `sum + joint - joint` and the old any-term rule
+            # blessed it.
+            if len(term_tokens) == 2 and any(_matches_magnitude(t, joint_results) for t in term_tokens):
                 joint_results.append(lhs)
     return results, ceiling_results, ratio_results, joint_results, errors
 
@@ -294,9 +311,14 @@ def check(text: str, investigation: dict, scope_text: str) -> list[str]:
     # a share) is ordinary evidence; "pts", "points", and "% of revenue / of the
     # baseline / of contribution margin" are claims about the baseline.
     movement_grade = movements + ratio_results
+    # "Points of the baseline" is a scale-100 claim: a dollars-per-unit movement
+    # relabelled as points must not pass on numeric coincidence (tier-1 review of
+    # phase 10). Bare "pts" prose stays permissive by design - decomposition terms are
+    # points of a rate - and is checked against recorded + movement_grade below.
+    points_grade = r.movements_points + ratio_results
     for pm in BASELINE_POINTS.finditer(body):
         tok = (pm.group(1) or pm.group(2)).replace(",", "")
-        if not _matches_magnitude(tok, movement_grade):
+        if not _matches_magnitude(tok, points_grade):
             errors.append(f"{tok!r} is stated as points of the baseline ({pm.group(0).strip()!r}) but is not a "
                           "baseline_movement_at_most figure or a ratio rebuilt from both terms")
     for pm in BARE_POINTS.finditer(body):
