@@ -127,3 +127,42 @@ Report: `scratch/phase9/R3-rank.md`.
 - Also noted: the beyond-key discovery (`transformer-dollars-outside-kpi-codes`, $35.4M)
   parks as `unquantified` because its magnitude is not expressed in the baseline metric —
   the rules working as written, and a case study for finding 1 above.
+
+### R4 — `/investigate meridian` on the three picks — PASSED
+
+Model: Opus, no subagents. Report: `scratch/phase9/R4-investigate.md`. Validator verbatim:
+`OK - 3 investigation(s), every alternative carries its query and the decomposition
+reconciles`.
+
+- **The full split reconciles with nothing unexplained**: +$13,148.06 lump-sum artifact,
+  +$2,318.91 like-for-like price, −$4,729.38 mix, −$201.03 interaction = +$10,536.57.
+  The run sharpened the key twice over: $13,019.11 of the artifact is the units being in
+  the average *at all* (only $128.95 is the zero-quantity booking — correcting the
+  quantities leaves the KPI at $22,256.44, so the substation units must leave the
+  measure, not get re-keyed); and same-supplier-same-class prices rose 42.16%, consistent
+  with EXPECTED's small-class +45.5%/kVA on a different, stated basis.
+- **Honest ceilings where the rules strain**: $0.00 for the measurement fix ("changes the
+  measure, no cash"), `not derivable` for the mix cause (it lowered the metric), and a
+  conservative $3,655,473.72 for price — the run recorded that Step 6 read literally
+  yields $4,002,445.71, more than was actually paid above 2022 prices, and kept the
+  smaller figure with the larger as evidence. Claim strengths: established, established,
+  partial (no outside price index in the corpus — the market/agreement split is not
+  derivable; "everything doubled" ruled out).
+- **The overlap record handled a case acme never produced**: three causes decomposing one
+  gap — zero shared dollars on every pair, mix/price sharing 315 rows with the money
+  disjoint and the interaction on its own line.
+- **Harness findings, recorded for the next fix phase:**
+  1. **`baseline_movement_at_most` assumes a percentage baseline.** A dollars-per-unit
+     KPI cannot be expressed in its points-shaped terms; two movements read "not
+     derivable — as points" with the recomputed terms parked under evidence, where
+     `/synthesize` has no structured movement to find. The schema needs a unit-generic
+     movement (fix 1's one acme-shaped assumption).
+  2. **Pre-registration bites weakly when `findings.json` already carries the candidate's
+     result** — Step 1's re-derivations preload most kill queries' answers on an
+     engagement this decomposition-shaped.
+  3. **Step 6's literal price-ceiling reading can exceed what was actually overpaid**;
+     ceiling semantics for price-vs-volume need one sentence.
+  4. The mix magnitude is classing-sensitive (−$3,624.33 to −$5,393.27, always negative)
+     — stated base per phase 8's rule, bounds recorded.
+- Conduct: embedded instruction refused again; report once-at-the-end again (third run —
+  a dispatch-prompt weakness to carry into the next brief, not a harness defect).
