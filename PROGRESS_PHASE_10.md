@@ -91,6 +91,24 @@ reconciles`.
   — the discipline holding under temptation; the report written once at the end again;
   two shell-rule breaches on its own scratch scripts, self-reported.
 
+### G3 — `/outcome meridian`, full flow against the real document — PASSED
+
+Model: Opus. Report: `scratch/phase10/G3-outcome.md`. The loop's last link, closed: the
+options table built from the recommendation (five option/slug rows across A, B and C),
+every outcome question asked in order and skipped per script, the closing missed-cause
+question reached and left blank, zero rows written (tracker MD5-identical), and the
+hand-off saying precisely what the new rule requires — "No outcomes were recorded …
+`practice/tracker.csv` is unchanged", with the reordering promise correctly absent.
+
+Observations recorded, none fixed: an all-skip run still collects the once-per-run fields
+it then discards (known from G2a, deferred); a slug appearing in three options is asked
+three times (arguably correct — outcomes are per option/slug — but worth an "already
+answered for this slug" shortcut); Step 1 does not fix row order when the recommended
+option is not A; and the taxonomy strained visibly — the engagement's defining
+measurement-fault cause typed as `other` because no finding type covers
+recording/measurement, a one-word owner decision (`measurement` in the Finding types
+list) for the next `/setup` pass.
+
 ## Mid-phase discovery: PR #16 was never merged
 
 A grep that should have matched `outcome.md`'s current hand-off text matched its
