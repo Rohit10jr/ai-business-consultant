@@ -1,8 +1,25 @@
-# Phase 9 — IN PROGRESS   [branch: phase-9-real-corpus]
+# Phase 9 — PASS   [branch: phase-9-real-corpus]
 
-(Verdict written when the cold runs finish. This phase merges the old plan's phases 9 and
-10: a second corpus that is also a real one — the owner's call, 2026-12-28: "instead of
-going with the second corpus why not find a real corpus and test with it".)
+**Did the pipeline survive its first real corpus? Six commands of seven did, and the
+seventh failed in the most valuable way available.** On 57,804 real purchase-order lines
+nobody designed, `/scope` recorded the client's own misleading KPI and flagged its
+artifact unprompted; `/discover` decomposed the KPI's +88.9% rise into recording, mix and
+price terms that reconcile to the cent against an answer key it never saw — and found
+$35.4M the key itself had missed; `/rank` put the three true causes at the top;
+`/investigate` built all three with honest ceilings ($0 for the measurement fix,
+"not derivable" for the mix, a conservatively cut $3.66M for price) and a clean overlap
+record; `/review`'s orchestrator refuted its own reviewer with a 2022 control. Then
+`/synthesize` could not legally write the document: **the movement schema, the joint
+formula and the checker all assume a percentage baseline, and the template and checker
+contradict each other on an honestly underivable movement** — so it refused, saved the
+draft whose only errors are that contradiction, and recorded twelve frictions. `/outcome`
+refused downstream as designed and exposed that a recommendation-less engagement cannot
+record a missed cause. The run phase's job was to run cold and let it break: it broke
+exactly once, in one place, for a reason now precisely on the record.
+
+(This phase merged the old plan's phases 9 and 10 — the owner's call, 2026-12-28:
+"instead of going with the second corpus why not find a real corpus and test with it".
+The privacy half of old phase 10 remains a first-real-client checklist, deliberately.)
 
 ## What this phase is
 
@@ -232,3 +249,63 @@ rule. Report: `scratch/phase9/R6-review.md`.
   strategy before a bigger real engagement hits it.
 - Still open, honestly: `done_when`'s card-programme half is covered by no investigated
   cause — the R3 structural finding, visible at the end of the pipeline too.
+
+### R7 — `/outcome meridian` — refused as designed
+
+Model: Opus. Report: `scratch/phase9/R7-outcome.md`. Stopped at Step 0 with, verbatim,
+"run `/synthesize meridian` first"; the tracker untouched (size and mtime unchanged,
+checked without opening it). Two structural observations from a four-tool-call run: the
+refusal cannot distinguish "`/synthesize` was never run" from "`/synthesize` ran and could
+not legally produce a document" — in the second case it sends the human to a command that
+has already stopped; and because the missed-cause question sits after this stop, **an
+engagement with no recommendation cannot record a missed cause**, a reachable gap in
+phase 8's loop-closure fix. The run also disclosed honestly that auto-loaded commit
+subjects named R5's failure, so its first observation was not fully blind.
+
+## Gate
+
+| Check | Result |
+|---|---|
+| Tests | 224 passing, 0 skipped, 0 failing |
+| Client-data guard | fired live on the new corpus CSV during setup, forcing the allowlist decision; re-proved failing on a staged probe at phase end |
+| Review | tier 1 — Codex, request in `scratch/REVIEW_REQUEST_PHASE9.md` |
+| Phase gate | run phase: all seven commands recorded as passed, failed, or refused-by-design, with verbatim evidence; nothing in `.claude/` or `tools/` edited because a run went wrong |
+| Commits | (final count at the last commit) |
+
+## For the next phase
+
+Phase 10 is the mechanic's turn again, briefed from this record the way phase 8 was
+briefed from phase 7's. The clusters, in the order a fixer should take them:
+
+1. **The percentage-shaped core** — R4 finding 1 and R5 frictions 1–4, one defect seen
+   from both sides: `baseline_movement_at_most`, the joint formula (`100 ×`) and
+   `check_recommendation.py`'s movement grade all assume the baseline is a ratio in
+   points. A dollars-per-unit baseline made every honest movement "not derivable" and
+   every legal draft checker-illegal. The fix is a unit-generic movement (value-from /
+   value-to in the baseline's own unit, recomputed, with the percentage form as one
+   case), and with it the template/checker contradiction on "not derivable — <why>"
+   lines dissolves. **This blocks every non-ratio engagement, so it is the gate to any
+   real client whose KPI is not a margin.**
+2. **Ceiling semantics** — R5 frictions 5–7: no way to say "large metric effect, no
+   cash" ($0 ceilings rank below a partial $3.7M cause that explains less); no rule for
+   an option containing an unsized cause; R4's Step-6 literal reading exceeding what was
+   actually overpaid.
+3. **Triage on non-points baselines** — R3's three: impact bands need a stated rule when
+   the baseline is not points (the runner's share-of-gap improvisation, made a rule);
+   signed (offsetting) impacts; and scope areas structurally capped below the cut while
+   `done_when` demands them.
+4. **The checker's two small blind spots** — a currency-prefixed negative quoted as text
+   reads positive ("-$464.29"); an invented integer dollar figure in prose passes while
+   its decimal twin is caught.
+5. **Loop closure completeness** — R7's pair: the Step-0 refusal should name which case
+   it is, and a missed cause must be recordable even when no recommendation exists
+   (option `none` without an options table).
+6. **Cheap sweep** — `preflight_csv.py`'s empty date-format table on this export;
+   `review.md`'s verbatim-paste rule at 140k characters (size strategy); pre-registration
+   preload when `findings.json` already carries the answer (R4 finding 2); `/scope`
+   dispatch scripting must cover the question-confirmation ask (an orchestration lesson
+   for every future brief, demonstrated at R1).
+
+Also carried: the quicklime and diesel stories sit ready in the corpus for a second
+meridian engagement once the scope question widens — the corpus supports more than one
+engagement, which acme never did.
