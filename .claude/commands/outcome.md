@@ -148,10 +148,11 @@ Print the rows written this run. Then:
 > frameworks` reads the tracker and proposes calibration changes for you to confirm; then
 > `/rank <client> --all` will order differently. Run them when ready."
 
-When every row written this run is `missed`, say instead that the tracker now records the
-signal and the calibration is unchanged until the practice decides its weight — the
-formula keeps `missed` out, and a hand-off that promises reordering it cannot deliver is
-wrong (caught by this phase's own gate run).
+When a `missed` row was written, the promise holds through the calibration: the rule in
+`practice/frameworks.md` counts a missed cause with `accepted` for the missed type — the
+practice under-ranked it — so `/setup` will propose a changed adjustment. (This hand-off
+once over-promised in the other direction, when `missed` carried no weight yet; the rule
+file is the authority on what it counts as, not this sentence.)
 
 Do not run either. Stop here.
 

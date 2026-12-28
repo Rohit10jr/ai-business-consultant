@@ -15,10 +15,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 FRAMEWORKS = REPO_ROOT / "practice" / "frameworks.md"
 
 FORMULA = re.compile(
-    r"adjustment = round\(25 × \(accepted − rejected\) / \(rows \+ (?P<k>\d+)\)\), capped at \+(?P<cap>\d+)"
+    r"adjustment = round\(25 × \(accepted \+ missed − rejected\) / \(rows \+ (?P<k>\d+)\)\), capped at \+(?P<cap>\d+)"
 )
 N_TABLE_ROW = re.compile(r"^\| (\d+) \| (\d+) \| (\d+) \| [^|]+ \| ([+−-]\d+) \|$", re.M)
-LIVE_ROW = re.compile(r"^\| `?([a-z-]+)`? \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| ([+−-]\d+) \|$", re.M)
+LIVE_ROW = re.compile(r"^\| `?([a-z-]+)`? \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \| ([+−-]?\d+) \|$", re.M)
 
 
 def read_rule():
@@ -29,8 +29,9 @@ def read_rule():
     return text, int(m.group("k")), int(m.group("cap"))
 
 
-def adjustment(accepted, rejected, rows, k, cap):
-    raw = 25 * (accepted - rejected) / (rows + k)
+def adjustment(accepted, rejected, rows, k, cap, missed=0):
+    # Mirrors the file's rule: missed counts with accepted (owner's decision, 2026-12-26).
+    raw = 25 * (accepted + missed - rejected) / (rows + k)
     rounded = int(raw + 0.5) if raw >= 0 else -int(-raw + 0.5)  # half away from zero
     return min(rounded, cap)
 
@@ -70,10 +71,17 @@ class CalibrationRuleTests(unittest.TestCase):
         live = LIVE_ROW.findall(section)
         # Either /setup has written rows, or the placeholder says none - never silence.
         self.assertTrue(live or "_none yet_" in section, "no live rows and no placeholder: the table is gone")
-        for ftype, n, a, m, r, adj in live:
+        for ftype, n, a, m, r, missed, adj in live:
             with self.subTest(finding_type=ftype):
-                self.assertEqual(int(n), int(a) + int(m) + int(r))
-                self.assertEqual(adjustment(int(a), int(r), int(n), k, cap), to_int(adj))
+                self.assertEqual(int(n), int(a) + int(m) + int(r) + int(missed))
+                self.assertEqual(adjustment(int(a), int(r), int(n), k, cap, int(missed)), to_int(adj))
+
+    def test_a_single_missed_row_counts_like_an_acceptance(self):
+        # The owner's rule, 2026-12-26: a missed cause is an acceptance the practice
+        # never got to offer, so one missed row moves its type +8 like one accepted.
+        _, k, cap = read_rule()
+        self.assertEqual(adjustment(0, 0, 1, k, cap, missed=1), adjustment(1, 0, 1, k, cap))
+        self.assertEqual(adjustment(0, 0, 1, k, cap, missed=1), 8)
 
     def test_full_weight_is_a_limit_reached_only_with_evidence(self):
         _, k, cap = read_rule()

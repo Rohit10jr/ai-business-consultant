@@ -246,9 +246,13 @@ carried `rank_*` keys: name every finding whose verdict band differs from its st
 changed." The within-one-run line above isolates the calibration's effect; this one
 catches what it structurally cannot — a band crossing caused by the table itself changing
 between runs, which once went unreported precisely because each line looked only where it
-was told (phase 7, Finding 16). Fresh scoring agents move raw scores by a few points on
-their own, so name the calibration change only as the cause when the calibration actually
-changed; otherwise say the movement is re-scoring noise.
+was told (phase 7, Finding 16). Attribute each change to what actually changed, checked
+against the stored keys, in this order: the calibration (compare the stored
+`rank_calibration`), the weights (compare the stored `rank_weights`; a stored run without
+that key predates it — say so rather than guessing), and only when neither moved,
+re-scoring noise — fresh scoring agents move raw scores by a few points on their own. A
+run of this command once had to name a weights change its rule had no clause for; the
+clause and the stored key exist so the next one does not improvise.
 
 Sanity check before presenting — say the result of each, in one line:
 
@@ -276,6 +280,7 @@ Add to each scored finding, and change nothing else in it:
 "rank_impact": 0, "rank_confidence": 0, "rank_fixability": 0,
 "rank_fixability_band": "...", "rank_finding_type": "<from the list>",
 "rank_calibration": 0, "rank_fixability_calibrated": 0, "rank_score_uncalibrated": 0,
+"rank_weights": "<impact>/<confidence>/<fixability>, as applied, e.g. 45/30/25",
 "rank_flags": [...], "rank_rationale": [...],
 "rank_date": "YYYY-MM-DD", "status": "ranked"
 ```
