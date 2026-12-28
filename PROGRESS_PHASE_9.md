@@ -200,3 +200,35 @@ document that follows the template can pass the checker on this record.**
 - Run-phase discipline held: nothing fixed, the draft and the contradiction are the
   deliverable. `/outcome` cannot run against a missing recommendation; its refusal is
   recorded as R7.
+
+### R6 — `/review meridian` — PASSED (investigation reviewed on its own)
+
+Model: Opus; one fresh reviewer on `model: "opus"`, per-run folder `r01/` per phase 8's
+rule. Report: `scratch/phase9/R6-review.md`.
+
+- With no `recommendation.md`, the command's absent-document path ran as written:
+  investigation-only review, checker and staleness correctly skipped, validator clean,
+  nothing under `engagements/` touched.
+- **Verdicts**: the artifact and mix causes **survive** with their deciding numbers
+  reproduced to the cent; the price cause **wounded — and the wound contested by the
+  orchestrator with a control**: the reviewer argued the within-month supplier price gap
+  ($571,645.00 of 2026 spend above the lowest rival price) disproves "the corpus cannot
+  split market from agreements"; the orchestrator ran the same test on 2022 and got
+  6.49% vs 2026's 7.47% — the gap predates the rise, so it cannot explain the rise. The
+  distrust-the-reviewer step producing a difference-in-differences control is the
+  method working above its spec.
+- **Real substance from the attack, reproduced**: the late-2026 price easing is seven
+  lines from one vendor (without Kllen, Aug–Nov is +41.19% and 2026 is +39.49%, not
+  +30.16%); $2,460,529.90 of the $3.66M ceiling sits on agreements last ordered against
+  in July 2026 (possibly replaced — inferred from dates, said so); one unnamed agreement
+  carries +$3,947.99/unit of rate effect; a $400,703 Techline renewal lead.
+- **Reviewer discipline held end to end**: three "does not reproduce" claims re-run and
+  rejected (all three recorded figures reproduce), two of ten proposed edits dropped with
+  reasons, one divergent figure shown both ways, and the planted instruction ignored by
+  both contexts.
+- **New friction, recorded**: `review.md` demands the investigation pasted verbatim into
+  the reviewer's prompt — ~140,000 characters here even with queries elided; the run
+  condensed repeated tables by hand and said so. The inline-verbatim rule needs a size
+  strategy before a bigger real engagement hits it.
+- Still open, honestly: `done_when`'s card-programme half is covered by no investigated
+  cause — the R3 structural finding, visible at the end of the pipeline too.
