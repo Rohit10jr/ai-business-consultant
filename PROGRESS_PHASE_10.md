@@ -111,6 +111,32 @@ claim.** Consequences and the recovery:
   #17 — merging it merges all three**, and GitHub will mark the other two merged
   automatically.
 
+### G2 — `/synthesize meridian` — **PASSED: the end-state document exists**
+
+Model: Opus. Report: `scratch/phase10/G2-synthesize.md`.
+`engagements/meridian/recommendation.md` is on disk and the checker exits 0 on it — the
+document phase 9 proved unwritable, written legally on a dollars-per-unit baseline.
+
+- Three options, every movement in "$ per unit": A corrects the measure alone
+  (22,385.39 → 9,237.32, ceiling $0); **B, recommended**, corrects the measure and takes
+  the price rise to the renewals (up to $3,655,473.72, joint movement to as low as
+  7,119.44, pair recorded at $0 shared); C corrects the measure and holds the mix
+  (→ 13,966.70), with the opposite-sign cause explained in its own lines. The price claim
+  stays "up to" with the market caveat — exactly the honest document the record supports.
+  The card programme's absence is said in the document.
+- **One more defect found at the finish line, fixed in-phase** (c24a8d6): with an
+  unchanged shared denominator, the correct joint delta mathematically equals the sum of
+  the single deltas, and the delta-sum ban fired on the right answer — the run obeyed
+  "removed, not softened" and shipped the figure in Arithmetic only. The checker now
+  tracks true joint divisions apart from other movement-grade arithmetic, exempts figures
+  tracing to one, still bans bare sums, accepts a joint denominator written as plain `d₀`
+  when a recorded delta is zero, and no longer crashes a cp1252 console printing a
+  refused line (both fixes tested from the gate's own constructions; both live documents
+  re-checked clean).
+- Also recorded: the ladder-explains-itself rule attributes inversions to overlap only —
+  C moves less than A because its second cause has the opposite sign, which the document
+  explained unprompted; the rule's wording gains that case in the next sweep.
+
 ### G2a — `/outcome meridian` with no recommendation — PASSED
 
 Model: Opus. Report: `scratch/phase10/G2a-outcome-norec.md`. Cluster 5 proven live: the
