@@ -136,7 +136,8 @@ and the flag tells the human why.
 as share of the gap the scope names, with the whole table mapped, not just its top row:
 ≥ 20% of the gap → 85–100; 10–20% → 60–84; 3.3–10% → 35–59; < 3.3% → 10–34 (the same
 ratios as the points table: 3, 1.5 and 0.5 points against the ≥3-points top row). Within
-a band, the score scales linearly with the share. The scoring prompt states this mapping
+a band, the score scales linearly with the share; in the top band, 100 means the whole
+gap, so 85 + 15 × (share − 20%) ÷ 80%. The scoring prompt states this mapping
 verbatim so parallel scorers cannot convert differently and move the cut — a phase-9 run
 improvised the top row and had to flag that its picks depended on the improvisation, and
 the tier-1 review showed the lower boundaries were still each scorer's own.
@@ -184,7 +185,7 @@ Each agent returns a JSON array, one object per finding:
   "confidence": 0, "confidence_basis": "<which evidence row applied>",
   "fixability": 0, "fixability_band": "easy | medium | hard | political",
   "finding_type": "<one entry from the Finding types list, verbatim>",
-  "flags": ["unquantified", "mix-confounded", "bundle-unchecked"],
+  "flags": ["unquantified", "mix-confounded", "bundle-unchecked", "offsetting"],
   "rationale": ["1–3 bullets, each citing a figure label from the finding"]
 }
 ```
