@@ -125,6 +125,38 @@ self-reported: the checker's source read beyond "to run them" again (same licenc
 question as phase 9, recorded), and a template-vs-Step-1 ordering tension (movement order
 beat lead-with-unknown; one line for the next sweep).
 
+## Findings from review
+
+Tier 1 — Codex, request in `scratch/REVIEW_REQUEST_PHASE10.md`, output in
+`scratch/codex_review_phase10.txt`. Six findings — the four P1s were **working exploits
+of this phase's own loosenings**, each closed with the reviewer's construction as a test
+(cf54933):
+
+1. **The zero-delta exception was global across causes** — a frozen-denominator ratio for
+   one cause could borrow another cause's zero. Joint ratios are now checked per cause:
+   a numerator delta used obliges that same cause's denominator delta, unless that
+   cause's own delta is zero.
+2. **A bare delta-sum could launder through a cancelling joint term** (`sum + joint −
+   joint`). Jointness is now inherited by exactly one form: `delta = to − from`, two
+   terms.
+3. **`scale` accepted any positive number, and a per-unit movement could be relabelled
+   "points of the baseline"** on numeric coincidence. Scale is exactly 100 or 1, and the
+   points-of-the-baseline prose police checks scale-100 movement values only (bare "pts"
+   stays permissive by design, for decomposition terms).
+4. **Printed-term matching was substring matching** — `1,726` was "printed" by
+   `41,726.50`. Boundary-aware now; the first cut of the boundary rejected the real
+   record's own honest "…83, change…" outputs and was tuned against them (a prose comma
+   is punctuation; a comma before a digit is grouping).
+5. **The non-points impact bands mapped only the top row** — the full table is now
+   stated (20/10/3.3% of the gap against the 85/60/35 boundaries, linear within).
+6. **Gate coverage gaps**: `/rank`'s and `/review`'s changed behaviour had no fresh runs
+   — closed with G5 and G6 below rather than argued with; and the progress header's
+   placeholder is replaced by the verdict at finalisation, as the reviewer demanded.
+
+The reviewer also independently confirmed what matters most: absent-scale-means-100
+genuinely preserves every old record, and merge 6de0b3c genuinely contains the phase-8
+decisions with phase 9 an ancestor.
+
 ## Mid-phase discovery: PR #16 was never merged
 
 A grep that should have matched `outcome.md`'s current hand-off text matched its
