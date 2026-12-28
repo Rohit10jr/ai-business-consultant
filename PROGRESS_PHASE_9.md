@@ -99,3 +99,31 @@ validator clean.
   edits made through the shell against standing rules. Also a tool observation for the
   record: `preflight_csv.py` reported no date-format table for this export (one format
   throughout — the run verified by query).
+
+### R3 — `/rank meridian` — PASSED
+
+Model: Opus; three scoring agents dispatched on `model: "opus"`, prior keys stripped.
+Report: `scratch/phase9/R3-rank.md`.
+
+- **The triage got the right answer**: 12 scored, none vetoed, and "the top three by
+  score" selects exactly the three true causes of the KPI rise — the recording artifact
+  (94), the mix shift (81), the like-for-like price rise (79). Both comparison lines
+  printed correctly ("Calibration moved nothing"; stored-run line honestly N/A on a first
+  run). Byte-identity outside `rank_*`/`status` re-checked.
+- **Three harness findings, recorded for the next fix phase (run-phase discipline: nothing
+  edited mid-run):**
+  1. **The impact rubric assumes a points-of-baseline metric.** This baseline is dollars
+     per unit; the runner scaled the file's "3 points / 20% of gap" row to share-of-gap,
+     told all three scorers so, and quantified the sensitivity: under a
+     percentage-points reading, positions #2–#5 reshuffle and a tie lands exactly on the
+     top-three cut. The bands need a stated rule for non-points baselines.
+  2. **No rule for offsetting effects**: the mix finding *lowers* the KPI by $4,729.38
+     per unit and ranks #2 on absolute size; the rubric never says whether impact is
+     signed.
+  3. **Baseline-anchored impact caps whole scope areas**: the card-programme findings
+     cannot rise above park against a per-transformer baseline even though the scope's
+     `done_when` demands the card answer — same family as phase 8's "picks all
+     investigated" observation: triage structure, not scoring error.
+- Also noted: the beyond-key discovery (`transformer-dollars-outside-kpi-codes`, $35.4M)
+  parks as `unquantified` because its magnitude is not expressed in the baseline metric —
+  the rules working as written, and a case study for finding 1 above.
