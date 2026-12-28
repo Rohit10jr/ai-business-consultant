@@ -148,7 +148,10 @@ Print the rows written this run. Then:
 > frameworks` reads the tracker and proposes calibration changes for you to confirm; then
 > `/rank <client> --all` will order differently. Run them when ready."
 
-When a `missed` row was written, the promise holds through the calibration: the rule in
+When no rows were written at all, say so and promise nothing — the hand-off above is for
+runs that recorded something (a gate run printed it with 0 outcomes, which read as a
+promise nothing supported). When a `missed` row was written, the promise holds through
+the calibration: the rule in
 `practice/frameworks.md` counts a missed cause with `accepted` for the missed type — the
 practice under-ranked it — so `/setup` will propose a changed adjustment. (This hand-off
 once over-promised in the other direction, when `missed` carried no weight yet; the rule
