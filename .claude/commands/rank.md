@@ -132,6 +132,17 @@ The last row is the rule that matters. Do not estimate a magnitude the finding d
 contain. A finding that "looks big" without a figure tying it to the baseline scores 10,
 and the flag tells the human why.
 
+**When the baseline is not points** — a per-unit cost, an absolute ratio — the bands read
+as share of the gap the scope names: a magnitude covering ≥ 20% of the baseline gap sits
+in the top band, scaled linearly below, and the scoring prompt says this mapping is in
+force. A phase-9 run improvised exactly this and had to flag that its picks depended on
+the improvisation; it is now the rule, stated to every scorer the same way.
+
+**Impact is unsigned, and direction is flagged.** A finding that moves the baseline the
+client's way — an offsetting mix, a cost that fell — scores on its absolute size: triage
+ranks what deserves attention, not what hurts. It carries the flag `offsetting` so the
+human reading the table sees the direction before spending a pick on it.
+
 ### Confidence (0–100)
 
 How far the finding's own evidence trail supports the number as stated.
@@ -250,6 +261,11 @@ Sanity check before presenting — say the result of each, in one line:
   — if the client already knows the top three, say so; that is a result about the corpus,
   not a reason to reorder.
 - No vetoed finding appears in the ranked list.
+- If `scope.md`'s `done_when` names an area that none of the likely picks covers (the
+  baseline-anchored impact bands structurally cap some scope areas below the cut — a
+  card-programme finding cannot outrank a per-transformer baseline's own causes), say so
+  in one line under the ask, so the human can spend a pick on coverage knowingly
+  (phase 9, R3).
 
 ## Step 4: Annotate `findings.json` — additively
 

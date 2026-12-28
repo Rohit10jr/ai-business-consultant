@@ -33,6 +33,10 @@ from collections import Counter, OrderedDict
 from pathlib import Path
 
 DATE_CLASSES = OrderedDict([
+    # Timestamp before plain date: a real export's "2026-11-30T00:00:00.000" matched
+    # nothing here, so its date column fell below the threshold and vanished from the
+    # report entirely (phase 9, R2).
+    ("iso timestamp YYYY-MM-DDThh:mm:ss", re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?$")),
     ("iso YYYY-MM-DD", re.compile(r"^\d{4}-\d{2}-\d{2}$")),
     ("day-first DD/MM/YYYY", re.compile(r"^\d{2}/\d{2}/\d{4}$")),
     ("month YYYY-MM", re.compile(r"^\d{4}-\d{2}$")),

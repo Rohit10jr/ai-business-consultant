@@ -268,6 +268,14 @@ class RankTests(unittest.TestCase):
         # Finding 19: the rounding rule is named, not left to the runner.
         self.assertRegex(self.text, r"Round to an integer, \*\*half\s+away from zero\*\*")
 
+    def test_impact_bands_cover_non_points_baselines_and_signed_effects(self):
+        # Phase 9, R3 findings 1-3: the bands assumed points; offsetting effects had no
+        # rule; scope areas capped below the cut went unsaid.
+        self.assertIn("**When the baseline is not points**", self.text)
+        self.assertIn("**Impact is unsigned, and direction is flagged.**", self.text)
+        self.assertIn("`offsetting`", self.text)
+        self.assertRegex(self.text, r"If `scope.md`'s `done_when` names an area that none of the likely picks covers")
+
     def test_band_crossings_against_the_stored_run_are_reported(self):
         # Phase 7, Finding 16: the within-run line was correct and silent about the
         # crossing the calibration-table change itself caused.
@@ -323,6 +331,14 @@ class OutcomeTests(unittest.TestCase):
         self.assertRegex(self.text, r"When every row written this run is `missed`")
         self.assertRegex(self.text, r"the calibration is unchanged until the practice decides its weight")
 
+    def test_a_missing_recommendation_names_its_case_and_misses_are_still_recordable(self):
+        # Phase 9, R7: one refusal message for two states, and the missed-cause question
+        # sat unreachable behind it.
+        self.assertRegex(self.text, r"`/synthesize <client>` has not been run")
+        self.assertRegex(self.text, r"ran and\s+stopped before writing")
+        self.assertRegex(self.text, r"still ask the\s+once-per-run fields and Step 2's closing missed-cause question")
+        self.assertRegex(self.text, r"Only\s+`missed` rows may be written in this state")
+
     def test_a_triage_error_can_reach_the_tracker(self):
         # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
         # recommendation, so the loop completed without recording that the wrong thing
@@ -369,6 +385,11 @@ class InvestigateTests(unittest.TestCase):
         # Phase 7, Finding 5: two runs decomposed the same metric over different
         # aggregates and reported magnitudes 1.7x apart.
         self.assertIn("**The decomposition names its base, and the base is the finding's own.**", self.text)
+
+    def test_ceilings_never_exceed_actual_overpayment_and_preloads_are_labelled(self):
+        # Phase 9, R4 findings 2-3.
+        self.assertIn("**And it never exceeds what was actually paid above the baseline rate**", self.text)
+        self.assertRegex(self.text, r"confirmation test, not a prediction")
 
     def test_preregistration_is_independent_and_thresholds_are_derived(self):
         # Phase 7, Findings 4 and 26: the runner read the prior entry's thresholds and
@@ -502,6 +523,13 @@ class SynthesizeTests(unittest.TestCase):
         # checker now accepts exactly that form on Ceiling and Movement lines.
         self.assertIn('the checker accepts the not-derivable form', self.text)
 
+    def test_ceiling_semantics_after_the_real_corpus(self):
+        # Phase 9, R5 frictions 5-7: ceiling-ordering buried the cause that explained the
+        # whole question; a zero or not-derivable ceiling needed a stated place.
+        self.assertRegex(self.text, r"ordered by effect on the baseline")
+        self.assertRegex(self.text, r"never\s+by ceiling alone")
+        self.assertRegex(self.text, r"honestly zero \(a measurement fix: large effect on the metric, no\s+cash\), contributes no term")
+
     def test_options_trade_different_things_and_include_do_less(self):
         self.assertIn("Two or three options", self.text)
         self.assertIn("**do-less** option", self.text)
@@ -532,6 +560,14 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("Run tools/preflight_csv.py on every CSV before its first query", self.text)
         self.assertIn("<run-folder>/qNN_<name>.py", self.text)
         self.assertIn("`<run-folder>/verify_<n>.py`", self.text)
+
+    def test_the_size_rule_keeps_the_case_verbatim(self):
+        # Phase 9, R6: a 140k-character investigation was hand-condensed into the
+        # reviewer's prompt; verbatim-or-frozen-copy is now the rule.
+        self.assertIn("**The size rule.**", self.text)
+        self.assertIn("investigation_under_review.json", self.text)
+        self.assertRegex(self.text, r"a condensed\s+paste is a transcription the reviewer cannot distrust")
+        self.assertRegex(self.text, r"reads the copy this dispatch froze, never the live file")
 
     def test_staleness_liveness_and_summary_arithmetic(self):
         # Phase 7, Findings 9, 10 and 31: the review never asked whether the document

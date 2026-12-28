@@ -168,8 +168,13 @@ slug and the figure label from `investigation.json`, or `scope.md` for the basel
 <question, verbatim>. Baseline: <baseline line, verbatim> (scope.md).
 
 ## What we found
-One paragraph per established or partial cause, in ceiling order: the claim sentence
-verbatim, its strength, its ceiling in rupees [slug · recoverable_at_most], its movement of
+One paragraph per established or partial cause, ordered by effect on the baseline — the
+movement where one is recorded, the stated metric effect in words where it is not; never
+by ceiling alone, which collapses a measurement fix to zero and ranks the cause that
+explains the whole question last (phase 9: an established $0 cause explained more than
+the entire KPI rise and ceiling-ordering buried it under a partial $3.7M one). Each
+paragraph: the claim sentence
+verbatim, its strength, its ceiling [slug · recoverable_at_most], its movement of
 the baseline from → to (delta) [slug · baseline_movement_at_most] or "movement not
 derivable", whether the client already knew it, and the named remainder. Partial causes
 carry "up to" and their open alternative. Then one line per cause that could not be

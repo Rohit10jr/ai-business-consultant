@@ -132,6 +132,13 @@ For each candidate:
 Interview claims are candidates too, tagged with who said them; the CFO's theory is tested
 the same way as yours.
 
+**Where `findings.json` already carries a candidate's answer** — a Step 1 re-derivation
+or a recorded figure settles the kill query before it runs — the pre-registration is a
+confirmation test, not a prediction, and `hypotheses.json` says so on that candidate. The
+derivation rule below still pins its threshold; what changes is only the honest label
+(phase 9, R4: most of a decomposition-shaped engagement's candidates arrive pre-answered,
+and calling them predictions overstated what pre-registration proved).
+
 **Thresholds are derived, not chosen.** Every `killed_if` figure carries a
 `threshold_from`: the recorded figure or corpus quantity it is computed from, with the
 arithmetic — "≤ the 2024 monthly maximum for the channel (<value>, from
@@ -305,6 +312,12 @@ row counts. This is
 the figure that compares between causes and adds across them. It is never expressed in
 points of the baseline; a money delta divided by the baseline's frozen denominator is not a
 movement of the baseline, and the unit `pts` on this figure is a validator error.
+**And it never exceeds what was actually paid above the baseline rate**: for a price
+cause, "volume × rate delta" read literally can exceed the real overpayment when volumes
+shifted between the periods — compute both, record the smaller as the ceiling and the
+larger as evidence with one line saying why they differ (phase 9: the literal reading
+gave $4.0M where $3.66M was actually paid above 2022 prices, and the run had to improvise
+this rule).
 
 **`baseline_movement_at_most` — the baseline recomputed with the fix applied.** Every
 baseline this command has met is a ratio — contribution ÷ net revenue for a margin,
