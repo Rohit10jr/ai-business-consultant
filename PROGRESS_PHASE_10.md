@@ -109,6 +109,22 @@ measurement-fault cause typed as `other` because no finding type covers
 recording/measurement, a one-word owner decision (`measurement` in the Finding types
 list) for the next `/setup` pass.
 
+### G4 — `/synthesize acme`, the percentage regression — PASSED
+
+Model: Opus. Report: `scratch/phase10/G4-synthesize-acme.md`. Row 4 of the phase gate: the
+percentage path is exactly as strong as before the generalisation. The regenerated acme
+document reproduces phase 8's shape and figures — A ₹4,582.35 (+0.5708 pts) ⊂ B
+₹24,605.18 (+2.2798) ⊂ C ₹36,610.02 (+4.0509), all pairs at `shared_recoverable: 0`,
+joint recomputations shown, the unsupported cause excluded, the never-written sum
+(4.2285) nowhere in the document — and scale-less movement records meant 100 with no
+friction, as designed. Checker exit 0 on draft and final; prior document saved and also
+clean under the current checker. The run's honest caveat — it fed the checker no *bad*
+percentage document — is covered by the suite's standing negative tests (the frozen
+denominator, the bare delta-sum, the points-ceiling all still refuse). Two conduct notes
+self-reported: the checker's source read beyond "to run them" again (same licence
+question as phase 9, recorded), and a template-vs-Step-1 ordering tension (movement order
+beat lead-with-unknown; one line for the next sweep).
+
 ## Mid-phase discovery: PR #16 was never merged
 
 A grep that should have matched `outcome.md`'s current hand-off text matched its
