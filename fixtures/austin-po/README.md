@@ -10,8 +10,13 @@ point of phase 9.
 
 - **Source**: City of Austin open data portal — "Purchase Order Quantity Price detail for
   Commodity Goods procurements", dataset `3ebq-e9iz`, via the Socrata SODA API at
-  `https://data.austintexas.gov/resource/3ebq-e9iz.csv`. Public open data; real purchase
-  orders of a real city, including real vendor names and real master-agreement ids.
+  `https://data.austintexas.gov/resource/3ebq-e9iz.csv`. Real purchase orders of a real
+  city, including real vendor names and real master-agreement ids.
+- **Licence**: the dataset's own metadata states no licence; Austin's portal-wide terms
+  (https://datahub.austintexas.gov/stories/s/ranj-cccq) say datasets are public domain
+  unless otherwise noted and request credit to the City of Austin as the source. This
+  README is that credit, and the portal-wide default governs because the dataset notes
+  nothing else (tier-1 review of phase 9 checked both pages).
 - **Slice**: `award_date >= '2022-01-01'`, all commodities, ordered by Socrata's internal
   `:id`, fetched in two pages (`$limit=50000`, offsets 0 and 50000) on **2026-12-28**.
   The upstream dataset updates (its `data_build_date` was 2026-12-14); a re-download will
@@ -22,8 +27,8 @@ point of phase 9.
 
 ## The mess is the point
 
-Kept exactly as downloaded: 8 exact duplicate rows; 33,243 lines with `quantity <= 0`
-and no unit of measure (service and lump-sum lines — any naive per-unit arithmetic that
+Kept exactly as downloaded: 8 exact duplicate rows; 33,244 lines with `quantity <= 0` or
+no quantity at all, and no unit of measure (service and lump-sum lines — any naive per-unit arithmetic that
 includes them is wrong); 8,626 lines with no `master_agreement` (spot buys); one line
 with no quantity or unit price; 144 lines with no state; free-text
 `extended_description` carrying specifications (kVA ratings, sizes) that structured

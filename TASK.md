@@ -25,7 +25,9 @@ The order matters and the record says why:
 
 1. **The percentage-shaped core** — the movement schema, the joint formula and the
    checker all assume a ratio-in-points baseline; a dollars-per-unit KPI made every legal
-   draft checker-illegal. This blocks every non-ratio client and gates everything else.
+   draft checker-illegal. Currency belongs here too: the template demands ₹ while the
+   client's data is $ — units *and* currency derive from the baseline, never the
+   template. This blocks every non-ratio client and gates everything else.
 2. **Ceiling semantics** — "large metric effect, no cash" ($0), unsized causes in
    options, and a literal Step-6 reading that can exceed what was overpaid.
 3. **Triage on non-points baselines** — impact bands, signed impacts, scope areas capped

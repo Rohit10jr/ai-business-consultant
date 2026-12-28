@@ -37,7 +37,8 @@ Rise: **+$10,536.57 per unit (+88.9%)**. The engagement's job is to explain and 
    Code `28586`, `quantity > 0`, kVA parsed from `extended_description` (`(\d+)\s*KVA`),
    class `< 100 kVA`: 2022 = $3,994,526.75 over 52,410 kVA-units = **$76.2169/kVA**;
    2026 = $6,974,687.09 over 62,875 kVA-units = **$110.9294/kVA** (**+45.5%**).
-   Ceiling if 2026 volume had priced at the 2022 rate: 6,974,687.09 − 76.2169 × 62,875 =
+   Ceiling if 2026 volume had priced at the 2022 rate (the unrounded rate — the displayed
+   4-decimal rate yields $2,182,549.50): 6,974,687.09 − (3,994,526.75 ÷ 52,410) × 62,875 =
    **$2,182,550.68** recoverable-at-most.
 3. **Mix moved the other way and masks it.** Small (<100 kVA) units went from 62% to 78%
    of goods units while the big classes got cheaper per kVA (500–1499: 64.7 → 40.4, −38%;

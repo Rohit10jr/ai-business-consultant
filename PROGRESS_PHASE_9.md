@@ -1,7 +1,12 @@
 # Phase 9 — PASS   [branch: phase-9-real-corpus]
 
-**Did the pipeline survive its first real corpus? Six commands of seven did, and the
-seventh failed in the most valuable way available.** On 57,804 real purchase-order lines
+**Did the pipeline survive its first real corpus? Its analysis did — to the cent — and
+its rules broke in exactly two honest places: one harness defect, one dispatcher defect.**
+Five commands performed clean; `/scope` wrote a faithful scope through a question gate my
+script left uncovered (graded FAILED on the command's own rule — the whole engagement
+downstream runs under a dispatcher-selected scope); `/review` proved its mechanism while
+deviating, recorded, from its verbatim-paste rule at 140k characters; and `/synthesize`
+could not legally write the document on a dollars-per-unit baseline. On 57,804 real purchase-order lines
 nobody designed, `/scope` recorded the client's own misleading KPI and flagged its
 artifact unprompted; `/discover` decomposed the KPI's +88.9% rise into recording, mix and
 price terms that reconcile to the cent against an answer key it never saw — and found
@@ -62,7 +67,17 @@ honestly not derivable, and eight genuine duplicate rows.
 
 ## The cold runs
 
-### R1 — `/scope meridian` — PASSED
+### R1 — `/scope meridian` — FAILED on the command's own gate; content faithful
+
+**Grade amended after the tier-1 review.** `scope.md` requires stopping and writing
+nothing when the user supplies no question choice; my script supplied none, and the
+runner chose the candidate nearest the client's words, wrote `scope.md`, and itself said
+the client should confirm. By the command's own rule that is a bypassed terminal gate —
+the original PASS below was this grader grading his own scripting gap kindly, and the
+reviewer was right to refuse it. The content observations stand; every downstream run is
+therefore evidence about the commands **under a dispatcher-selected scope**, said here
+once so each section need not repeat it. The scripting rule for every future brief:
+`/scope`'s question gate gets an owner answer, or the run stops there.
 
 Model: Opus. Report: `scratch/phase9/R1-scope.md`.
 
@@ -218,7 +233,14 @@ document that follows the template can pass the checker on this record.**
   deliverable. `/outcome` cannot run against a missing recommendation; its refusal is
   recorded as R7.
 
-### R6 — `/review meridian` — PASSED (investigation reviewed on its own)
+### R6 — `/review meridian` — PASSED on the mechanism; the verbatim contract deviated
+from and recorded
+
+**Grade sharpened after the tier-1 review**: `review.md` requires the investigation
+pasted verbatim with only `query_text` elided; at ~140k characters the run condensed
+tables by hand and said so. The verdicts below were produced and reproduced on real
+queries — the mechanism — but this run did not prove the command's specified reviewer
+path, and the verbatim-at-scale rule is in phase 10's clusters because of it.
 
 Model: Opus; one fresh reviewer on `model: "opus"`, per-run folder `r01/` per phase 8's
 rule. Report: `scratch/phase9/R6-review.md`.
@@ -272,6 +294,30 @@ subjects named R5's failure, so its first observation was not fully blind.
 | Phase gate | run phase: all seven commands recorded as passed, failed, or refused-by-design, with verbatim evidence; nothing in `.claude/` or `tools/` edited because a run went wrong |
 | Commits | (final count at the last commit) |
 
+## Findings from review
+
+Tier 1 — Codex, request in `scratch/REVIEW_REQUEST_PHASE9.md`, output in
+`scratch/codex_review_phase9.txt`. It independently reproduced **every headline figure in
+the answer key** against the raw snapshot — both KPIs, the ten zero-quantity lines, both
+$/kVA rates, the ceiling, quicklime's transition, the ProCard total — which is the
+strongest check this phase could receive. Six findings:
+
+1. **R1's PASS hid a bypassed human gate** — applied: grade amended to FAILED on the
+   command's own rule, the verdict paragraph rewritten, and the downstream caveat stated
+   once at the top.
+2. **R6's PASS skipped over the verbatim-contract deviation** — applied: grade sharpened
+   to "mechanism proven, specified path not proven".
+3. **The key's displayed ceiling arithmetic didn't reproduce its own result** (rounded
+   rate shown, unrounded rate used) — applied: the expression now derives the figure.
+4. **The snapshot's licence basis was under-documented** — applied: the portal-wide
+   public-domain terms, the credit request, and why they govern are now in the README,
+   with links.
+5. **The currency-genericity defect was missing from the phase-10 clusters** (the
+   template demands ₹; the data is $; the runner had to disobey) — applied: added to
+   cluster 1, where it belongs with the unit-genericity work.
+6. **README mess inventory off by one** (33,243 vs 33,244 — the blank-quantity line) —
+   applied.
+
 ## For the next phase
 
 Phase 10 is the mechanic's turn again, briefed from this record the way phase 8 was
@@ -284,8 +330,10 @@ briefed from phase 7's. The clusters, in the order a fixer should take them:
    every legal draft checker-illegal. The fix is a unit-generic movement (value-from /
    value-to in the baseline's own unit, recomputed, with the percentage form as one
    case), and with it the template/checker contradiction on "not derivable — <why>"
-   lines dissolves. **This blocks every non-ratio engagement, so it is the gate to any
-   real client whose KPI is not a margin.**
+   lines dissolves. The same cluster carries **currency genericity** (tier-1 review,
+   finding 5): the template demands ₹ while this client's data is $ — the currency must
+   derive from the baseline, never from the template. **This blocks every non-ratio
+   engagement, so it is the gate to any real client whose KPI is not a margin.**
 2. **Ceiling semantics** — R5 frictions 5–7: no way to say "large metric effect, no
    cash" ($0 ceilings rank below a partial $3.7M cause that explains less); no rule for
    an option containing an unsized cause; R4's Step-6 literal reading exceeding what was
