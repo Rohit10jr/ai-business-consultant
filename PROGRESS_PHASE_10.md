@@ -58,7 +58,7 @@ branch absorbed them — so this phase's PR supersedes #16 and #17 together.
 | Client-data guard | re-proved failing on a staged probe under `engagements/` (exit 1, path named), clean after |
 | Review | tier 1 — Codex, request in `scratch/REVIEW_REQUEST_PHASE10.md`; four P1 exploits found, all closed with its constructions as tests |
 | Phase gate | met — the end-state document exists checker-clean (G2), with every changed command file gate-run (G1–G6) and the percentage path regression-proven (G4) |
-| Commits | 25 on `phase-10-fixes` beyond phase 9, this one and the merge of PR #16 included |
+| Commits | 25 on `phase-10-fixes` beyond phase 9, the merge of PR #16 and this closing correction included |
 
 ## Disposition of the phase-9 clusters
 
