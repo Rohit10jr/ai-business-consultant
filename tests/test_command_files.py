@@ -333,7 +333,8 @@ class OutcomeTests(unittest.TestCase):
         # The hand-off once promised reordering missed rows could not deliver, then the
         # owner gave missed a weight; the sentence now points at the rule file as the
         # authority instead of hard-coding either state.
-        self.assertRegex(self.text, r"When a `missed` row was written, the promise holds through the calibration")
+        self.assertRegex(self.text, r"When a `missed` row was written, the promise holds through\s+the calibration")
+        self.assertRegex(self.text, r"When no rows were written at all, say so and promise nothing")
         self.assertRegex(self.text, r"the rule\s+file is the authority on what it counts as, not this sentence")
 
     def test_a_missing_recommendation_names_its_case_and_misses_are_still_recordable(self):
