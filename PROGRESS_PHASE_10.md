@@ -125,6 +125,29 @@ self-reported: the checker's source read beyond "to run them" again (same licenc
 question as phase 9, recorded), and a template-vs-Step-1 ordering tension (movement order
 beat lead-with-unknown; one line for the next sweep).
 
+### G5 — `/rank meridian --all` on the non-points baseline — PASSED
+
+Model: Opus; scoring agents on `model: "opus"`, prior keys stripped. Report:
+`scratch/phase10/G5-rank.md`. The coverage run the tier-1 review demanded.
+
+- **The full band mapping held**: 12 scored at 45/30/25 (the merged weights, on this
+  baseline for the first time), the three true causes at #1–#3, `offsetting` flagged on
+  the mix finding exactly as the rule intends.
+- **The `done_when`-coverage line fired, verbatim**: the card programme named as the area
+  no likely pick covers, capped below the cut by the baseline-anchored bands, "so
+  covering it means spending a pick on it knowingly" — R3's structural finding, now a
+  sentence the human actually sees at the ask.
+- **Attribution rules held on a record predating `rank_weights`**: "Against the stored
+  run: no band changed"; the runner verified the stored scores reproduce at 40/30/30 and
+  said the shifts mix a weights change with re-scoring noise — exactly the honest form.
+  `rank_weights` now stored on all 12.
+- Two nits found and fixed in-phase: the top band now says what 100 means (the whole
+  gap, linear from 85 at 20%); `offsetting` joined the example JSON's flags enum.
+- Honest observation, standing: the top three are all already-investigated causes — on a
+  record this decomposition-shaped, "top three by score" buys no fresh work; the marked
+  `— investigated` labels and the coverage line give the human what they need to spend
+  picks differently, and whether they should is the owner's weights question, not a rule.
+
 ## Findings from review
 
 Tier 1 — Codex, request in `scratch/REVIEW_REQUEST_PHASE10.md`, output in
