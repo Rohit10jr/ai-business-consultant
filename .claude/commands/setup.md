@@ -128,7 +128,9 @@ quoted, dated next to the entry, and confirmed like any other change.
 
 Write only the changes the user approved, to only the file they belong to. Preserve every
 section the user did not change. Keep the "Written by `/setup` only" line at the top of
-each file.
+each file. `/setup` never writes `practice/view.md` — that is `/practice`'s one file, as
+this command's two are its own; the two commands are inverses and neither drifts into
+the other's lane.
 
 Before writing, re-scan the text you are about to write for anything on the Step 2
 identifying list — and, when the tracker was read, for every value of its `client`
