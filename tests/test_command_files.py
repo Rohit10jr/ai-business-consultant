@@ -349,6 +349,7 @@ class OutcomeTests(unittest.TestCase):
         # The post-phase-10 sweep: each rule a gate run asked for, kept by a pin.
         self.assertRegex(self.text, r"the\s+recommended option's rows first")
         self.assertRegex(self.text, r"When the slug was already answered under an earlier option")
+        self.assertRegex(self.text, r"the shortcut\s+never answers the outcome question")
         self.assertRegex(self.text, r"shortcut shows \*\*every\*\* answer it carries")
         self.assertRegex(self.text, r"still\s+confirmed on its own")
         self.assertRegex(self.text, r"when the first candidate\s+row reaches its preview")
@@ -661,6 +662,76 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("## Step 1: The mechanical checks", self.text)
         self.assertIn("Part 0", self.text)
         self.assertIn("do not stop on them", self.text)
+
+
+class HandoverTests(unittest.TestCase):
+    def setUp(self):
+        self.text = read("handover.md")
+
+    def test_no_outcome_no_handover(self):
+        # BUILD_PLAN.md §"After phase 5": render the *accepted* recommendation.
+        self.assertRegex(self.text, r"at least one surviving row whose `outcome` is `accepted` or\s+`modified`")
+        self.assertRegex(self.text, r"run\s+`/outcome <client>` first")
+        self.assertRegex(self.text, r"\*\*No outcome, no handover\.\*\*")
+
+    def test_the_tier1_review_rules_are_pinned(self):
+        # The phase-11 Codex review's three P1s, each now a rule with teeth.
+        self.assertRegex(self.text, r"\*\*resolve supersessions\s+first\*\*")
+        self.assertRegex(self.text, r"An acceptance that was corrected to a rejection is a rejection")
+        self.assertRegex(self.text, r"the row must match the current recommendation")
+        self.assertRegex(self.text, r"\*\*entire option block verbatim\*\*")
+        self.assertRegex(self.text, r"they are never trimmed, reworded or demoted to prose")
+        self.assertRegex(self.text, r"Only steps the recorded decision supports")
+        self.assertRegex(self.text, r"\*\*at most three\s+fix-and-recompile rounds\*\*")
+        self.assertRegex(self.text, r"The template is never edited by a run")
+        self.assertRegex(self.text, r"escape\s+the content first, then substitute into the pristine template in one pass")
+
+    def test_render_never_rewrite_and_the_checker_gates_it(self):
+        self.assertRegex(self.text, r"no figure is computed here,\s+rounded here, or stated here for the first time")
+        self.assertRegex(self.text, r"\*\*Render, never rewrite\.\*\*")
+        self.assertRegex(self.text, r"check_recommendation\.py engagements/<client>/handover\.md")
+        self.assertRegex(self.text, r"\*\*Exit 0 or the\s+draft does not proceed\*\*")
+        self.assertRegex(self.text, r"line format is kept character-compatible")
+        # H2's harvest: the Arithmetic section rides along (the checker reads it by
+        # name), internal paths never reach the client, and the closing line does not
+        # overclaim queries for arithmetic-derived figures.
+        self.assertRegex(self.text, r"## Arithmetic\n<The recommendation's Arithmetic section, verbatim")
+        self.assertRegex(self.text, r"\*\*drop any file path\*\*")
+        self.assertRegex(self.text, r"arithmetic shown in this document, or the\s+baseline as your scope records it")
+        self.assertRegex(self.text, r"Not established: <the recommendation's own\s+words>")
+
+    def test_degradation_ladder_html_always_pdf_when_toolchain_exists(self):
+        self.assertRegex(self.text, r"Always write `engagements/<client>/handover\.html`")
+        self.assertRegex(self.text, r"Check for `lualatex` on PATH")
+        self.assertRegex(self.text, r"Never a blocking question, never a failed run")
+        self.assertRegex(self.text, r"Read the compiled PDF with the Read tool and look at it")
+        self.assertRegex(self.text, r"escaping LaTeX specials")
+
+    def test_never_sends_and_stays_in_the_engagement_folder(self):
+        self.assertRegex(self.text, r"\*\*This command never contacts anyone\*\*")
+        self.assertRegex(self.text, r"Nothing has been\s+sent: review the document, then send it yourself")
+        self.assertRegex(self.text, r"templates/`? are read, never written")
+
+
+class TemplateTests(unittest.TestCase):
+    def test_html_template_has_exactly_its_two_markers(self):
+        text = (REPO_ROOT / "templates" / "handover.html").read_text(encoding="utf-8")
+        self.assertEqual(text.count("{{BODY}}"), 1)
+        self.assertEqual(text.count("{{TITLE}}"), 1)
+        self.assertIn("@media print", text)
+        # A long source table breaks between rows with its header repeating - never
+        # forced whole onto one page (phase-11 review).
+        self.assertIn("thead { display: table-header-group; }", text)
+        self.assertNotIn("table, li { break-inside: avoid; }", text)
+
+    def test_tex_template_has_exactly_its_two_markers_and_stays_plain(self):
+        text = (REPO_ROOT / "templates" / "handover.tex").read_text(encoding="utf-8")
+        self.assertEqual(text.count("%%BODY%%"), 1)
+        self.assertEqual(text.count("%%TITLE%%"), 1)
+        # The plainness is the contract: every \usepackage beyond these two is a
+        # regression toward the reference pattern's recorded font/package pitfalls.
+        packages = re.findall(r"\\usepackage(?:\[[^\]]*\])?\{([^}]*)\}", text)
+        self.assertEqual(sorted(packages), ["geometry", "parskip"])
 
 
 class SetupTests(unittest.TestCase):

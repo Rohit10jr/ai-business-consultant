@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  /* Print-first: this file's job is Ctrl+P -> Save as PDF on any machine. */
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #1a1a1a;
+    background: #fff;
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 3rem 2rem 4rem;
+    line-height: 1.55;
+    font-size: 11.5pt;
+  }
+  h1 {
+    font-size: 19pt;
+    line-height: 1.25;
+    margin: 0 0 0.25rem;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 0.6rem;
+  }
+  .dateline { color: #555; font-size: 9.5pt; margin: 0.35rem 0 2rem; }
+  h2 {
+    font-size: 12.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 2rem 0 0.6rem;
+    color: #1a1a1a;
+  }
+  p { margin: 0.5rem 0; }
+  ul { margin: 0.5rem 0 0.75rem; padding-left: 1.3rem; }
+  li { margin: 0.25rem 0; }
+  strong { font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; margin: 0.75rem 0; font-size: 10pt; }
+  th, td { border: 1px solid #bbb; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: 700; }
+  @media print {
+    body { padding: 0; max-width: none; font-size: 10.5pt; }
+    h2 { break-after: avoid; }
+    /* Tables may break BETWEEN rows - a 40-row source table must not be forced onto
+       one page - and thead repeats on each page the table spans. */
+    tr, li { break-inside: avoid; }
+    thead { display: table-header-group; }
+    @page { margin: 2.2cm 2cm; }
+  }
+</style>
+</head>
+<body>
+{{BODY}}
+</body>
+</html>

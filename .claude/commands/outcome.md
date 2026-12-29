@@ -85,14 +85,17 @@ For each row, ask these, and wait for each answer:
 4. > "For *modified*: what changed? For *rejected*: what reason did they give?"
 
 **When the slug was already answered under an earlier option in this run**, and that
-option's row was confirmed and written, offer the shortcut first: "Same as
-`<earlier option>`'s answers for `<slug>`? Carrying: <outcome>, <type>, <pushback>, and
-<the question-4 answer, or 'nothing — not modified/rejected'>. Or answer fresh." The
-shortcut shows **every** answer it carries; anything it does not show is asked. A yes
-copies them into this option's row; the row is still per option/slug, still shown, and
-still confirmed on its own below. The client may genuinely have accepted a cause in one
-option and rejected it in another — the shortcut saves the retyping, never the
-distinction.
+option's row was confirmed and written, question 1 is still asked first — **the shortcut
+never answers the outcome question**: a skip must stay reachable, and an undecided option
+nodded through a shortcut would record an acceptance the client never gave (phase 11,
+H1 — the gate run met exactly this and had to judge). Only after question 1's answer
+matches the earlier row's outcome, offer: "Same as `<earlier option>`'s remaining answers
+for `<slug>`? Carrying: <type>, <pushback>, and <the question-4 answer, or 'nothing — not
+modified/rejected'>. Or answer fresh." The shortcut shows **every** answer it carries;
+anything it does not show is asked. A yes copies them into this option's row; the row is
+still per option/slug, still shown, and still confirmed on its own below. The client may
+genuinely have accepted a cause in one option and rejected it in another — the shortcut
+saves the retyping, never the distinction.
 
 Then show the row exactly as it will be written and ask:
 

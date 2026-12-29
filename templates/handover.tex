@@ -1,0 +1,22 @@
+% Handover memo - deliberately plain.
+% Compiles with: lualatex -interaction=nonstopmode <file>.tex
+% Packages are kept to the two that ship with every TeX distribution and cannot
+% surprise: geometry (margins) and parskip (paragraph spacing). No fontspec, no
+% icon fonts, no custom classes - the reference pattern's recorded pitfalls all
+% came from font/package exotica, and a handover memo needs none of it.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{parskip}
+\setcounter{secnumdepth}{0}
+\pagestyle{plain}
+
+\begin{document}
+
+{\LARGE\bfseries %%TITLE%%\par}
+\vspace{2pt}
+\hrule height 1.2pt
+\vspace{10pt}
+
+%%BODY%%
+
+\end{document}

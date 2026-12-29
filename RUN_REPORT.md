@@ -695,3 +695,32 @@ would exercise the widened scope question; and the small recorded nits (taxonomy
 `measurement` type; option-row ordering; the once-per-run fields on all-skip runs) make a
 half-day sweep when convenient.
 
+
+---
+
+## Phase 11 — the handover (2026-12-29)
+
+The pipeline now ends with a document a human can send. `/handover <client>` — the ninth
+command — renders what the tracker says the client **accepted** into `handover.md`
+(gated by the same checker as the recommendation), `handover.html` (print-first, works
+on every clone), and where `lualatex` exists, a typeset PDF that is compiled and
+**visually inspected** before it counts.
+
+**The meridian engagement closed its loop for real**: `/outcome` recorded Option B
+accepted (the new `measurement` finding type's first tracker row), and `/handover`
+produced all three artifacts — checker exit 0, no internal path shown to the client,
+the PDF clean after three inspection iterations that caught what exit codes cannot.
+An adversarial copy with one altered digit was refused by name.
+
+**The day's harvest**: ten command gaps from two gate runs plus a tier-1 review's three
+P1s (superseded acceptances could reopen the gate; the plan could contradict the
+recorded decision; the checker's structural grip could be trimmed away) — all fixed and
+pinned the same day. The nits sweep preceding this phase fixed the eight recorded rough
+edges and, under review, two real arithmetic holes in its own new rules.
+
+**Standing after phase 11**: nine commands, 256 tests, two engagements — one of them
+carrying a complete arc: scope → discover → rank → investigate → synthesize → review
+(twice, one kill) → client answer → re-investigation → re-synthesis → outcome →
+handover. What remains is phase 12 (the practice view — best deferred until a third
+engagement gives it rows to show) and the recorded brief-hygiene line for future
+runners.
