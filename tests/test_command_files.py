@@ -349,6 +349,7 @@ class OutcomeTests(unittest.TestCase):
         # The post-phase-10 sweep: each rule a gate run asked for, kept by a pin.
         self.assertRegex(self.text, r"the\s+recommended option's rows first")
         self.assertRegex(self.text, r"When the slug was already answered under an earlier option")
+        self.assertRegex(self.text, r"the shortcut\s+never answers the outcome question")
         self.assertRegex(self.text, r"shortcut shows \*\*every\*\* answer it carries")
         self.assertRegex(self.text, r"still\s+confirmed on its own")
         self.assertRegex(self.text, r"when the first candidate\s+row reaches its preview")
