@@ -205,15 +205,20 @@ Then read the table the hard way:
 - A cause may claim **only its own component's rate effect**. Not the interaction, not the
   other components, not the total. If the finding is "returns rose 14.8 points" and Supplier
   B's rate effect is 9.9, the claim is 9.9, and the sentence says where the other 4.9 went.
-- **A component absent from one period has no rate there, and no rate effect.** A category
-  bought only in the end period, a supplier dropped after the start: its whole contribution
-  is entry or exit — a named mix line, `rate effect = 0`, with the convention stated in the
-  table. Never impute the missing rate (not zero, not the other period's); a like-for-like
-  rate claim uses only components present in both periods, and the entrants and leavers are
-  listed with their mix contribution so the table still sums.
-- **A line item with zero units carries cost but no per-unit rate.** It goes on its own
-  named line at its money value, outside every rate effect — folding it into a rate divides
-  by nothing and invents a price.
+  A **mix cause** claims the pure-mix line (naming its field), never a component's rate
+  effect — the signed undo counterfactual below is recorded besides, not instead.
+- **A component absent from one period has no rate there, and no rate effect.** Never
+  impute the missing rate (not zero, not the other period's). An entrant appears as its own
+  line `+ s_i,1 × r_i,1`, a leaver as `− s_i,0 × r_i,0` — entry and exit terms, not rate
+  effects — with shares taken over the full denominator in each period, so the table still
+  sums to the total exactly. A like-for-like rate claim uses only components present in
+  both periods.
+- **A line item with zero units carries cost but no per-unit rate.** It never enters a
+  component's rate — folding it in divides by nothing and invents a price. In the money
+  reconciliation it appears at its money value; when the observed baseline includes that
+  money, the rate table carries one explicit bridge line,
+  `scale × (zero_unit_money₁ ÷ total_units₁ − zero_unit_money₀ ÷ total_units₀)`,
+  so the terms still sum to the observed change.
 
 For a finding that is not a rate — a rupee total, a step change in a rate card, a count —
 say so under `decompositions` with the reason, and decompose the *denominator of the
@@ -356,13 +361,24 @@ scale was hard-coded at 100 — the scale field exists so the baseline's own uni
 file's assumption, decides what a movement looks like.)
 
 **When the fix is undoing a mix shift, price the undo at the end period's own rates** —
-the client reverses the mix today, buying today's prices, so the movement is the baseline
-recomputed with start-period shares on end-period volumes and rates. The same reversal at
-start-period rates is a different number (the gap is the interaction term); record it as
-evidence with both labelled, and the movement claims only the end-rate version. A mix fix
-can move the baseline the client's **wrong** way — composition that got cheaper is still a
-real cause of the gap — and the movement records the honest sign rather than being dropped
-for it; what to do about it is `/synthesize`'s question, not yours.
+the client reverses the mix today, buying today's prices. Precisely: hold the end period's
+total denominator fixed, give each component `start share × end total denominator`, and
+apply its end-period rate. A leaver has a positive start share and no end rate, so the
+full undo is `not derivable` unless the corpus sources an end-period rate for it — never
+impute one. The same reversal at start-period rates is a different number (the gap is the
+interaction term); record it as evidence with both labelled, and the movement claims only
+the end-rate version. A mix fix can move the baseline the client's **wrong** way —
+composition that got cheaper is still a real cause of the gap — and the movement records
+the honest sign rather than being dropped for it; what to do about it is `/synthesize`'s
+question, not yours.
+
+**A mix undo interacts with any rate cause on the same field even at zero shared money** —
+the undo re-prices the very units whose rate the other cause moves, so the joint effect is
+not the sum of the two deltas. When a mix cause and a rate cause are both established on
+one field, run **one more query applying both fixes together** and record its from → to as
+`joint_movement_with: {<other slug>: {...}}` beside the movement; `/synthesize` may only
+combine the pair through that recorded joint recomputation, and without it must size the
+option on one cause and say so.
 
 The movement's record carries the query's **printed output verbatim** in `query_output`;
 the validator looks for all four terms in it, so a term that was typed into the JSON

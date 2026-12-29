@@ -349,7 +349,10 @@ class OutcomeTests(unittest.TestCase):
         # The post-phase-10 sweep: each rule a gate run asked for, kept by a pin.
         self.assertRegex(self.text, r"the\s+recommended option's rows first")
         self.assertRegex(self.text, r"When the slug was already answered under an earlier option")
-        self.assertRegex(self.text, r"just before the first row\s+is written, never earlier")
+        self.assertRegex(self.text, r"shortcut shows \*\*every\*\* answer it carries")
+        self.assertRegex(self.text, r"still\s+confirmed on its own")
+        self.assertRegex(self.text, r"when the first candidate\s+row reaches its preview")
+        self.assertRegex(self.text, r"before that row is shown for confirmation, never earlier")
 
     def test_a_triage_error_can_reach_the_tracker(self):
         # Phase 7, Finding 30: /outcome only ever saw the causes that reached a
@@ -366,10 +369,17 @@ class InvestigateTests(unittest.TestCase):
         self.text = read("investigate.md")
 
     def test_the_nits_sweep_rules_are_pinned(self):
-        # Post-phase-10 sweep, from G1's recorded gaps.
+        # Post-phase-10 sweep, from G1's recorded gaps; the entry/exit terms and the
+        # joint-counterfactual rule are the tier-1 review's own constructions.
         self.assertRegex(self.text, r"A component absent from one period has no rate there")
+        self.assertRegex(self.text, r"\+ s_i,1 × r_i,1")
+        self.assertRegex(self.text, r"− s_i,0 × r_i,0")
         self.assertRegex(self.text, r"A line item with zero units carries cost but no per-unit rate")
+        self.assertRegex(self.text, r"zero_unit_money₁ ÷ total_units₁")
         self.assertRegex(self.text, r"price the undo at the end period's own rates")
+        self.assertRegex(self.text, r"hold the end period's\s+total denominator fixed")
+        self.assertRegex(self.text, r"joint_movement_with")
+        self.assertRegex(self.text, r"run \*\*one more query applying both fixes together\*\*")
         self.assertRegex(self.text, r"reading their\s+source is also fine")
 
     def test_never_reads_the_fixture_answer_key(self):
@@ -496,10 +506,15 @@ class SynthesizeTests(unittest.TestCase):
 
     def test_the_nits_sweep_rules_are_pinned(self):
         # Post-phase-10 sweep: G4's ordering tension resolved, the document dated
-        # (review round 2: staleness rested on file times), the tool-source licence said.
-        self.assertRegex(self.text, r"This rule governs sentences, not section order")
+        # (review round 2: staleness rested on file times), the tool-source licence said,
+        # and the tier-1 review's mix-undo interaction closed at the combination rule.
+        self.assertRegex(self.text, r"This rule governs sentences inside those paragraphs")
+        self.assertRegex(self.text, r"never section\s+order")
         self.assertRegex(self.text, r"Drafted <YYYY-MM-DD>, from the investigation as of that date")
         self.assertRegex(self.text, r"reading their source is also fine")
+        self.assertRegex(self.text, r"A mix-undo cause is the exception to the formula even at zero shared money")
+        self.assertRegex(self.text, r"recorded `joint_movement_with` entry")
+        self.assertRegex(self.text, r"exactly two honest sources")
 
     def test_stale_document_is_flagged_and_verbatim_means_verbatim(self):
         # Phase 7, Findings 8 and 11: a refusal left a failing recommendation.md in
@@ -574,6 +589,8 @@ class ReviewTests(unittest.TestCase):
 
     def test_the_nits_sweep_rules_are_pinned(self):
         self.assertRegex(self.text, r"reading\s+their source is also fine")
+        self.assertRegex(self.text, r"`Drafted <YYYY-MM-DD>` header line")
+        self.assertRegex(self.text, r"entry \(\+s₁ × r₁\) or exit \(−s₀ × r₀\) line")
 
     def test_fresh_context_inline_content_whitelist(self):
         self.assertIn("spawn exactly one `general-purpose` reviewer", self.text)
