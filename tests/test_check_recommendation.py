@@ -49,6 +49,11 @@ class FigureTests(unittest.TestCase):
         errors = c.check("This saves 26% of something unsupported.", INV, SCOPE)
         self.assertTrue(any("'26'" in e for e in errors), errors)
 
+    def test_the_drafted_date_line_is_not_a_figure(self):
+        # The sweep's template change: every document opens with a drafted-on date.
+        text = "Drafted 2026-12-29, from the investigation as of that date.\n"
+        self.assertEqual(c.check(text, INV, SCOPE), [])
+
 
 class ArithmeticTests(unittest.TestCase):
     def test_arithmetic_result_is_computed_not_trusted(self):
