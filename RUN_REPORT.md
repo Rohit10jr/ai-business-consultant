@@ -724,3 +724,36 @@ carrying a complete arc: scope → discover → rank → investigate → synthes
 handover. What remains is phase 12 (the practice view — best deferred until a third
 engagement gives it rows to show) and the recorded brief-hygiene line for future
 runners.
+
+---
+
+## Phase 12 — the practice view (2026-12-29)
+
+The owner overturned the deferral with the right argument: the harness is cloned, every
+user starts their own tracker at zero, and the thin case is therefore the product's
+common case — so the view ships now, with honesty at small n as first-class behaviour
+rather than an apology. `/practice` — the tenth command, `/setup`'s inverse — runs
+`tools/practice_view.py`: deterministic (same rows, same view, byte for byte, LF
+everywhere), supersession-aware (chains included), and honest ("too few rows to mean
+anything yet" under three decided rows, the early banner under ten, no percentage it
+cannot defend).
+
+**The gate run was the thin case live**: on the real five-row tracker the view led with
+the early banner, refused every percentage, surfaced the one missed cause, and flagged
+truthfully that the calibration table does not match the newest rows. The presenting
+command stayed inside its three-pointer fence and recorded the interpretations it
+declined.
+
+**The tier-1 review held the merge twice over**: correction chains could double-count a
+superseded decision, and `!fixtures/**` turned out to pierce file-level ignores — a
+guard hole that covered not just the new `view.md` but a nested `tracker.csv`. Both
+closed with the reviewer's constructions as pins, plus four P2s (the flipped-outcome
+staleness miss, the sign-requiring table parser, swallowed typo outcomes, pointer
+conditions steerable by client text — now bound to the tool's own stdout flags).
+
+**Standing after phase 12**: ten commands, 282 tests, and the loop closed in both
+directions — the machine learns (`/outcome` → `/setup` → `/rank`) and the human can now
+watch it learn (`/practice`). The planned roadmap (BUILD_PLAN §7, phases 0–12) is
+complete. What remains is use: more engagements to feed the tracker, and the recorded
+residue (a second meridian engagement on the card programme; the first-real-client
+privacy checklist).

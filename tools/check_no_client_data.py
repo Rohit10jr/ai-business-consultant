@@ -77,6 +77,8 @@ REQUIRED_IGNORE_RULES = [
     "**/engagements/",
     "practice/tracker.csv",
     "**/practice/tracker.csv",
+    "practice/view.md",
+    "**/practice/view.md",
     "scratch/",
     "documents/",
     "*.xlsx",
@@ -112,6 +114,16 @@ def find_violations(paths: list[str], remedy: str = STAGED_REMEDY) -> list[str]:
         if CLIENT_DIR in parts:
             violations.append(
                 f"{path}: under `{CLIENT_DIR}/` - client data never enters git. {remedy}"
+            )
+            continue
+        # The practice's client-named files, at any nesting - the fixtures corpus
+        # allowlist does not excuse them, and `!fixtures/**` re-includes file-level
+        # ignores, so the guard holds the line the gitignore cannot (phase 12 tier-1
+        # review).
+        if len(parts) >= 2 and parts[-2] == "practice" and parts[-1] in ("view.md", "tracker.csv"):
+            violations.append(
+                f"{path}: `practice/{parts[-1]}` derives from client-named rows and "
+                f"never enters git, wherever it sits. {remedy}"
             )
             continue
         suffix = Path(parts[-1]).suffix

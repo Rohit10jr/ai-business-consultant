@@ -49,6 +49,21 @@ class FindViolationsTests(unittest.TestCase):
         ]
         self.assertEqual(guard.find_violations(paths), [])
 
+    def test_practice_view_and_tracker_are_rejected_everywhere(self):
+        # Phase-12 tier-1 review: `!fixtures/**` re-includes file-level ignores, so a
+        # nested practice/view.md could be force-added past the gitignore - the guard
+        # holds the line instead, corpus allowlist or not.
+        for path in ["practice/view.md",
+                     "fixtures/acme-d2c/practice/view.md",
+                     "fixtures/austin-po/practice/tracker.csv",
+                     "deep/nest/practice/view.md"]:
+            with self.subTest(path=path):
+                self.assertEqual(len(guard.find_violations([path])), 1)
+
+    def test_view_ignore_rules_are_required(self):
+        self.assertIn("practice/view.md", guard.REQUIRED_IGNORE_RULES)
+        self.assertIn("**/practice/view.md", guard.REQUIRED_IGNORE_RULES)
+
     def test_ordinary_repo_files_are_allowed(self):
         paths = ["README.md", "tools/check_no_client_data.py", ".claude/commands/scope.md"]
         self.assertEqual(guard.find_violations(paths), [])
