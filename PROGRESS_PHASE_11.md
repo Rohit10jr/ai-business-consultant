@@ -55,3 +55,31 @@ accepted the recommended Option B; nothing else was decided.
   than the version H1 declined.
 - Runner self-report: it overwrote a scratchpad helper file outside the repo without
   looking first — no repo impact, noted for brief hygiene.
+
+### H2 — `/handover meridian`, the end-state gate — PASSED, with a harvest
+
+Model: Opus. Report: `scratch/phase11/H2-handover.md`.
+
+- **All three artifacts exist**: `handover.md` (checker verdict verbatim: "OK - every
+  figure … traces"), `handover.html`, `handover_meridian.pdf` with its `.tex` kept.
+  Option B rendered from the two H1 tracker rows; A and C listed as "no decision
+  recorded"; the mix finding and stakeholder section trimmed with reasons.
+- **The compile-and-look loop earned its keep on its first outing**: pass 1 caught a
+  Movement line running 12pt into the margin, figures split across lines, a wrong
+  opening quote and bad table spacing — all invisible to exit codes; pass 2 clean (a
+  0.2pt overfull remains, invisible). Two iterations, all seven pages viewed each time.
+  The template needed no edits.
+- **The adversarial proof held**: one digit changed in a copy ($735,121.51 →
+  $753,121.51) and the checker exited 1 naming the figure. The real handover stayed
+  clean.
+- **The harvest — five command gaps, fixed in the same hour (d79ac2d)**: Step 1's
+  section list lacked the `## Arithmetic` section the checker reads by name (the run
+  had to add it to pass Step 2 — the conflict is now resolved in the file); no mapping
+  rule for `###` though the checker's overlap rules key on option headings; unanswered
+  scope parts had no home (now "Not established: …" under What-would-change);
+  the source table leaked internal `scratch/` paths to the client (now: keep the label,
+  drop the path); the mandated closing line overclaimed queries for arithmetic-derived
+  figures (now says "or to arithmetic shown in this document").
+- Honest residue: the run viewed only 2 of the HTML's 7 printed pages — the command
+  mandates visual inspection for the PDF only; the HTML's print behaviour is the
+  template's tested contract, not the run's. Recorded as the known trade.
