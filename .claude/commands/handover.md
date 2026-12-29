@@ -65,8 +65,11 @@ qualifies a number; trim freely what repeats.>
 
 ## What would change this advice
 <The accepted option's wrong_if lines and the open alternatives the recommendation names,
-each with its recorded size at stake. This section is mandatory — a handover without its
-caveats is the "report generator" this command must never become.>
+each with its recorded size at stake. If the recommendation says part of the question
+was not answered, it appears here as "Not established: <the recommendation's own
+words>" — the client paid for the whole question and is told which part this document
+does not cover. This section is mandatory — a handover without its caveats is the
+"report generator" this command must never become.>
 
 ## Considered and set aside
 <One line per option not accepted: its title, its recorded ceiling and movement, and the
@@ -74,9 +77,17 @@ outcome the tracker holds for it ("rejected — <reason from the row>") or "no d
 recorded". Nothing else about them.>
 
 ## Where every number comes from
-<The recommendation's figure-source table, filtered to the figures this document uses,
-plus one closing line: "Each figure traces to a query run against your own data during
-the engagement; the full record is in the engagement file."
+<The recommendation's figure-source table, filtered to the figures this document uses —
+keep each figure's label (the slug and field, the query name), **drop any file path**:
+`scratch/...` and the engagement's internal paths mean nothing to the client and do not
+belong in a document that leaves the building. One closing line: "Each figure traces to
+a query run against your own data during the engagement, or to arithmetic shown in this
+document over such figures; the full record is in the engagement file."
+
+## Arithmetic
+<The recommendation's Arithmetic section, verbatim. It stays last and it stays whole:
+the joint movements and derived figures the document quotes are legal **because** this
+section shows them, and the checker reads it by name.>
 ```
 
 Two hard rules inside the draft:
@@ -98,9 +109,11 @@ the same law as the one that stayed.
 ## Step 3: Always write `engagements/<client>/handover.html`
 
 Copy `templates/handover.html` and replace its single `{{BODY}}` marker with the draft's
-content converted by exactly this mapping — `#`/`##` → `<h1>`/`<h2>`, paragraph → `<p>`,
-bullet list → `<ul><li>`, `**bold**` → `<strong>`, table → `<table>` — and `{{TITLE}}`
-with the document's title line. No other change to the template: its styles are the
+content converted by exactly this mapping — `#`/`##`/`###` → `<h1>`/`<h2>`/`<h3>`,
+paragraph → `<p>`, bullet list → `<ul><li>`, `**bold**` → `<strong>`, table →
+`<table>` — and `{{TITLE}}` with the document's title line. Option headings
+(`### Option <X> — …`) are kept verbatim in the markdown draft — the checker's overlap
+rules read them by shape. No other change to the template: its styles are the
 product's, not the run's. Escape `&`, `<`, `>` in content. This file exists on every
 machine and every clone; a browser prints it to PDF (Ctrl+P) with nothing installed.
 
@@ -112,8 +125,8 @@ on PATH; install MiKTeX for the typeset version, or print the HTML to PDF from a
 browser" — and go to Step 5. Never a blocking question, never a failed run.
 
 Found → copy `templates/handover.tex`, replace its `%%TITLE%%` and `%%BODY%%` markers
-with the same content under this mapping — `##` → `\section*{}`, bullets →
-`itemize`, `**bold**` → `\textbf{}`, tables → `tabular` — **escaping LaTeX specials in
+with the same content under this mapping — `##` → `\section*{}`, `###` →
+`\subsection*{}`, bullets → `itemize`, `**bold**` → `\textbf{}`, tables → `tabular` — **escaping LaTeX specials in
 every piece of content: `$ % & # _ { } ~ ^ \` (client data is full of `$` and `%`;
 one unescaped dollar sign breaks the compile or, worse, silently typesets math)**. Then:
 

@@ -680,6 +680,13 @@ class HandoverTests(unittest.TestCase):
         self.assertRegex(self.text, r"check_recommendation\.py engagements/<client>/handover\.md")
         self.assertRegex(self.text, r"\*\*Exit 0 or the\s+draft does not proceed\*\*")
         self.assertRegex(self.text, r"line format is kept character-compatible")
+        # H2's harvest: the Arithmetic section rides along (the checker reads it by
+        # name), internal paths never reach the client, and the closing line does not
+        # overclaim queries for arithmetic-derived figures.
+        self.assertRegex(self.text, r"## Arithmetic\n<The recommendation's Arithmetic section, verbatim")
+        self.assertRegex(self.text, r"\*\*drop any file path\*\*")
+        self.assertRegex(self.text, r"or to arithmetic shown in this\s+document over such figures")
+        self.assertRegex(self.text, r"Not established: <the recommendation's own\s+words>")
 
     def test_degradation_ladder_html_always_pdf_when_toolchain_exists(self):
         self.assertRegex(self.text, r"Always write `engagements/<client>/handover\.html`")
