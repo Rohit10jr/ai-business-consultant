@@ -734,6 +734,26 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(sorted(packages), ["geometry", "parskip"])
 
 
+class PracticeTests(unittest.TestCase):
+    def setUp(self):
+        self.text = read("practice.md")
+
+    def test_writes_one_file_and_is_setups_inverse(self):
+        self.assertRegex(self.text, r"\*\*Writes `practice/view\.md` and nothing else\.\*\*")
+        self.assertRegex(self.text, r"\*\*This command is `/setup`'s inverse\.\*\*")
+        # The inverse is stated on both sides, so neither file drifts alone.
+        self.assertRegex(read("setup.md"), r"`/setup` never writes `practice/view\.md`")
+
+    def test_presents_without_interpreting(self):
+        self.assertRegex(self.text, r"\*\*You add no analysis of your own\*\*")
+        self.assertRegex(self.text, r"at most three lines of\s+pointer — never of interpretation")
+        self.assertRegex(self.text, r"the rows do not hold it")
+
+    def test_a_broken_tracker_stops_and_is_not_repaired(self):
+        self.assertRegex(self.text, r"show the\s+tool's message and stop")
+        self.assertRegex(self.text, r"Do not repair the tracker")
+
+
 class SetupTests(unittest.TestCase):
     def setUp(self):
         self.text = read("setup.md")
