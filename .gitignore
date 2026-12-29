@@ -13,6 +13,11 @@ engagements/
 practice/tracker.csv
 **/practice/tracker.csv
 
+# The practice view derives from the tracker's client-named rows (/practice
+# writes it). Local like its source.
+practice/view.md
+**/practice/view.md
+
 # Scratch space for corpus extracts, intermediate pulls, working notes.
 scratch/
 *.local.*
