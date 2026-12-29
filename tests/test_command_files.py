@@ -670,9 +670,21 @@ class HandoverTests(unittest.TestCase):
 
     def test_no_outcome_no_handover(self):
         # BUILD_PLAN.md §"After phase 5": render the *accepted* recommendation.
-        self.assertRegex(self.text, r"at\s+least one row whose `outcome` is `accepted` or `modified`")
+        self.assertRegex(self.text, r"at least one surviving row whose `outcome` is `accepted` or\s+`modified`")
         self.assertRegex(self.text, r"run\s+`/outcome <client>` first")
         self.assertRegex(self.text, r"\*\*No outcome, no handover\.\*\*")
+
+    def test_the_tier1_review_rules_are_pinned(self):
+        # The phase-11 Codex review's three P1s, each now a rule with teeth.
+        self.assertRegex(self.text, r"\*\*resolve supersessions\s+first\*\*")
+        self.assertRegex(self.text, r"An acceptance that was corrected to a rejection is a rejection")
+        self.assertRegex(self.text, r"the row must match the current recommendation")
+        self.assertRegex(self.text, r"\*\*entire option block verbatim\*\*")
+        self.assertRegex(self.text, r"they are never trimmed, reworded or demoted to prose")
+        self.assertRegex(self.text, r"Only steps the recorded decision supports")
+        self.assertRegex(self.text, r"\*\*at most three\s+fix-and-recompile rounds\*\*")
+        self.assertRegex(self.text, r"The template is never edited by a run")
+        self.assertRegex(self.text, r"escape\s+the content first, then substitute into the pristine template in one pass")
 
     def test_render_never_rewrite_and_the_checker_gates_it(self):
         self.assertRegex(self.text, r"no figure is computed here,\s+rounded here, or stated here for the first time")
@@ -685,7 +697,7 @@ class HandoverTests(unittest.TestCase):
         # overclaim queries for arithmetic-derived figures.
         self.assertRegex(self.text, r"## Arithmetic\n<The recommendation's Arithmetic section, verbatim")
         self.assertRegex(self.text, r"\*\*drop any file path\*\*")
-        self.assertRegex(self.text, r"or to arithmetic shown in this\s+document over such figures")
+        self.assertRegex(self.text, r"arithmetic shown in this document, or the\s+baseline as your scope records it")
         self.assertRegex(self.text, r"Not established: <the recommendation's own\s+words>")
 
     def test_degradation_ladder_html_always_pdf_when_toolchain_exists(self):
@@ -707,6 +719,10 @@ class TemplateTests(unittest.TestCase):
         self.assertEqual(text.count("{{BODY}}"), 1)
         self.assertEqual(text.count("{{TITLE}}"), 1)
         self.assertIn("@media print", text)
+        # A long source table breaks between rows with its header repeating - never
+        # forced whole onto one page (phase-11 review).
+        self.assertIn("thead { display: table-header-group; }", text)
+        self.assertNotIn("table, li { break-inside: avoid; }", text)
 
     def test_tex_template_has_exactly_its_two_markers_and_stays_plain(self):
         text = (REPO_ROOT / "templates" / "handover.tex").read_text(encoding="utf-8")

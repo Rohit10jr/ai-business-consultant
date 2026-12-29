@@ -43,7 +43,10 @@
   @media print {
     body { padding: 0; max-width: none; font-size: 10.5pt; }
     h2 { break-after: avoid; }
-    table, li { break-inside: avoid; }
+    /* Tables may break BETWEEN rows - a 40-row source table must not be forced onto
+       one page - and thead repeats on each page the table spans. */
+    tr, li { break-inside: avoid; }
+    thead { display: table-header-group; }
     @page { margin: 2.2cm 2cm; }
   }
 </style>
