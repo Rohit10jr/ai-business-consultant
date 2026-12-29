@@ -1,90 +1,91 @@
 # TASK — start here
 
 **ai-business-consultant** is a Claude Code harness that runs a consulting engagement end
-to end. It is built, it survived its cold run and the fixes (phases 0–8), and it has now
-met its first real corpus (phase 9): 57,804 real purchase-order lines, a found-not-planted
-answer key, six of seven commands performing on first contact — and one precise,
-structural failure. Phase 10 is the mechanic's turn again.
+to end. It is built, cold-run, fixed, proven on a real corpus, fixed again, and swept
+(phases 0–10 plus the nits sweep, all on `main`). The pipeline's working files are the
+last thing it produces — and a consultant cannot hand a client a working file. Phase 11
+builds the handover.
 
 ---
 
 ## Already on `main` — do not rebuild, do not re-run
 
-Eight commands, 224 tests, the client-data guard (now with its first live catch), two
-corpora — `fixtures/acme-d2c` (synthetic) and `fixtures/austin-po` (real, public,
-provenance-pinned) — and the phase-9 record.
+Eight commands, 249 tests, the client-data guard, two corpora (`fixtures/acme-d2c`
+synthetic, `fixtures/austin-po` real and provenance-pinned), two engagements on disk, and
+the phase records through `PROGRESS_PHASE_10.md`.
 
 ## Your assignment
 
-**Fix what the real corpus found. The brief is `PROGRESS_PHASE_9.md` §"For the next
-phase"** — six clusters, in order. Read the whole progress file first: every cluster's
-findings carry their evidence in the R1–R7 sections, and the runners' own reports are in
-`scratch/phase9/` on this machine.
+**Build `/handover <client>` — the ninth command: render what the client accepted into
+the document a human actually sends.** The owner fixed the flow before the build; it is
+binding:
 
-The order matters and the record says why:
+1. **Preconditions.** `recommendation.md` exists and `practice/tracker.csv` holds an
+   `accepted` or `modified` row for this client. No recorded outcome → stop and say "run
+   `/outcome <client>` first". The handover renders what the client **chose**, never what
+   was merely proposed.
+2. **Draft `engagements/<client>/handover.md`** from the recommendation, the
+   investigation and the tracker: the accepted option with its figures and sources, its
+   honest caveats and `wrong_if` lines, and one-liners for the options set aside. Keep
+   the `- Ceiling:` / `- Movement:` line format so the checker's strongest rules bind.
+3. **Gate it**: `tools/check_recommendation.py` on `handover.md` must exit 0 — no figure
+   enters at the last mile that the record does not hold.
+4. **Always write `engagements/<client>/handover.html`** — same content, styled, plain
+   stdlib file write. Works on every clone; the human prints it to PDF from a browser.
+5. **Check for `lualatex` on PATH** (one check — MiKTeX is the bundle, `lualatex` the
+   program inside it). Found → fill `templates/handover.tex`, compile, **visually read
+   the PDF**, fix and recompile until clean — the reference repo's mandatory inspection,
+   non-skippable (`docs/REFERENCE_PATTERN.md` §5). Not found → one line in the report
+   ("PDF skipped — install MiKTeX for the typeset version; the HTML prints to PDF from
+   a browser"), never a blocking question, never a failed run.
+6. **Hand-off**: name the files; a human sends them. The command sends nothing, ever.
 
-1. **The percentage-shaped core** — the movement schema, the joint formula and the
-   checker all assume a ratio-in-points baseline; a dollars-per-unit KPI made every legal
-   draft checker-illegal. Currency belongs here too: the template demands ₹ while the
-   client's data is $ — units *and* currency derive from the baseline, never the
-   template. This blocks every non-ratio client and gates everything else.
-2. **Ceiling semantics** — "large metric effect, no cash" ($0), unsized causes in
-   options, and a literal Step-6 reading that can exceed what was overpaid.
-3. **Triage on non-points baselines** — impact bands, signed impacts, scope areas capped
-   below the cut.
-4. **The checker's two blind spots** — quoted currency-prefixed negatives; integer dollar
-   figures in prose.
-5. **Loop-closure completeness** — `/outcome`'s refusal must name its case, and a missed
-   cause must be recordable without a recommendation.
-6. **The cheap sweep** — preflight's date-format gap, review's verbatim-paste rule at
-   140k characters, pre-registration preload, and the orchestration lessons for briefs.
+Design rails, owner-confirmed: render, never rewrite — no new figures, no new arguments;
+"not a report generator" is load-bearing (`BUILD_PLAN.md:227`); the LaTeX template stays
+deliberately plain (the reference repo's recorded pitfalls are font/package exotica);
+no new dependency — markdown and HTML are stdlib writes, the PDF lights up only where
+a TeX distribution already exists.
 
-### The standard, unchanged from phase 8
+### The standard, unchanged
 
-A tool fix carries a test that fails on the old code, built from the finding's own
-construction. A command-file fix carries a fresh-context gate run — blank
-`general-purpose` subagent, never a fork, `model: "opus"`, whitelist and scripted answers
-in the prompt, graded afterwards. The licence runs exactly as far as a recorded finding.
-And the decisive end-state gate: **a `/synthesize meridian` gate run must legally write
-`engagements/meridian/recommendation.md`** — the document phase 9 could not produce — with
-the checker clean on a dollars-per-unit baseline, and `/outcome` able to reach its
-missed-cause question against it.
+A command-file build carries fresh-context gate runs — blank `general-purpose` subagents,
+never forks, `model: "opus"`, whitelist and scripted answers in the prompt, graded
+afterwards. The gates: a real `/outcome meridian` (the accepted row the handover needs,
+and a live test of the nits-sweep `/outcome` changes), then the `/handover meridian`
+cold run end to end, with an adversarial proof that an invented figure in a handover
+draft fails the checker. Tier-1 review before the PR (`codex exec -m gpt-6.2-sol`).
 
 ## Read in this order
 
 | # | File | Why |
 |---|---|---|
 | 1 | `CLAUDE.md` | The rules, including which model a subagent runs on |
-| 2 | **`PROGRESS_PHASE_9.md`** | **The assignment**: the verdict, R1–R7, the six clusters |
-| 3 | `RUNBOOK.md` | The build loop, gates, fail-stop rules |
-| 4 | `fixtures/austin-po/README.md` | The real corpus's provenance and rules |
+| 2 | `BUILD_PLAN.md` §"After phase 5" | Why the handover exists and its boundaries |
+| 3 | `docs/REFERENCE_PATTERN.md` §5 | The compile-and-look rule this copies |
+| 4 | `RUNBOOK.md` | The build loop, gates, fail-stop rules |
 | 5 | `AGENTS.md` | What a reviewer judges this on |
-
-You will read `fixtures/*/EXPECTED.md` (both corpora) — updating acme's is in scope if a
-schema change moves its figures; austin-po's key changes only if your own queries prove a
-figure wrong, with the query shown. That read disqualifies your context from running
-pipeline commands: every gate run goes out fresh, graded after.
 
 ## The rules that have not changed
 
-1. **Client data never enters git** — and the corpora's allowlist decisions live in
-   `tools/check_no_client_data.py`, one explicit entry each, never a glob.
-2. **No number without a source** (`BUILD_PLAN.md` §3) — including every figure a schema
-   migration touches in either `EXPECTED.md`.
+1. **Client data never enters git** — everything the command writes lands under
+   `engagements/`, which is gitignored; the template under `templates/` is product and
+   is tracked.
+2. **No number without a source** (`BUILD_PLAN.md` §3) — the checker run on `handover.md`
+   is this rule's last-mile enforcement.
 3. **Keep shell commands short**; commit with `git commit -F .git/COMMIT_MSG`; never
    write file contents through the shell.
-4. **Work on `phase-10-fixes`, never `main`.** One commit per meaningful change. The
-   owner merges.
-5. `CLAUDE.md` wins over this file where they differ.
+4. **Work on `phase-11-handover`, never `main`.** Micro commits — one small coherent
+   change each (owner's instruction for this phase). The owner merges.
+5. **The harness never contacts anyone.** The handover is drafted; a human sends it.
+6. `CLAUDE.md` wins over this file where they differ.
 
 ## When you are done
 
-1. `PROGRESS_PHASE_10.md` — RUNBOOK format, plus a disposition table covering every
-   finding the six clusters name. No empty rows.
-2. `RUN_REPORT.md` — append the phase; the meridian engagement section gets its "after"
-   only if the end-state gate run produced the recommendation.
+1. `PROGRESS_PHASE_11.md` — RUNBOOK format: verdict paragraph first, gate runs graded,
+   findings-from-review dispositioned.
+2. `RUN_REPORT.md` — append the phase.
 3. Tests green, guard re-proved, tier-1 review run and dispositioned.
-4. Branch pushed; no merge to `main`.
+4. Branch pushed; PR opened; no merge to `main`.
 
-Open with one paragraph: **can a dollars-per-unit client now get a recommendation?**
-Answer it with the end-state gate run, not an opinion.
+Open with one paragraph: **can an engagement that recorded an acceptance hand its client
+a document?** Answer it with the `/handover meridian` gate run, not an opinion.
