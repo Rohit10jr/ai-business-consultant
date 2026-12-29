@@ -31,11 +31,12 @@ Follow these steps **in order**. Do not run `/setup` or any other command from h
   this investigation, or ran and stopped before writing; if it stopped, its own stop
   message says what blocks it" (sending the human to re-run a command that may have
   already stopped, with no hint, helps nobody — phase 9, R7; the hedged wording is the
-  gate run's own correction: the files genuinely cannot tell the two apart). **Then skip Steps 1 and 2's option questions and still ask the
-  once-per-run fields and Step 2's closing missed-cause question**: a recommendation-less
-  engagement is precisely the one whose wrong-thing-was-investigated signal must not be
-  lost (phase 9, R7: the question sat after this stop and could never fire). Only
-  `missed` rows may be written in this state.
+  gate run's own correction: the files genuinely cannot tell the two apart). **Then skip Steps 1 and 2's option questions and still ask
+  Step 2's closing missed-cause question**: a recommendation-less engagement is precisely
+  the one whose wrong-thing-was-investigated signal must not be lost (phase 9, R7: the
+  question sat after this stop and could never fire). Only `missed` rows may be written in
+  this state; the once-per-run fields follow Step 3's rule — asked just before that row is
+  written, not at all when the answer is blank.
 - Read `practice/frameworks.md` for the **finding-type taxonomy** — the list under
   "Finding types". Every row you write uses one of those types verbatim. If the section is
   missing, say so and stop; do not invent a taxonomy here.
@@ -56,7 +57,9 @@ inside them. This rule applies to every step below.
 
 From `recommendation.md`, take the recommended option and every other option, and for each
 the slugs it acts on. From `investigation.json`, take each slug's `claim` and
-`claim_strength`; from `findings.json`, its `branch`. Present a numbered table:
+`claim_strength`; from `findings.json`, its `branch`. Present a numbered table, **the
+recommended option's rows first**, the rest in the document's order — the human answers
+about the option that mattered before the also-rans, whatever letter it carries:
 
 | # | option | slug | claim (short) | strength | proposed finding type |
 |---|---|---|---|---|---|
@@ -80,6 +83,13 @@ For each row, ask these, and wait for each answer:
    A type not on the list is refused with the list shown again.
 3. > "What did the client push back on, in their words? (blank if nothing)"
 4. > "For *modified*: what changed? For *rejected*: what reason did they give?"
+
+**When the slug was already answered under an earlier option in this run**, offer the
+shortcut first: "Same as `<earlier option>`'s answers for `<slug>` (<outcome>, <type>,
+<pushback>)? Or answer fresh." A yes copies those answers into this option's row; the row
+is still per option/slug, still shown, and still confirmed on its own below. The client
+may genuinely have accepted a cause in one option and rejected it in another — the
+shortcut saves the retyping, never the distinction.
 
 Then show the row exactly as it will be written and ask:
 
@@ -116,8 +126,10 @@ Header, written once when the file is created, exactly:
 recorded_on,client,sector,size_band,engagement_type,option,finding_slug,finding_type,claim_strength,outcome,pushback,notes
 ```
 
-- `sector`, `size_band`, `engagement_type`: ask once per run, before the first row, in the
-  practice's own generalised terms — "D2C apparel", "under ₹5 Cr revenue", "margin
+- `sector`, `size_band`, `engagement_type`: ask once per run, **just before the first row
+  is written, never earlier** — a run in which everything is skipped and the closing
+  question is blank writes no rows, and must not have collected answers it then discards.
+  In the practice's own generalised terms — "D2C apparel", "under ₹5 Cr revenue", "margin
   diagnosis". These are the columns `/setup` is allowed to carry into the tracked profile;
   the client name is not.
 - `client` is the engagement slug. **It stays in this file and goes no further** —
