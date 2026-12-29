@@ -5,6 +5,13 @@ to end — and, since phase 11, ends it with a document a human can send. Phases
 on `main` (or in PR #20): nine commands, 256 tests, two corpora, two engagements, one
 complete arc. Phase 12 builds the last planned piece: the practice's mirror.
 
+> **Status: phase 12 is COMPLETE on this branch** — read `PROGRESS_PHASE_12.md`. With
+> it, the planned roadmap (phases 0–12) is done: ten commands, 282 tests, the loop
+> closed for machine and human both. What remains is use, not construction: more
+> engagements (a second meridian engagement on the card programme is the named
+> candidate), and the first-real-client privacy checklist before any non-fixture corpus
+> lands. The brief below is kept as built.
+
 ---
 
 ## Your assignment
