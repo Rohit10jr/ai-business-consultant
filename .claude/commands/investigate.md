@@ -58,7 +58,8 @@ Follow these steps **in order**. Do not run `/synthesize` or any other command f
 - `engagements/<client>/corpus/**`, `engagements/<client>/scope.md`,
   `engagements/<client>/findings.json`, `engagements/<client>/investigation.json`
 - `practice/domains.md`, `practice/frameworks.md` — framing only, never evidence
-- `tools/preflight_csv.py` and `tools/validate_findings.py`, to run them
+- `tools/preflight_csv.py` and `tools/validate_findings.py`, to run them (reading their
+  source is also fine — the tools encode the contract, never an answer)
 
 **What you must not read**, and must not let any subagent read: anything under
 `fixtures/` — the synthetic corpora carry an answer key (`fixtures/*/EXPECTED.md`) and an
@@ -204,6 +205,15 @@ Then read the table the hard way:
 - A cause may claim **only its own component's rate effect**. Not the interaction, not the
   other components, not the total. If the finding is "returns rose 14.8 points" and Supplier
   B's rate effect is 9.9, the claim is 9.9, and the sentence says where the other 4.9 went.
+- **A component absent from one period has no rate there, and no rate effect.** A category
+  bought only in the end period, a supplier dropped after the start: its whole contribution
+  is entry or exit — a named mix line, `rate effect = 0`, with the convention stated in the
+  table. Never impute the missing rate (not zero, not the other period's); a like-for-like
+  rate claim uses only components present in both periods, and the entrants and leavers are
+  listed with their mix contribution so the table still sums.
+- **A line item with zero units carries cost but no per-unit rate.** It goes on its own
+  named line at its money value, outside every rate effect — folding it into a rate divides
+  by nothing and invents a price.
 
 For a finding that is not a rate — a rupee total, a step change in a rate card, a count —
 say so under `decompositions` with the reason, and decompose the *denominator of the
@@ -344,6 +354,15 @@ movement figure is honest, a cause quoting money ÷ frozen denominator as a move
 (Phase 9: a dollars-per-unit baseline had every movement forced to "not derivable" because
 scale was hard-coded at 100 — the scale field exists so the baseline's own unit, not this
 file's assumption, decides what a movement looks like.)
+
+**When the fix is undoing a mix shift, price the undo at the end period's own rates** —
+the client reverses the mix today, buying today's prices, so the movement is the baseline
+recomputed with start-period shares on end-period volumes and rates. The same reversal at
+start-period rates is a different number (the gap is the interaction term); record it as
+evidence with both labelled, and the movement claims only the end-rate version. A mix fix
+can move the baseline the client's **wrong** way — composition that got cheaper is still a
+real cause of the gap — and the movement records the honest sign rather than being dropped
+for it; what to do about it is `/synthesize`'s question, not yours.
 
 The movement's record carries the query's **printed output verbatim** in `query_output`;
 the validator looks for all four terms in it, so a term that was typed into the JSON
