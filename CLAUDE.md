@@ -10,23 +10,20 @@ It is **not** a chatbot, not a report generator, and not an autonomous agent. It
 of prompt-defined commands a human triggers, passing state through plain files on disk,
 with a hard stop before anything leaves the building.
 
-**The harness is built, and it has had its cold run.** Phases 0-7 are merged: eight
-commands, the client-data guard, the synthetic corpus, three validators — and one
-end-to-end run that produced the wrong answer and 31 findings saying exactly where
-(`PROGRESS_PHASE_7.md`). See `TASK.md` for what this session is for. **If your assignment
-is to run the pipeline, you are the instrument, not the mechanic: nothing in
+**The harness is complete.** Ten commands, the client-data guard, four validators, two
+corpora (one synthetic, one real and provenance-pinned), 282 tests — built across
+twelve phases, each cold-run by fresh agents, reviewed by a different model, and merged
+by the owner. The build-era scaffolding (TASK, RUNBOOK, the per-phase PROGRESS files)
+is deleted; its history lives in git and the narrative in `RUN_REPORT.md`. **If your
+assignment is to run the pipeline, you are the instrument, not the mechanic: nothing in
 `.claude/commands/` or `tools/` gets edited because a run went wrong. A failure is a
-finding to record, and fixing it is a later phase's brief. If your assignment is to fix,
-the licence runs exactly as far as a numbered finding — no further.**
+finding to record and report to the owner; fixing it is a separate, owner-approved
+change with its own tests, gate run and review.**
 
 ## Read these first
 
-Start at [`TASK.md`](TASK.md) — it names your assignment and the reading order.
-
 | File | What it is |
 |---|---|
-| **`TASK.md`** | **The assignment. Start here** |
-| `RUNBOOK.md` | The loop, the gate, fail-stop rules, progress format |
 | **`BUILD_PLAN.md`** | Architecture, command surface, **the grounding contract (§3)** |
 | **`docs/WORKED_EXAMPLE.md`** | One engagement end to end — the shape of what the pipeline produces |
 | `docs/CONSULTING_METHOD.md` | The domain — what consultants do, as an algorithm |

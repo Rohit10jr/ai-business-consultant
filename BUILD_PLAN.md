@@ -2,19 +2,20 @@
 
 Architecture brief for agents building this harness.
 
-> **Start with [`CLAUDE.md`](CLAUDE.md)** for the rules, then this document for what is
-> being built and why, then [`RUNBOOK.md`](RUNBOOK.md) for the phase you are working on.
+> **Start with [`CLAUDE.md`](CLAUDE.md)** for the rules, then this document for what was
+> built and why. The phase-era scaffolding (TASK, RUNBOOK, PROGRESS files) is deleted;
+> the build narrative is `RUN_REPORT.md`, and the full record is in git history.
 
 ## Where this stands
 
 | | |
 |---|---|
-| **Shipped** | The whole pipeline — eight commands, guard, corpus, validators (phases 0–6) — and one cold end-to-end run of it (phase 7) |
-| **Branch** | `main`; work on `phase-N-<name>` |
-| **Next** | Phase 8 — fix the cold run's 31 findings; brief in `PROGRESS_PHASE_7.md` §"For the next phase". Roadmap below, §7 |
+| **Shipped** | The whole roadmap, phases 0–12: ten commands, guard, two corpora, four validators, 282 tests — cold-run, reviewed, merged |
+| **Branch** | `main`; changes on a feature branch, owner merges |
+| **Next** | Use, not construction: more engagements; the first-real-client privacy checklist before any non-fixture corpus lands |
 | **Reference** | `D:\02_Personal\01_OpenSource\03_Applications\ai-job-search` (read-only) |
-| **Repo** | `github.com/Rohit10jr/ai-business-consultant` — **private** |
-| **Plan date** | 2026-08-24 · roadmap updated 2026-09-07 |
+| **Repo** | `github.com/Rohit10jr/ai-business-consultant` |
+| **Plan date** | 2026-08-24 · roadmap updated 2026-09-07 · completed 2026-12-29 |
 
 ---
 
@@ -200,11 +201,11 @@ can complete without the tracker learning anything (phase 7, Finding 30).
 | Phases 0–5 — build the eight commands, guard, corpus, calibration loop | **done, merged** |
 | Phase 6 — fix the two defects the first engagement exposed | **done, merged** |
 | Phase 7 — run it cold, let it break (5/8 items passed, 31 findings, none fixed) | **done** — `phase-7-cold-run` |
-| **Phase 8 — fix the 31 findings** (brief: `PROGRESS_PHASE_7.md` §"For the next phase") | **next** |
-| Phase 9 — a second corpus (structurally different client; also de-Acme `investigate.md`'s worked example) | not started |
-| Phase 10 — real-corpus hardening (`.xlsx`/PDF path never exercised; corpus-size ceiling still open) | not started |
-| Phase 11 — handover artifact (render the *accepted* recommendation; needs outcomes recording, post-phase-8) | not started |
-| Phase 12 — the practice view (needs several engagements' tracker rows; follows the later corpora) | not started |
+| **Phase 8 — fix the 31 findings** (brief was the phase-7 progress file, since deleted) | **done** |
+| Phase 9 — a real public corpus (merged the second-corpus and real-corpus goals: Austin purchase orders, provenance-pinned) | **done, merged** |
+| Phase 10 — fix what the real corpus found (the scale-generic movement schema; dollars-per-unit clients) | **done, merged** |
+| Phase 11 — handover artifact (render the *accepted* recommendation into md/HTML/PDF) | **done, merged** |
+| Phase 12 — the practice view (`/practice` + `tools/practice_view.py`, honest at small n by design) | **done, merged** |
 
 The numbering past 8 is an ordering, not a commitment — `§"After phase 5"` below records
 why each candidate exists, and what each would stress.

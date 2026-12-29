@@ -13,7 +13,7 @@ that an LLM executes is unusual, and it is most of the job here.
 | File | What it is |
 |---|---|
 | `BUILD_PLAN.md` | Architecture, command surface, the grounding contract |
-| `RUNBOOK.md` §The gate | What each phase had to pass before reaching you |
+| `RUN_REPORT.md` | The build's run narrative — what each phase passed before reaching you |
 | `CLAUDE.md` | The rules the author was working under |
 
 ## The reference implementation
