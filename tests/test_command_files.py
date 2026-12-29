@@ -663,6 +663,53 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("do not stop on them", self.text)
 
 
+class HandoverTests(unittest.TestCase):
+    def setUp(self):
+        self.text = read("handover.md")
+
+    def test_no_outcome_no_handover(self):
+        # BUILD_PLAN.md §"After phase 5": render the *accepted* recommendation.
+        self.assertRegex(self.text, r"at\s+least one row whose `outcome` is `accepted` or `modified`")
+        self.assertRegex(self.text, r"run\s+`/outcome <client>` first")
+        self.assertRegex(self.text, r"\*\*No outcome, no handover\.\*\*")
+
+    def test_render_never_rewrite_and_the_checker_gates_it(self):
+        self.assertRegex(self.text, r"no figure is computed here,\s+rounded here, or stated here for the first time")
+        self.assertRegex(self.text, r"\*\*Render, never rewrite\.\*\*")
+        self.assertRegex(self.text, r"check_recommendation\.py engagements/<client>/handover\.md")
+        self.assertRegex(self.text, r"\*\*Exit 0 or the\s+draft does not proceed\*\*")
+        self.assertRegex(self.text, r"line format is kept character-compatible")
+
+    def test_degradation_ladder_html_always_pdf_when_toolchain_exists(self):
+        self.assertRegex(self.text, r"Always write `engagements/<client>/handover\.html`")
+        self.assertRegex(self.text, r"Check for `lualatex` on PATH")
+        self.assertRegex(self.text, r"Never a blocking question, never a failed run")
+        self.assertRegex(self.text, r"Read the compiled PDF with the Read tool and look at it")
+        self.assertRegex(self.text, r"escaping LaTeX specials")
+
+    def test_never_sends_and_stays_in_the_engagement_folder(self):
+        self.assertRegex(self.text, r"\*\*This command never contacts anyone\*\*")
+        self.assertRegex(self.text, r"Nothing has been\s+sent: review the document, then send it yourself")
+        self.assertRegex(self.text, r"templates/`? are read, never written")
+
+
+class TemplateTests(unittest.TestCase):
+    def test_html_template_has_exactly_its_two_markers(self):
+        text = (REPO_ROOT / "templates" / "handover.html").read_text(encoding="utf-8")
+        self.assertEqual(text.count("{{BODY}}"), 1)
+        self.assertEqual(text.count("{{TITLE}}"), 1)
+        self.assertIn("@media print", text)
+
+    def test_tex_template_has_exactly_its_two_markers_and_stays_plain(self):
+        text = (REPO_ROOT / "templates" / "handover.tex").read_text(encoding="utf-8")
+        self.assertEqual(text.count("%%BODY%%"), 1)
+        self.assertEqual(text.count("%%TITLE%%"), 1)
+        # The plainness is the contract: every \usepackage beyond these two is a
+        # regression toward the reference pattern's recorded font/package pitfalls.
+        packages = re.findall(r"\\usepackage(?:\[[^\]]*\])?\{([^}]*)\}", text)
+        self.assertEqual(sorted(packages), ["geometry", "parskip"])
+
+
 class SetupTests(unittest.TestCase):
     def setUp(self):
         self.text = read("setup.md")
