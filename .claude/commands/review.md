@@ -30,7 +30,8 @@ Follow these steps **in order**. Do not run any other command from here.
 - `engagements/<client>/corpus/` must exist — the reviewer re-runs queries against it.
 
 **What you may read:** `engagements/<client>/**` and `practice/frameworks.md`, plus
-`tools/validate_findings.py` and `tools/check_recommendation.py` to run them. **Never**
+`tools/validate_findings.py` and `tools/check_recommendation.py` to run them (reading
+their source is also fine — the tools encode the contract, never an answer). **Never**
 `fixtures/` — the synthetic corpora carry an answer key (`fixtures/*/EXPECTED.md`) and a
 review that has seen it has reviewed nothing — nor `docs/`, `TASK.md`, `RUNBOOK.md`,
 progress files, or `engagements/<other-client>/`.
