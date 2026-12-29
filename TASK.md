@@ -6,6 +6,13 @@ to end. It is built, cold-run, fixed, proven on a real corpus, fixed again, and 
 last thing it produces — and a consultant cannot hand a client a working file. Phase 11
 builds the handover.
 
+> **Status: phase 11 is COMPLETE on this branch** — read `PROGRESS_PHASE_11.md` for the
+> verdict and the record. The brief below is kept as built. What remains of the roadmap
+> is phase 12 (the practice view), best deferred until a third engagement gives it rows
+> to show; it starts on the owner's word. One standing rule for any future runner's
+> brief, learned twice in one day: script every human gate, and **never overwrite an
+> existing scratchpad file — create new helper files**.
+
 ---
 
 ## Already on `main` — do not rebuild, do not re-run
