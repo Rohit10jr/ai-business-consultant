@@ -50,6 +50,13 @@ documents/
 # pinned), so committing it would store the same 20 MB twice.
 fixtures/austin-po/corpus/purchasing/po_lines_export.csv
 
+# And two more: `!fixtures/**` re-includes FILE-level ignores (a directory ignore
+# like engagements/ cannot be pierced, a file ignore can), so the practice's
+# client-named files are re-excluded here explicitly. The guard checks these
+# paths too, wherever they sit.
+fixtures/**/practice/tracker.csv
+fixtures/**/practice/view.md
+
 # ---------------------------------------------------------------------------
 # Ordinary noise
 # ---------------------------------------------------------------------------
