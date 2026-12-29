@@ -40,6 +40,15 @@ def to_int(token):
     return int(token.replace("−", "-"))
 
 
+class FindingTypesTests(unittest.TestCase):
+    def test_measurement_is_in_the_taxonomy(self):
+        # Owner's addition, 2026-12-29: a broken-KPI cause had to be typed `other`.
+        # The pin binds the list line itself, not the explanatory note below it.
+        text = FRAMEWORKS.read_text(encoding="utf-8")
+        section = text[text.index("## Finding types"): text.index("## Calibration")]
+        self.assertRegex(section, r"`product-mix` · `measurement` ·\s+`other`")
+
+
 class CalibrationRuleTests(unittest.TestCase):
     def test_formula_is_present_with_shrinkage(self):
         _, k, cap = read_rule()

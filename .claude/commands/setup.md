@@ -121,7 +121,8 @@ check that needs a forbidden file is a check that never runs (phase 7, Finding 1
 Otherwise leave the defaults alone. The Calibration table is proposed only from the
 tracker (Step 2b), never from a document and never from your own judgement of what a
 finding type deserves; the "Finding types" list itself changes only if a source document
-names a kind of finding the list cannot hold.
+names a kind of finding the list cannot hold, or the owner adds one in their own words —
+quoted, dated next to the entry, and confirmed like any other change.
 
 ## Step 4: Write
 

@@ -27,7 +27,12 @@ The taxonomy `/rank` assigns to every finding and `/outcome` records against eve
 One of these, verbatim; `other` when none fits, with the reason in the rationale.
 
 `returns-quality` · `supplier` · `channel-spend` · `discount-policy` · `shipping-logistics` ·
-`unit-cost` · `fixed-cost` · `headcount` · `pricing` · `product-mix` · `other`
+`unit-cost` · `fixed-cost` · `headcount` · `pricing` · `product-mix` · `measurement` ·
+`other`
+
+(`measurement` — the client's number itself is computed wrong: a booking artifact, a
+broken KPI, an allocation that misstates. Added by the owner 2026-12-29 after an
+engagement's defining cause had to be typed `other`.)
 
 ## Calibration
 

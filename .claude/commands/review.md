@@ -30,7 +30,8 @@ Follow these steps **in order**. Do not run any other command from here.
 - `engagements/<client>/corpus/` must exist — the reviewer re-runs queries against it.
 
 **What you may read:** `engagements/<client>/**` and `practice/frameworks.md`, plus
-`tools/validate_findings.py` and `tools/check_recommendation.py` to run them. **Never**
+`tools/validate_findings.py` and `tools/check_recommendation.py` to run them (reading
+their source is also fine — the tools encode the contract, never an answer). **Never**
 `fixtures/` — the synthetic corpora carry an answer key (`fixtures/*/EXPECTED.md`) and a
 review that has seen it has reviewed nothing — nor `docs/`, `TASK.md`, `RUNBOOK.md`,
 progress files, or `engagements/<other-client>/`.
@@ -60,7 +61,9 @@ re-reporting them: Part 0 is done.
 **Then the staleness check, before any dispatch.** Compare `recommendation.md` against the
 current `investigation.json`: does every cause the document cites still exist in the
 record, with the ceiling and movement figures the document quotes, and is no cited entry's
-`investigated_on` younger than the document? A document quoting figures the record no
+`investigated_on` younger than the document? The document's age is its own
+`Drafted <YYYY-MM-DD>` header line; a draft from before that line existed has no date, and
+file times are the stated fallback. A document quoting figures the record no
 longer holds is **stale**, and Part 0's first line says so — "the document under review
 predates the record it cites" — with the mismatched figures side by side. Review it anyway
 (a stale document in front of a founder is exactly what needs killing), but every verdict
@@ -155,7 +158,10 @@ b. For every rate the investigation decomposed, decompose it yourself by EVERY f
    column that could group the denominator gets a line in your `## Fields` table as
    `decomposed` (with the query) or `skipped — <reason>` (numeric, an identifier, a free
    text). Rate effect per component at old shares, pure mix, interaction, summing to the
-   total. Then list every component whose own rate effect is at least 10% of the total
+   total — with the same conventions the investigation is held to: a component absent
+   from one period is an entry (+s₁ × r₁) or exit (−s₀ × r₀) line, never an imputed
+   rate, and zero-unit money enters as its own bridge line, never a component's rate.
+   Then list every component whose own rate effect is at least 10% of the total
    change and which the investigation's claim, mechanism and decompositions do not name.
    Each one is a finding, and the finding is its number.
 c. For every cause asserted, write down what else would produce the same numbers — mix,
